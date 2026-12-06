@@ -1,0 +1,189 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Hôte"
+                },
+                "data_description": {
+                    "host": "Nom d'hôte ou adresse IP de votre ISG Stiebel Eltron."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Échec de la connexion",
+            "unknown": "Erreur inattendue"
+        },
+        "abort": {
+            "already_configured": "L'appareil est déjà configuré",
+            "cannot_connect": "Échec de la connexion",
+            "unknown": "Erreur inattendue"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "compressor_speed_actual": {
+                "name": "Vitesse compresseur réelle"
+            },
+            "compressor_speed_target": {
+                "name": "Vitesse compresseur consigne"
+            },
+            "source_flow_temperature": {
+                "name": "Température départ source"
+            },
+            "source_return_temperature": {
+                "name": "Température retour source"
+            },
+            "source_pump_power": {
+                "name": "Puissance pompe source"
+            },
+            "source_pressure": {
+                "name": "Pression source"
+            },
+            "source_temperature": {
+                "name": "Température source"
+            },
+            "hp_flow_temperature": {
+                "name": "Température départ PAC"
+            },
+            "hp_return_temperature": {
+                "name": "Température retour PAC"
+            },
+            "evaporator_temperature": {
+                "name": "Température évaporateur"
+            },
+            "evaporator_exhaust_air_temperature": {
+                "name": "Température air rejeté évaporateur"
+            },
+            "compressor_inlet_temperature": {
+                "name": "Température entrée compresseur"
+            },
+            "intermediate_injection_temperature": {
+                "name": "Température injection intermédiaire"
+            },
+            "hot_gas_temperature": {
+                "name": "Température gaz chaud"
+            },
+            "condenser_temperature": {
+                "name": "Température condenseur"
+            },
+            "oil_sump_temperature": {
+                "name": "Température carter d'huile"
+            },
+            "low_pressure": {
+                "name": "Basse pression"
+            },
+            "medium_pressure": {
+                "name": "Moyenne pression"
+            },
+            "high_pressure": {
+                "name": "Haute pression"
+            },
+            "hp_volume_flow": {
+                "name": "Débit d'eau PAC"
+            },
+            "inverter_current": {
+                "name": "Courant onduleur"
+            },
+            "inverter_voltage": {
+                "name": "Tension onduleur"
+            },
+            "inverter_power": {
+                "name": "Puissance absorbée onduleur"
+            },
+            "fan_power": {
+                "name": "Puissance ventilateur"
+            },
+            "dhw_heating_energy": {
+                "name": "Chaleur ECS produite aujourd'hui"
+            },
+            "total_dhw_heating_energy": {
+                "name": "Chaleur ECS produite totale"
+            },
+            "total_booster_heating_energy": {
+                "name": "Chaleur appoint chauffage totale"
+            },
+            "total_booster_dhw_energy": {
+                "name": "Chaleur appoint ECS totale"
+            },
+            "runtime_heating": {
+                "name": "Durée compresseur chauffage"
+            },
+            "runtime_dhw": {
+                "name": "Durée compresseur ECS"
+            },
+            "runtime_defrost": {
+                "name": "Durée compresseur dégivrage"
+            },
+            "runtime_booster_1": {
+                "name": "Durée appoint 1"
+            },
+            "runtime_booster_2": {
+                "name": "Durée appoint 2"
+            },
+            "runtime_booster_1_2": {
+                "name": "Durée appoint 1/2"
+            },
+            "runtime_passive_cooling": {
+                "name": "Durée rafraîchissement passif"
+            },
+            "defrost_starts": {
+                "name": "Démarrages dégivrage"
+            },
+            "hp_flow_temperature_actual": {
+                "name": "Température départ PAC réelle"
+            },
+            "booster_flow_temperature_actual": {
+                "name": "Température départ appoint"
+            },
+            "return_temperature_actual": {
+                "name": "Température retour"
+            },
+            "buffer_temperature": {
+                "name": "Température ballon tampon"
+            },
+            "target_buffer_temperature": {
+                "name": "Consigne ballon tampon"
+            },
+            "heating_pressure": {
+                "name": "Pression circuit de chauffage"
+            },
+            "heating_volume_flow": {
+                "name": "Débit chauffage"
+            },
+            "target_room_temperature": {
+                "name": "Consigne température ambiante"
+            },
+            "dew_point_temperature": {
+                "name": "Température de rosée"
+            },
+            "remaining_standstill": {
+                "name": "Temps d'arrêt restant"
+            },
+            "superheat_target": {
+                "name": "Surchauffe gaz aspiré consigne"
+            },
+            "superheat_actual": {
+                "name": "Surchauffe gaz aspiré réelle"
+            },
+            "exv_opening": {
+                "name": "Ouverture détendeur électronique"
+            },
+            "subcooling_condenser": {
+                "name": "Sous-refroidissement condenseur"
+            },
+            "inverter_ambient_temperature": {
+                "name": "Température ambiante onduleur"
+            },
+            "inverter_compressor_temperature": {
+                "name": "Température onduleur compresseur"
+            },
+            "compressor_motor_current": {
+                "name": "Courant moteur compresseur"
+            },
+            "compressor_speed_limit": {
+                "name": "Limite vitesse compresseur"
+            }
+        }
+    }
+}

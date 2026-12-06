@@ -1,0 +1,189 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Host"
+                },
+                "data_description": {
+                    "host": "Hostname oder IP-Adresse deines Stiebel Eltron ISG."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Verbindung fehlgeschlagen",
+            "unknown": "Unerwarteter Fehler"
+        },
+        "abort": {
+            "already_configured": "Gerät ist bereits eingerichtet",
+            "cannot_connect": "Verbindung fehlgeschlagen",
+            "unknown": "Unerwarteter Fehler"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "compressor_speed_actual": {
+                "name": "Verdichterdrehzahl Ist"
+            },
+            "compressor_speed_target": {
+                "name": "Verdichterdrehzahl Soll"
+            },
+            "source_flow_temperature": {
+                "name": "Wärmequelle Vorlauftemperatur"
+            },
+            "source_return_temperature": {
+                "name": "Wärmequelle Rücklauftemperatur"
+            },
+            "source_pump_power": {
+                "name": "Leistung Wärmequellenpumpe"
+            },
+            "source_pressure": {
+                "name": "Wärmequellendruck"
+            },
+            "source_temperature": {
+                "name": "Quellentemperatur"
+            },
+            "hp_flow_temperature": {
+                "name": "Vorlauftemperatur Wärmepumpe"
+            },
+            "hp_return_temperature": {
+                "name": "Rücklauftemperatur Wärmepumpe"
+            },
+            "evaporator_temperature": {
+                "name": "Verdampfertemperatur"
+            },
+            "evaporator_exhaust_air_temperature": {
+                "name": "Verdampfer Fortlufttemperatur"
+            },
+            "compressor_inlet_temperature": {
+                "name": "Verdichtereintrittstemperatur"
+            },
+            "intermediate_injection_temperature": {
+                "name": "Zwischeneinspritzungstemperatur"
+            },
+            "hot_gas_temperature": {
+                "name": "Heißgastemperatur"
+            },
+            "condenser_temperature": {
+                "name": "Verflüssigertemperatur"
+            },
+            "oil_sump_temperature": {
+                "name": "Ölsumpftemperatur"
+            },
+            "low_pressure": {
+                "name": "Niederdruck"
+            },
+            "medium_pressure": {
+                "name": "Mitteldruck"
+            },
+            "high_pressure": {
+                "name": "Hochdruck"
+            },
+            "hp_volume_flow": {
+                "name": "Wasservolumenstrom Wärmepumpe"
+            },
+            "inverter_current": {
+                "name": "Strom Inverter"
+            },
+            "inverter_voltage": {
+                "name": "Spannung Inverter"
+            },
+            "inverter_power": {
+                "name": "Inverter Aufnahmeleistung"
+            },
+            "fan_power": {
+                "name": "Lüfterleistung"
+            },
+            "dhw_heating_energy": {
+                "name": "Wärmemenge Warmwasser heute"
+            },
+            "total_dhw_heating_energy": {
+                "name": "Wärmemenge Warmwasser gesamt"
+            },
+            "total_booster_heating_energy": {
+                "name": "Wärmemenge NHZ Heizen gesamt"
+            },
+            "total_booster_dhw_energy": {
+                "name": "Wärmemenge NHZ Warmwasser gesamt"
+            },
+            "runtime_heating": {
+                "name": "Laufzeit Verdichter Heizen"
+            },
+            "runtime_dhw": {
+                "name": "Laufzeit Verdichter Warmwasser"
+            },
+            "runtime_defrost": {
+                "name": "Laufzeit Verdichter Abtauen"
+            },
+            "runtime_booster_1": {
+                "name": "Laufzeit NHZ 1"
+            },
+            "runtime_booster_2": {
+                "name": "Laufzeit NHZ 2"
+            },
+            "runtime_booster_1_2": {
+                "name": "Laufzeit NHZ 1/2"
+            },
+            "runtime_passive_cooling": {
+                "name": "Laufzeit Passivkühlung"
+            },
+            "defrost_starts": {
+                "name": "Abtaustarts"
+            },
+            "hp_flow_temperature_actual": {
+                "name": "Vorlauf-Isttemperatur WP"
+            },
+            "booster_flow_temperature_actual": {
+                "name": "Vorlauf-Isttemperatur NHZ"
+            },
+            "return_temperature_actual": {
+                "name": "Rücklauf-Isttemperatur"
+            },
+            "buffer_temperature": {
+                "name": "Puffer-Isttemperatur"
+            },
+            "target_buffer_temperature": {
+                "name": "Puffer-Solltemperatur"
+            },
+            "heating_pressure": {
+                "name": "Heizungsdruck"
+            },
+            "heating_volume_flow": {
+                "name": "Volumenstrom Heizung"
+            },
+            "target_room_temperature": {
+                "name": "Raum-Solltemperatur"
+            },
+            "dew_point_temperature": {
+                "name": "Taupunkttemperatur"
+            },
+            "remaining_standstill": {
+                "name": "Reststillstandszeit"
+            },
+            "superheat_target": {
+                "name": "Soll-Überhitzung Sauggas"
+            },
+            "superheat_actual": {
+                "name": "Ist-Überhitzung Sauggas"
+            },
+            "exv_opening": {
+                "name": "Öffnungsgrad Expansionsventil"
+            },
+            "subcooling_condenser": {
+                "name": "Unterkühlung Verflüssiger"
+            },
+            "inverter_ambient_temperature": {
+                "name": "Umgebungstemperatur Inverter"
+            },
+            "inverter_compressor_temperature": {
+                "name": "Temperatur Inverter-Verdichter"
+            },
+            "compressor_motor_current": {
+                "name": "Strom Verdichtermotor"
+            },
+            "compressor_speed_limit": {
+                "name": "Verdichterdrehzahlgrenze"
+            }
+        }
+    }
+}

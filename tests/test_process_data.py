@@ -191,3 +191,55 @@ class FetchAllTests(TestCase):
         asyncio.run(client.async_fetch_all())
         requested = client.requested[1:]  # first request is menu discovery
         self.assertEqual(len(requested), len(set(requested)))
+
+
+class TranslationAndLabelTests(TestCase):
+    """Language mapping and entity name translations."""
+
+    def test_every_value_has_labels_and_translations(self) -> None:
+        import json  # noqa: PLC0415
+        from pathlib import Path  # noqa: PLC0415
+
+        from custom_components.stiebel_eltron_http.isg_labels import (  # noqa: PLC0415
+            ROW_LABELS,
+            SUPPORTED_LANGUAGES,
+            TABLE_LABELS,
+        )
+
+        base = Path(__file__).parent.parent / "custom_components/stiebel_eltron_http"
+        for description in PROCESS_VALUE_DESCRIPTIONS:
+            self.assertIn(description.key, ROW_LABELS)
+            if description.table:
+                self.assertIn(description.table, TABLE_LABELS)
+            for labels in ROW_LABELS[description.key]:
+                self.assertIn(labels, SUPPORTED_LANGUAGES)
+        for lang in ("en", "de", "nl", "fr"):
+            names = json.loads(
+                (base / "translations" / f"{lang}.json").read_text(encoding="utf-8")
+            )["entity"]["sensor"]
+            for description in PROCESS_VALUE_DESCRIPTIONS:
+                with self.subTest(lang=lang, key=description.key):
+                    self.assertTrue(names[description.translation_key]["name"])
+
+    def test_detect_language_and_unknown_labels(self) -> None:
+        from custom_components.stiebel_eltron_http.process_data import (  # noqa: PLC0415
+            detect_language,
+            unknown_labels,
+        )
+
+        device = DEVICES["wpm4_wpe_i_isgweb"]
+        self.assertEqual(detect_language(render_page(device, "?s=1,0")), "DEUTSCH")
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        unknown = unknown_labels(_tables(device, pages))
+        # values we deliberately do not expose are reported, known ones not
+        self.assertIn(
+            "P-FAKTOR", unknown[PAGE_DIAGNOSIS_ANALYSIS]["ANALYSE WÄRMEPUMPE"]
+        )
+        self.assertNotIn("PROZESSDATEN", unknown.get(PAGE_INFO_HEATPUMP, {}))
+
+    def test_other_language_labels_are_used_as_fallback(self) -> None:
+        tables = {PAGE_INFO_HEATPUMP: {"AMOUNT OF HEAT": {"VD DHW TOTAL": "1,5MWh"}}}
+        values = extract_process_values(tables, "ENGLISH")
+        self.assertEqual(values["total_dhw_heating_energy"], 1500.0)
+        values = extract_process_values(tables, "ITALIANO")
+        self.assertEqual(values["total_dhw_heating_energy"], 1500.0)
