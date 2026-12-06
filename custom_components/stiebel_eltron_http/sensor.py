@@ -16,6 +16,8 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfTemperature
+from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.stiebel_eltron_http.const import LOGGER
 
@@ -41,6 +43,7 @@ from .const import (
     TOTAL_POWER_CONSUMPTION_KEY,
 )
 from .entity import StiebelEltronHttpEntity
+from .process_data import PROCESS_VALUE_DESCRIPTIONS
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -200,7 +203,7 @@ BINARY_SENSOR_ENTITY_DESCRIPTIONS = (
 
 
 async def async_setup_entry(
-    hass: HomeAssistant,  # noqa: ARG001 Unused function argument: `hass`
+    hass: HomeAssistant,
     entry: StiebelEltronHttpConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
@@ -220,6 +223,39 @@ async def async_setup_entry(
         for entity_description in BINARY_SENSOR_ENTITY_DESCRIPTIONS
     )
 
+    # Process values depend on model, controller and operating state. Create an
+    # entity once a value has been seen (now, in an earlier run, or later on);
+    # while the ISG does not show the row, the entity reports "unknown".
+    coordinator = entry.runtime_data.coordinator
+    registry = er.async_get(hass)
+    known_unique_ids = {
+        entity.unique_id
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
+    }
+    added_keys: set[str] = set()
+
+    @callback
+    def _async_add_process_entities() -> None:
+        data = coordinator.data or {}
+        new_entities = []
+        for description in PROCESS_VALUE_DESCRIPTIONS:
+            if description.key in added_keys:
+                continue
+            unique_id = f"{entry.entry_id}_{description.key}"
+            if description.key in data or unique_id in known_unique_ids:
+                added_keys.add(description.key)
+                new_entities.append(
+                    StiebelEltronHttpSensor(
+                        coordinator=coordinator,
+                        entity_description=description,
+                    )
+                )
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _async_add_process_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_process_entities))
+
 
 class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):
     """Stiebel Eltron HTTP Sensor class."""
@@ -231,6 +267,7 @@ class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):
     ) -> None:
         """Initialize the sensor class."""
         super().__init__(coordinator, entity_description)
+        self._attr_native_value = (coordinator.data or {}).get(entity_description.key)
 
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
@@ -258,6 +295,7 @@ class StiebelEltronHttpBinarySensor(StiebelEltronHttpEntity, BinarySensorEntity)
     ) -> None:
         """Initialize the binary sensor class."""
         super().__init__(coordinator, entity_description)
+        self._attr_is_on = (coordinator.data or {}).get(entity_description.key)
 
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""

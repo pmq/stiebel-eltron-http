@@ -1,0 +1,193 @@
+"""Tests for the generic process data parsing across ISG generations."""
+
+# ruff: noqa: PT009, PT027, D102, D107, EM101, FBT003
+
+import asyncio
+from unittest import TestCase
+
+from custom_components.stiebel_eltron_http.const import (
+    HEATING_KEY,
+    TOTAL_HEATING_KEY,
+)
+from custom_components.stiebel_eltron_http.process_data import (
+    PAGE_DIAGNOSIS_ANALYSIS,
+    PAGE_DIAGNOSIS_HEAT_PUMP_STATUS,
+    PAGE_DIAGNOSIS_SYSTEM_STATUS,
+    PAGE_INFO_HEATPUMP,
+    PAGE_INFO_SYSTEM,
+    PROCESS_VALUE_DESCRIPTIONS,
+    discover_pages,
+    extract_process_values,
+    parse_number,
+    parse_tables,
+)
+from custom_components.stiebel_eltron_http.scrapper import (
+    StiebelEltronScrapingClient,
+    StiebelEltronScrapingClientCommunicationError,
+)
+from tests.isg_fixtures import load_devices, render_page
+
+DEVICES = load_devices()
+
+
+def _tables(device: dict, pages: dict[str, str]) -> dict:
+    return {
+        page: parse_tables(render_page(device, path)) for page, path in pages.items()
+    }
+
+
+class FakeClient(StiebelEltronScrapingClient):
+    """Client serving fixture pages instead of doing HTTP."""
+
+    def __init__(self, device: dict, failing: set[str] | None = None) -> None:
+        super().__init__(host="isg.invalid", session=None)  # type: ignore[arg-type]
+        self.device = device
+        self.failing = failing or set()
+        self.requested: list[str] = []
+
+    async def _api_wrapper(self, method: str, url: str, data=None):  # noqa: ANN001, ANN202, ARG002
+        path = url.split("isg.invalid", 1)[1]
+        self.requested.append(path)
+        if path in self.failing or "*" in self.failing:
+            raise StiebelEltronScrapingClientCommunicationError("timeout")
+        return render_page(self.device, path)
+
+
+class DiscoverPagesTests(TestCase):
+    """Menu ids differ between controller generations."""
+
+    def test_wpm4(self) -> None:
+        device = DEVICES["wpm4_wpe_i_isgweb"]
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        self.assertEqual(
+            pages,
+            {
+                PAGE_INFO_SYSTEM: "/?s=1,0",
+                PAGE_INFO_HEATPUMP: "/?s=1,1",
+                PAGE_DIAGNOSIS_SYSTEM_STATUS: "/?s=2,0",
+                PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: "/?s=2,2",
+                PAGE_DIAGNOSIS_ANALYSIS: "/?s=2,4",
+            },
+        )
+
+    def test_wpm3i_uses_other_ids_and_skips_missing_pages(self) -> None:
+        device = DEVICES["wpm3i_isgweb"]
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        self.assertEqual(pages[PAGE_INFO_HEATPUMP], "/?s=1,2")
+        self.assertEqual(pages[PAGE_DIAGNOSIS_SYSTEM_STATUS], "/?s=2,0")
+        self.assertNotIn(PAGE_DIAGNOSIS_HEAT_PUMP_STATUS, pages)
+        self.assertNotIn(PAGE_DIAGNOSIS_ANALYSIS, pages)
+
+    def test_no_menu_falls_back_to_defaults(self) -> None:
+        pages = discover_pages("<html><body>nothing</body></html>")
+        self.assertEqual(pages[PAGE_INFO_HEATPUMP], "/?s=1,1")
+
+
+class ParseTests(TestCase):
+    """Low level parsing."""
+
+    def test_parse_number(self) -> None:
+        self.assertEqual(parse_number("-12,3°C"), (-12.3, "°C"))
+        self.assertEqual(parse_number("0Hz"), (0.0, "Hz"))
+        self.assertEqual(parse_number("27,9l/min"), (27.9, "l/min"))
+        self.assertEqual(parse_number("102,4"), (102.4, ""))
+        self.assertEqual(parse_number("Aus"), (None, ""))
+        self.assertEqual(parse_number(True), (None, ""))
+        self.assertEqual(parse_number(None), (None, ""))
+
+    def test_empty_and_icon_tables(self) -> None:
+        device = DEVICES["wpm3i_isgweb"]
+        tables = parse_tables(render_page(device, "?s=2,0"))
+        self.assertNotIn("BETRIEBSSTATUS", tables)  # empty table is dropped
+        self.assertIs(tables["STATUS"]["HEIZKREISPUMPE"], True)
+        self.assertEqual(tables["RESTSTILLSTAND"]["RESTSTILLSTAND"], "11min")
+
+    def test_labels_are_unique_per_page_and_table(self) -> None:
+        keys = [d.key for d in PROCESS_VALUE_DESCRIPTIONS]
+        self.assertEqual(len(keys), len(set(keys)))
+
+
+class ProcessValueTests(TestCase):
+    """Values resolved from real captures."""
+
+    def test_wpe_i_brine_heat_pump_idle(self) -> None:
+        device = DEVICES["wpm4_wpe_i_isgweb"]
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        values = extract_process_values(_tables(device, pages))
+
+        self.assertEqual(values["compressor_speed_actual"], 0.0)
+        self.assertEqual(values["compressor_speed_target"], 0.0)
+        self.assertEqual(values["source_flow_temperature"], 15.1)
+        self.assertEqual(values["source_return_temperature"], 16.4)
+        self.assertEqual(values["source_pump_power"], 0.0)
+        self.assertEqual(values["source_pressure"], 2.2)
+        self.assertEqual(values["hp_flow_temperature"], 21.6)
+        self.assertEqual(values["hp_return_temperature"], 22.1)
+        self.assertEqual(values["inverter_voltage"], 214.7)
+        self.assertEqual(values["total_dhw_heating_energy"], 6190.0)
+        self.assertEqual(values["dhw_heating_energy"], 13.217)
+        self.assertEqual(values["runtime_passive_cooling"], 5489.0)
+        self.assertEqual(values["return_temperature_actual"], 22.0)
+        self.assertEqual(values["heating_volume_flow"], 7.94)
+        self.assertEqual(values["superheat_actual"], 9.4)
+        self.assertEqual(values["remaining_standstill"], 0.0)
+        # air-source-only rows are absent, not zero
+        self.assertNotIn("fan_power", values)
+        self.assertNotIn("defrost_starts", values)
+
+    def test_wpl_air_heat_pump_running(self) -> None:
+        device = DEVICES["wpm4_wpl25_isgconnect"]
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        values = extract_process_values(_tables(device, pages))
+
+        self.assertEqual(values["compressor_speed_actual"], 50.0)
+        self.assertEqual(values["fan_power"], 40.0)
+        self.assertEqual(values["medium_pressure"], 16.85)
+        self.assertEqual(values["inverter_power"], 1.5)
+        self.assertEqual(values["defrost_starts"], 1809.0)
+        self.assertEqual(values["runtime_defrost"], 106.0)
+        self.assertEqual(values["buffer_temperature"], 45.0)
+        # running inverter does not show its current on this unit
+        self.assertNotIn("inverter_current", values)
+        self.assertNotIn("source_flow_temperature", values)
+
+    def test_wpm3i(self) -> None:
+        device = DEVICES["wpm3i_isgweb"]
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        values = extract_process_values(_tables(device, pages))
+
+        self.assertEqual(values["source_temperature"], 13.7)
+        self.assertEqual(values["source_pressure"], 1.16)
+        self.assertEqual(values["return_temperature_actual"], 41.6)
+        self.assertEqual(values["runtime_heating"], 9485.0)
+        self.assertEqual(values["remaining_standstill"], 11.0)
+        self.assertNotIn("compressor_speed_actual", values)
+
+
+class FetchAllTests(TestCase):
+    """End-to-end over the scraping client with fixture pages."""
+
+    def test_wpm3i_existing_energy_sensors_work(self) -> None:
+        """Lower-case 'kWh' and the ?s=1,2 page id used to break these."""
+        client = FakeClient(DEVICES["wpm3i_isgweb"])
+        result = asyncio.run(client.async_fetch_all())
+        self.assertEqual(result[HEATING_KEY], 174.003)
+        self.assertEqual(result[TOTAL_HEATING_KEY], 196632.0)
+        self.assertNotIn("/?s=2,2", client.requested)
+
+    def test_failing_page_only_drops_its_values(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"], failing={"/?s=2,4"})
+        result = asyncio.run(client.async_fetch_all())
+        self.assertEqual(result["source_flow_temperature"], 15.1)
+        self.assertNotIn("superheat_actual", result)
+
+    def test_all_pages_failing_raises(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"], failing={"*"})
+        with self.assertRaises(StiebelEltronScrapingClientCommunicationError):
+            asyncio.run(client.async_fetch_all())
+
+    def test_each_page_fetched_once(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
+        asyncio.run(client.async_fetch_all())
+        requested = client.requested[1:]  # first request is menu discovery
+        self.assertEqual(len(requested), len(set(requested)))
