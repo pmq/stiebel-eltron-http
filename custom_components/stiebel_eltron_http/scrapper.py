@@ -46,6 +46,16 @@ from .const import (
     TOTAL_POWER_CONSUMPTION_DHW_KEY,
     TOTAL_POWER_CONSUMPTION_KEY,
 )
+from .process_data import (
+    DEFAULT_PAGES,
+    PAGE_DIAGNOSIS_HEAT_PUMP_STATUS,
+    PAGE_DIAGNOSIS_SYSTEM_STATUS,
+    PAGE_INFO_HEATPUMP,
+    PAGE_INFO_SYSTEM,
+    discover_pages,
+    extract_process_values,
+    parse_tables,
+)
 
 
 class StiebelEltronScrapingClientError(Exception):
@@ -122,12 +132,15 @@ def _convert_number(value: str) -> float | None:
 
 def _convert_energy(value: str) -> float | None:
     """Convert a Stiebel Eltron ISG energy format (24,249MWh) to a float in KWh."""
-    is_kwh = "KWh" in value
-    is_mwh = "MWh" in value
+    # WPM4 shows "KWh", WPM 3i shows "kWh"
+    upper_value = value.upper()
+    is_mwh = "MWH" in upper_value
+    is_kwh = "KWH" in upper_value
     if not (is_kwh or is_mwh):
         return None  # not a valid energy value
 
-    clean_value = value.replace(",", ".").replace("MWh", "").replace("KWh", "").strip()
+    clean_value = upper_value.replace(",", ".").replace("MWH", "").replace("KWH", "")
+    clean_value = clean_value.strip()
     try:
         result = float(clean_value)
         if is_mwh:
@@ -150,6 +163,7 @@ class StiebelEltronScrapingClient:
         """Stiebel Eltron scraping client."""
         self._host = host
         self._session = session
+        self._pages: dict[str, str] | None = None
 
     async def async_test_connect(self) -> Any:
         """Test that we can connect."""
@@ -193,23 +207,82 @@ class StiebelEltronScrapingClient:
         """Retrieve the hardware and software versions from the ISG device."""
         return await self.async_scrape_diagnosis_system()
 
+    async def async_discover_pages(self) -> dict[str, str]:
+        """
+        Read the navigation menu to find the page ids of this controller.
+
+        Menu ids differ between controller generations (WPM4 vs. WPM 3i), see
+        :func:`discover_pages`. Falls back to the WPM4 defaults on errors.
+        """
+        try:
+            response = await self._api_wrapper(
+                method="GET",
+                url=f"http://{self._host}{INFO_SYSTEM_PATH}",
+            )
+            self._pages = discover_pages(response)
+        except StiebelEltronScrapingClientAuthenticationError:
+            raise
+        except StiebelEltronScrapingClientError as exception:
+            LOGGER.warning(
+                "Could not read ISG menu, using default page ids: %s", exception
+            )
+            self._pages = dict(DEFAULT_PAGES)
+
+        LOGGER.debug("Using ISG pages: %s", self._pages)
+        return self._pages
+
     async def async_fetch_all(self) -> Any:
-        """Scrape all available data from the ISG web portal."""
-        result = {}
+        """
+        Scrape all available data from the ISG web portal.
 
-        info_system_result = await self.async_scrape_info_system()
-        result.update(info_system_result)
+        Every page is fetched once. A page that fails to load or parse only
+        drops its own values; the update fails only if no page could be read.
+        """
+        if self._pages is None:
+            await self.async_discover_pages()
+        pages = self._pages or DEFAULT_PAGES
 
-        info_system_heatpump = await self.async_scrape_info_heatpump()
-        result.update(info_system_heatpump)
+        responses: dict[str, str] = {}
+        errors: list[str] = []
+        for page, path in pages.items():
+            try:
+                responses[page] = await self._api_wrapper(
+                    method="GET",
+                    url=f"http://{self._host}{path}",
+                )
+            except StiebelEltronScrapingClientAuthenticationError:
+                raise
+            except StiebelEltronScrapingClientError as exception:
+                errors.append(f"{page} ({path}): {exception}")
 
-        diagnosis_heat_pump_status = (
-            await self.async_scrape_diagnosis_heat_pump_status()
-        )
-        result.update(diagnosis_heat_pump_status)
+        if not responses:
+            msg = "No ISG page could be read: " + "; ".join(errors)
+            raise StiebelEltronScrapingClientCommunicationError(msg)
+        if errors:
+            LOGGER.debug("Some ISG pages could not be read: %s", errors)
 
-        diagnosis_system_status = await self.async_scrape_diagnosis_system_status()
-        result.update(diagnosis_system_status)
+        result: dict[str, Any] = {}
+        extractors = {
+            PAGE_INFO_SYSTEM: self._extract_info_system,
+            PAGE_INFO_HEATPUMP: self._extract_info_heatpump,
+            PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: self._extract_diagnosis_heat_pump_status,
+            PAGE_DIAGNOSIS_SYSTEM_STATUS: self._extract_diagnosis_system_status,
+        }
+        for page, extractor in extractors.items():
+            if page not in responses:
+                continue
+            try:
+                result.update(extractor(responses[page]))
+            except Exception:  # noqa: BLE001 - one odd page must not break all
+                LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+
+        tables = {}
+        for page, response in responses.items():
+            try:
+                tables[page] = parse_tables(response)
+            except Exception:  # noqa: BLE001
+                LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+        result.update(extract_process_values(tables))
 
         LOGGER.debug("Scraped data: %s", result)
         return result
@@ -552,9 +625,13 @@ class StiebelEltronScrapingClient:
 
         for curr_table in all_tables:
             all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
+            if not all_rows:
+                continue
             all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
 
             curr_headers = [header.get_text(strip=True) for header in all_headers]
+            if not curr_headers:
+                continue  # e.g. layout tables or empty status tables
 
             if curr_headers[0] == _get_field_i18n("AMOUNT OF HEAT", language):
                 result[HEATING_KEY] = self._extract_energy(
@@ -612,9 +689,13 @@ class StiebelEltronScrapingClient:
 
         for curr_table in all_tables:
             all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
+            if not all_rows:
+                continue
             all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
 
             curr_headers = [header.get_text(strip=True) for header in all_headers]
+            if not curr_headers:
+                continue  # e.g. layout tables or empty status tables
 
             if curr_headers[0] == _get_field_i18n("OPERATING MODE", language):
                 result[DEFROST_STATUS_KEY] = self._extract_boolean(
@@ -649,9 +730,13 @@ class StiebelEltronScrapingClient:
 
         for curr_table in all_tables:
             all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
+            if not all_rows:
+                continue
             all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
 
             curr_headers = [header.get_text(strip=True) for header in all_headers]
+            if not curr_headers:
+                continue  # e.g. layout tables or empty status tables
 
             if curr_headers[0] == _get_field_i18n("HEAT PUMP STATUS", language):
                 result[COMPRESSOR_STATUS_KEY] = self._extract_boolean(
@@ -691,9 +776,13 @@ class StiebelEltronScrapingClient:
 
         for curr_table in all_tables:
             all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
+            if not all_rows:
+                continue
             all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
 
             curr_headers = [header.get_text(strip=True) for header in all_headers]
+            if not curr_headers:
+                continue  # e.g. layout tables or empty status tables
             match curr_headers[0]:
                 case "ISG":
                     result[ATTR_SW_VERSION] = self._extract_version(
