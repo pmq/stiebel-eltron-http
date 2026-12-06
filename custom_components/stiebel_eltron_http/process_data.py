@@ -16,7 +16,8 @@ and resolves the catalog below against it. Missing rows yield no value.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from typing import Any
 
 import bs4
 from homeassistant.components.sensor import (
@@ -26,6 +27,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import (
     PERCENTAGE,
+    EntityCategory,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
@@ -44,7 +46,9 @@ from .const import (
     ICON_ON_SRC,
     INFO_HEATPUMP_PATH,
     INFO_SYSTEM_PATH,
+    LANGUAGE_DIV_CLASS,
 )
+from .isg_labels import ROW_LABELS, TABLE_LABELS, candidates
 
 # Logical page names, resolved to "?s=x,y" paths per device
 PAGE_INFO_SYSTEM = "info_system"
@@ -169,25 +173,43 @@ def _to_kwh(value: float, unit: str) -> float | None:
     return None if factor is None else round(value * factor, 3)
 
 
+def detect_language(page_content: str) -> str | None:
+    """Return the ISG UI language as shown in its header (e.g. "DEUTSCH")."""
+    soup = bs4.BeautifulSoup(page_content, "html.parser")
+    div = soup.find("div", class_=LANGUAGE_DIV_CLASS)
+    text = div.get_text(strip=True).upper() if div else ""
+    return text or None
+
+
 @dataclass(frozen=True, kw_only=True)
 class IsgValueDescription(SensorEntityDescription):
-    """A value shown on an ISG page, located by page, table and row label."""
+    """
+    A value shown on an ISG page.
+
+    It is located by logical page, optionally a table (key into
+    ``isg_labels.TABLE_LABELS``) and its row label (``isg_labels.ROW_LABELS``
+    under the description key). The entity name comes from the integration
+    translations via ``translation_key``.
+    """
 
     pages: tuple[str, ...]
-    # accepted row labels (all UI languages); matched case-insensitively
-    labels: tuple[str, ...]
-    # restrict the lookup to tables with one of these headings (empty = any)
-    tables: tuple[str, ...] = field(default=())
+    table: str | None = None
     # convert energy values (Wh/kWh/MWh) to kWh
     energy: bool = False
 
-    def extract(self, data: dict[str, PageTables]) -> float | None:
+    def extract(
+        self, data: dict[str, PageTables], language: str | None
+    ) -> float | None:
         """Return the value, or None if the row is not shown right now."""
+        row_labels = candidates(ROW_LABELS[self.key], language)
+        table_labels = (
+            candidates(TABLE_LABELS[self.table], language) if self.table else ()
+        )
         for page in self.pages:
             for heading, rows in data.get(page, {}).items():
-                if self.tables and heading not in self.tables:
+                if table_labels and heading not in table_labels:
                     continue
-                for label in self.labels:
+                for label in row_labels:
                     if label in rows:
                         value, unit = parse_number(rows[label])
                         if value is None:
@@ -199,15 +221,15 @@ class IsgValueDescription(SensorEntityDescription):
 _INFO = (PAGE_INFO_HEATPUMP,)
 _SYS = (PAGE_INFO_SYSTEM,)
 _ANA = (PAGE_DIAGNOSIS_ANALYSIS,)
-_PROCESS = ("PROZESSDATEN", "PROCESS DATA")
-_RUNTIME = ("LAUFZEIT", "RUNTIME")
-_HEAT = ("WÄRMEMENGE", "AMOUNT OF HEAT")
-_HEATING = ("HEIZUNG", "HEATING")
-_SOURCE = ("QUELLE", "SOURCE")
+_STATUS = (PAGE_DIAGNOSIS_HEAT_PUMP_STATUS, PAGE_DIAGNOSIS_SYSTEM_STATUS)
+_DIAG = {"entity_category": EntityCategory.DIAGNOSTIC}
+_EXPERT = {
+    "entity_category": EntityCategory.DIAGNOSTIC,
+    "entity_registry_enabled_default": False,
+}
 
-_C = UnitOfTemperature.CELSIUS
 _TEMP = {
-    "native_unit_of_measurement": _C,
+    "native_unit_of_measurement": UnitOfTemperature.CELSIUS,
     "device_class": SensorDeviceClass.TEMPERATURE,
     "state_class": SensorStateClass.MEASUREMENT,
     "suggested_display_precision": 1,
@@ -222,7 +244,6 @@ _FREQ = {
     "native_unit_of_measurement": UnitOfFrequency.HERTZ,
     "device_class": SensorDeviceClass.FREQUENCY,
     "state_class": SensorStateClass.MEASUREMENT,
-    "icon": "mdi:sine-wave",
 }
 _PCT = {
     "native_unit_of_measurement": PERCENTAGE,
@@ -237,465 +258,125 @@ _HOURS = {
     "native_unit_of_measurement": UnitOfTime.HOURS,
     "device_class": SensorDeviceClass.DURATION,
     "state_class": SensorStateClass.TOTAL_INCREASING,
-    "icon": "mdi:timer-outline",
 }
-_ENERGY_TOTAL = {
+_ENERGY_DAY = {
     "native_unit_of_measurement": UnitOfEnergy.KILO_WATT_HOUR,
     "device_class": SensorDeviceClass.ENERGY,
     "state_class": SensorStateClass.TOTAL_INCREASING,
     "energy": True,
+    "table": "amount_of_heat",
 }
+_ENERGY_TOTAL = {**_ENERGY_DAY, "state_class": SensorStateClass.TOTAL_INCREASING}
 _KELVIN_DIFF = {
-    "native_unit_of_measurement": "K",
+    "native_unit_of_measurement": UnitOfTemperature.KELVIN,
     "state_class": SensorStateClass.MEASUREMENT,
-    "icon": "mdi:thermometer-lines",
+}
+_CURRENT = {
+    "native_unit_of_measurement": UnitOfElectricCurrent.AMPERE,
+    "device_class": SensorDeviceClass.CURRENT,
+    "state_class": SensorStateClass.MEASUREMENT,
 }
 
 
-def _d(key: str, name: str, pages: tuple[str, ...], labels: tuple[str, ...],
-       **kwargs: object) -> IsgValueDescription:  # fmt: skip
-    return IsgValueDescription(key=key, name=name, pages=pages, labels=labels,
-                               **kwargs)  # type: ignore[arg-type]  # fmt: skip
+def _d(key: str, pages: tuple[str, ...], **kwargs: Any) -> IsgValueDescription:
+    return IsgValueDescription(key=key, translation_key=key, pages=pages, **kwargs)
 
 
-# Labels verified on German ISG UIs (WPM4 v12.2.3 and WPM 3i). English labels
-# are best guesses and need confirmation with fixtures from English ISGs.
 PROCESS_VALUE_DESCRIPTIONS: tuple[IsgValueDescription, ...] = (
     # --- INFO > HEAT PUMP > PROCESS DATA -----------------------------------
-    _d(
-        "compressor_speed_actual",
-        "Compressor speed actual",
-        _INFO,
-        ("ISTDREHZAHL VERDICHTER", "ACTUAL COMPRESSOR SPEED"),
-        **_FREQ,
-    ),
-    _d(
-        "compressor_speed_target",
-        "Compressor speed target",
-        _INFO,
-        ("SOLLDREHZAHL VERDICHTER", "SET COMPRESSOR SPEED"),
-        **_FREQ,
-    ),
-    _d(
-        "source_flow_temperature",
-        "Heat source flow temperature",
-        _INFO,
-        ("VORLAUFTEMPERATUR WÄRMEQUELLE", "SOURCE FLOW TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "source_return_temperature",
-        "Heat source return temperature",
-        _INFO,
-        ("RÜCKLAUFTEMPERATUR WÄRMEQUELLE", "SOURCE RETURN TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "source_pump_power",
-        "Heat source pump power",
-        _INFO,
-        ("LEISTUNG WÄRMEQUELLENPUMPE", "SOURCE PUMP OUTPUT"),
-        icon="mdi:pump",
-        **_PCT,
-    ),
-    _d(
-        "source_pressure",
-        "Heat source pressure",
-        (*_INFO, *_SYS),
-        ("WÄRMEQUELLENDRUCK", "QUELLENDRUCK", "SOURCE PRESSURE"),
-        **_PRESSURE,
-    ),
-    _d(
-        "source_temperature",
-        "Heat source temperature",
-        _SYS,
-        ("QUELLENTEMPERATUR", "SOURCE TEMPERATURE"),
-        tables=_SOURCE,
-        **_TEMP,
-    ),
-    _d(
-        "hp_flow_temperature",
-        "Heat pump flow temperature",
-        _INFO,
-        ("VORLAUFTEMPERATUR", "FLOW TEMPERATURE"),
-        tables=_PROCESS,
-        **_TEMP,
-    ),
-    _d(
-        "hp_return_temperature",
-        "Heat pump return temperature",
-        _INFO,
-        ("RÜCKLAUFTEMPERATUR", "RETURN TEMPERATURE"),
-        tables=_PROCESS,
-        **_TEMP,
-    ),
-    _d(
-        "evaporator_temperature",
-        "Evaporator temperature",
-        _INFO,
-        ("VERDAMPFERTEMPERATUR", "EVAPORATOR TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "evaporator_exhaust_air_temperature",
-        "Evaporator exhaust air temperature",
-        _INFO,
-        ("VERDAMPFER FORTLUFTTEMPERATUR",),
-        **_TEMP,
-    ),
-    _d(
-        "compressor_inlet_temperature",
-        "Compressor inlet temperature",
-        _INFO,
-        ("VERDICHTEREINTRITTSTEMPERATUR", "COMPRESSOR INLET TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "intermediate_injection_temperature",
-        "Intermediate injection temperature",
-        _INFO,
-        ("ZWISCHENEINSPRITZUNGSTEMP",),
-        entity_registry_enabled_default=False,
-        **_TEMP,
-    ),
-    _d(
-        "hot_gas_temperature",
-        "Hot gas temperature",
-        _INFO,
-        ("HEISSGASTEMPERATUR", "HOT GAS TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "condenser_temperature",
-        "Condenser temperature",
-        _INFO,
-        ("VERFLÜSSIGERTEMPERATUR", "CONDENSER TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "oil_sump_temperature",
-        "Oil sump temperature",
-        _INFO,
-        ("ÖLSUMPFTEMPERATUR", "OIL SUMP TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "low_pressure",
-        "Low pressure",
-        _INFO,
-        ("DRUCK NIEDERDRUCK", "LOW PRESSURE"),
-        **_PRESSURE,
-    ),
-    _d(
-        "medium_pressure",
-        "Medium pressure",
-        _INFO,
-        ("DRUCK MITTELDRUCK", "MEDIUM PRESSURE"),
-        **_PRESSURE,
-    ),
-    _d(
-        "high_pressure",
-        "High pressure",
-        _INFO,
-        ("DRUCK HOCHDRUCK", "HIGH PRESSURE"),
-        **_PRESSURE,
-    ),
-    _d(
-        "hp_volume_flow",
-        "Heat pump water flow",
-        _INFO,
-        ("WP WASSERVOLUMENSTROM", "HP WATER FLOW RATE"),
-        **_FLOW,
-    ),
-    _d(
-        "inverter_current",
-        "Inverter current",
-        _INFO,
-        ("STROM INVERTER", "INVERTER CURRENT"),
-        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
-        device_class=SensorDeviceClass.CURRENT,
-        state_class=SensorStateClass.MEASUREMENT,
-    ),
+    _d("compressor_speed_actual", _INFO, **_FREQ),
+    _d("compressor_speed_target", _INFO, **_FREQ),
+    _d("source_flow_temperature", _INFO, **_TEMP),
+    _d("source_return_temperature", _INFO, **_TEMP),
+    _d("source_pump_power", _INFO, **_PCT),
+    _d("source_pressure", (*_INFO, *_SYS), **_PRESSURE),
+    _d("source_temperature", _SYS, table="source", **_TEMP),
+    _d("hp_flow_temperature", _INFO, table="process_data", **_TEMP),
+    _d("hp_return_temperature", _INFO, table="process_data", **_TEMP),
+    _d("evaporator_temperature", _INFO, **_TEMP),
+    _d("evaporator_exhaust_air_temperature", _INFO, **_TEMP),
+    _d("compressor_inlet_temperature", _INFO, **_TEMP),
+    _d("intermediate_injection_temperature", _INFO, **_TEMP, **_EXPERT),
+    _d("hot_gas_temperature", _INFO, **_TEMP),
+    _d("condenser_temperature", _INFO, **_TEMP),
+    _d("oil_sump_temperature", _INFO, **_TEMP, **_DIAG),
+    _d("low_pressure", _INFO, **_PRESSURE),
+    _d("medium_pressure", _INFO, **_PRESSURE),
+    _d("high_pressure", _INFO, **_PRESSURE),
+    _d("hp_volume_flow", _INFO, **_FLOW),
+    _d("inverter_current", _INFO, **_CURRENT, **_DIAG),
     _d(
         "inverter_voltage",
-        "Inverter voltage",
         _INFO,
-        ("SPANNUNG INVERTER", "INVERTER VOLTAGE"),
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        **_DIAG,
     ),
     _d(
         "inverter_power",
-        "Inverter power input",
         _INFO,
-        ("INVERTER AUFNAHMELEISTUNG", "INVERTER POWER INPUT"),
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
     ),
-    _d(
-        "fan_power",
-        "Fan power",
-        _INFO,
-        ("LÜFTERLEISTUNG RELATIV", "FAN POWER REL"),
-        icon="mdi:fan",
-        **_PCT,
-    ),
-    # --- INFO > HEAT PUMP > AMOUNT OF HEAT / RUNTIME / STARTS --------------
-    _d(
-        "dhw_heating_energy",
-        "DHW heat produced today",
-        _INFO,
-        ("VD WARMWASSER TAG", "VD DHW DAY"),
-        tables=_HEAT,
-        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-        device_class=SensorDeviceClass.ENERGY,
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        energy=True,
-    ),
-    _d(
-        "total_dhw_heating_energy",
-        "DHW heat produced total",
-        _INFO,
-        ("VD WARMWASSER SUMME", "VD DHW TOTAL"),
-        tables=_HEAT,
-        **_ENERGY_TOTAL,
-    ),
-    _d(
-        "total_booster_heating_energy",
-        "Booster heater heat total",
-        _INFO,
-        ("NHZ HEIZEN SUMME", "BH HEATING TOTAL"),
-        tables=_HEAT,
-        **_ENERGY_TOTAL,
-    ),
-    _d(
-        "total_booster_dhw_energy",
-        "Booster heater DHW heat total",
-        _INFO,
-        ("NHZ WARMWASSER SUMME", "BH DHW TOTAL"),
-        tables=_HEAT,
-        **_ENERGY_TOTAL,
-    ),
-    _d(
-        "runtime_heating",
-        "Compressor runtime heating",
-        _INFO,
-        ("VD HEIZEN", "VD HEATING"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
-    _d(
-        "runtime_dhw",
-        "Compressor runtime DHW",
-        _INFO,
-        ("VD WARMWASSER", "VD DHW"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
-    _d(
-        "runtime_defrost",
-        "Compressor runtime defrost",
-        _INFO,
-        ("VD ABTAUEN", "VD DEFROST"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
-    _d(
-        "runtime_booster_1",
-        "Booster heater 1 runtime",
-        _INFO,
-        ("NHZ 1", "BH 1"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
-    _d(
-        "runtime_booster_2",
-        "Booster heater 2 runtime",
-        _INFO,
-        ("NHZ 2", "BH 2"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
-    _d(
-        "runtime_booster_1_2",
-        "Booster heater 1/2 runtime",
-        _INFO,
-        ("NHZ 1/2", "BH 1/2"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
-    _d(
-        "runtime_passive_cooling",
-        "Passive cooling runtime",
-        _INFO,
-        ("PASSIVKÜHLUNG", "PASSIVE COOLING"),
-        tables=_RUNTIME,
-        **_HOURS,
-    ),
+    _d("fan_power", _INFO, **_PCT),
+    # --- INFO > HEAT PUMP > AMOUNT OF HEAT / RUNTIME ------------------------
+    _d("dhw_heating_energy", _INFO, **_ENERGY_DAY),
+    _d("total_dhw_heating_energy", _INFO, **_ENERGY_TOTAL),
+    _d("total_booster_heating_energy", _INFO, **_ENERGY_TOTAL),
+    _d("total_booster_dhw_energy", _INFO, **_ENERGY_TOTAL),
+    _d("runtime_heating", _INFO, table="runtime", **_HOURS),
+    _d("runtime_dhw", _INFO, table="runtime", **_HOURS),
+    _d("runtime_defrost", _INFO, table="runtime", **_HOURS),
+    _d("runtime_booster_1", _INFO, table="runtime", **_HOURS, **_DIAG),
+    _d("runtime_booster_2", _INFO, table="runtime", **_HOURS, **_DIAG),
+    _d("runtime_booster_1_2", _INFO, table="runtime", **_HOURS, **_DIAG),
+    _d("runtime_passive_cooling", _INFO, table="runtime", **_HOURS),
     _d(
         "defrost_starts",
-        "Defrost starts",
         _INFO,
-        ("STARTS ABTAUEN", "DEFROST STARTS"),
-        tables=_RUNTIME,
+        table="runtime",
         state_class=SensorStateClass.TOTAL_INCREASING,
-        icon="mdi:snowflake-melt",
     ),
     # --- INFO > SYSTEM ------------------------------------------------------
-    _d(
-        "hp_flow_temperature_actual",
-        "Flow temperature heat pump",
-        _SYS,
-        ("VORLAUFISTTEMPERATUR WP", "ACTUAL FLOW TEMPERATURE HP"),
-        **_TEMP,
-    ),
-    _d(
-        "booster_flow_temperature_actual",
-        "Flow temperature booster heater",
-        _SYS,
-        ("VORLAUFISTTEMPERATUR NHZ", "ACTUAL FLOW TEMPERATURE NHZ"),
-        **_TEMP,
-    ),
-    _d(
-        "return_temperature_actual",
-        "Return temperature",
-        _SYS,
-        (
-            "RÜCKLAUFISTTEMPERATUR WP",
-            "RÜCKLAUFISTTEMPERATUR",
-            "ACTUAL RETURN TEMPERATURE",
-        ),
-        **_TEMP,
-    ),
-    _d(
-        "buffer_temperature",
-        "Buffer temperature",
-        _SYS,
-        ("PUFFERISTTEMPERATUR", "ACTUAL BUFFER TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "target_buffer_temperature",
-        "Buffer target temperature",
-        _SYS,
-        ("PUFFERSOLLTEMPERATUR", "SET BUFFER TEMPERATURE"),
-        **_TEMP,
-    ),
-    _d(
-        "heating_pressure",
-        "Heating circuit pressure",
-        _SYS,
-        ("HEIZUNGSDRUCK", "HEATING PRESSURE"),
-        **_PRESSURE,
-    ),
-    _d(
-        "heating_volume_flow",
-        "Heating circuit flow",
-        _SYS,
-        ("VOLUMENSTROM", "FLOW RATE"),
-        tables=_HEATING,
-        **_FLOW,
-    ),
-    _d(
-        "target_room_temperature",
-        "Room target temperature",
-        _SYS,
-        ("SOLLTEMPERATUR 1", "SET TEMPERATURE 1"),
-        **_TEMP,
-    ),
-    _d(
-        "dew_point_temperature",
-        "Dew point temperature",
-        _SYS,
-        ("TAUPUNKTTEMPERATUR 1", "DEW POINT TEMPERATURE 1"),
-        entity_registry_enabled_default=False,
-        **_TEMP,
-    ),
-    # --- DIAGNOSIS > HEAT PUMP STATUS / SYSTEM STATUS -----------------------
+    _d("hp_flow_temperature_actual", _SYS, **_TEMP),
+    _d("booster_flow_temperature_actual", _SYS, **_TEMP),
+    _d("return_temperature_actual", _SYS, **_TEMP),
+    _d("buffer_temperature", _SYS, **_TEMP),
+    _d("target_buffer_temperature", _SYS, **_TEMP),
+    _d("heating_pressure", _SYS, **_PRESSURE),
+    _d("heating_volume_flow", _SYS, table="heating", **_FLOW),
+    _d("target_room_temperature", _SYS, **_TEMP),
+    _d("dew_point_temperature", _SYS, **_TEMP, **_EXPERT),
+    # --- DIAGNOSIS ----------------------------------------------------------
     _d(
         "remaining_standstill",
-        "Remaining compressor standstill",
-        (PAGE_DIAGNOSIS_HEAT_PUMP_STATUS, PAGE_DIAGNOSIS_SYSTEM_STATUS),
-        ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND", "REMAINING IDLE TIME"),
+        _STATUS,
         native_unit_of_measurement=UnitOfTime.MINUTES,
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:timer-sand",
+        **_DIAG,
     ),
-    # --- DIAGNOSIS > HEAT PUMP ANALYSIS (expert values, disabled) -----------
-    _d(
-        "superheat_target",
-        "Suction gas superheat target",
-        _ANA,
-        ("SOLL-ÜBERHITZUNG SAUGGAS VERDICHTER",),
-        entity_registry_enabled_default=False,
-        **_KELVIN_DIFF,
-    ),
-    _d(
-        "superheat_actual",
-        "Suction gas superheat actual",
-        _ANA,
-        ("IST-ÜBERHITZUNG SAUGGAS VERDICHTER",),
-        entity_registry_enabled_default=False,
-        **_KELVIN_DIFF,
-    ),
-    _d(
-        "exv_opening",
-        "Expansion valve opening",
-        _ANA,
-        ("ÖFFUNGSGRAD EXV",),
-        entity_registry_enabled_default=False,
-        icon="mdi:valve",
-        **_PCT,
-    ),
-    _d(
-        "subcooling_condenser",
-        "Condenser subcooling",
-        _ANA,
-        ("UNTERK COND",),
-        entity_registry_enabled_default=False,
-        **_TEMP,
-    ),
-    _d(
-        "inverter_ambient_temperature",
-        "Inverter ambient temperature",
-        _ANA,
-        ("UMGEBUNGSTEMPERATUR INVERTER",),
-        entity_registry_enabled_default=False,
-        **_TEMP,
-    ),
-    _d(
-        "inverter_compressor_temperature",
-        "Inverter compressor temperature",
-        _ANA,
-        ("TEMPERATUR INV-VERDICHTER",),
-        entity_registry_enabled_default=False,
-        **_TEMP,
-    ),
-    _d(
-        "compressor_motor_current",
-        "Compressor motor current",
-        _ANA,
-        ("STROM MOTOR",),
-        entity_registry_enabled_default=False,
-        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
-        device_class=SensorDeviceClass.CURRENT,
-        state_class=SensorStateClass.MEASUREMENT,
-    ),
+    _d("superheat_target", _ANA, **_KELVIN_DIFF, **_EXPERT),
+    _d("superheat_actual", _ANA, **_KELVIN_DIFF, **_EXPERT),
+    _d("exv_opening", _ANA, **_PCT, **_EXPERT),
+    _d("subcooling_condenser", _ANA, **_TEMP, **_EXPERT),
+    _d("inverter_ambient_temperature", _ANA, **_TEMP, **_EXPERT),
+    _d("inverter_compressor_temperature", _ANA, **_TEMP, **_EXPERT),
+    _d("compressor_motor_current", _ANA, **_CURRENT, **_EXPERT),
     _d(
         "compressor_speed_limit",
-        "Compressor speed limit",
         _ANA,
-        ("VERDICHTERDREHZAHLGRENZE",),
-        entity_registry_enabled_default=False,
         state_class=SensorStateClass.MEASUREMENT,
+        **_EXPERT,
     ),
 )
 
 
-def extract_process_values(data: dict[str, PageTables]) -> dict[str, float]:
+def extract_process_values(
+    data: dict[str, PageTables], language: str | None = None
+) -> dict[str, float]:
     """
     Resolve the catalog against the parsed pages.
 
@@ -704,7 +385,29 @@ def extract_process_values(data: dict[str, PageTables]) -> dict[str, float]:
     """
     result: dict[str, float] = {}
     for description in PROCESS_VALUE_DESCRIPTIONS:
-        value = description.extract(data)
+        value = description.extract(data, language)
         if value is not None:
             result[description.key] = value
+    return result
+
+
+def unknown_labels(data: dict[str, PageTables]) -> dict[str, dict[str, list[str]]]:
+    """
+    List row labels not covered by any known label (for diagnostics).
+
+    Helps users of not yet supported ISG languages or models to contribute
+    the missing entries of ``isg_labels``.
+    """
+    known = {
+        label
+        for labels in ROW_LABELS.values()
+        for entries in labels.values()
+        for label in entries
+    }
+    result: dict[str, dict[str, list[str]]] = {}
+    for page, tables in data.items():
+        for heading, rows in tables.items():
+            missing = sorted(label for label in rows if label not in known)
+            if missing:
+                result.setdefault(page, {})[heading] = missing
     return result

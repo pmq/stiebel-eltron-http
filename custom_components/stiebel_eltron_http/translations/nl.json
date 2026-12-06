@@ -1,0 +1,189 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Host"
+                },
+                "data_description": {
+                    "host": "De hostnaam of het IP-adres van je Stiebel Eltron ISG."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Kan geen verbinding maken",
+            "unknown": "Onverwachte fout"
+        },
+        "abort": {
+            "already_configured": "Apparaat is al geconfigureerd",
+            "cannot_connect": "Kan geen verbinding maken",
+            "unknown": "Onverwachte fout"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "compressor_speed_actual": {
+                "name": "Compressortoerental actueel"
+            },
+            "compressor_speed_target": {
+                "name": "Compressortoerental gewenst"
+            },
+            "source_flow_temperature": {
+                "name": "Bron aanvoertemperatuur"
+            },
+            "source_return_temperature": {
+                "name": "Bron retourtemperatuur"
+            },
+            "source_pump_power": {
+                "name": "Vermogen bronpomp"
+            },
+            "source_pressure": {
+                "name": "Brondruk"
+            },
+            "source_temperature": {
+                "name": "Brontemperatuur"
+            },
+            "hp_flow_temperature": {
+                "name": "Aanvoertemperatuur warmtepomp"
+            },
+            "hp_return_temperature": {
+                "name": "Retourtemperatuur warmtepomp"
+            },
+            "evaporator_temperature": {
+                "name": "Verdampertemperatuur"
+            },
+            "evaporator_exhaust_air_temperature": {
+                "name": "Verdamper afvoerluchttemperatuur"
+            },
+            "compressor_inlet_temperature": {
+                "name": "Compressor inlaattemperatuur"
+            },
+            "intermediate_injection_temperature": {
+                "name": "Tussentijdse injectietemperatuur"
+            },
+            "hot_gas_temperature": {
+                "name": "Heetgastemperatuur"
+            },
+            "condenser_temperature": {
+                "name": "Condensortemperatuur"
+            },
+            "oil_sump_temperature": {
+                "name": "Oliecartertemperatuur"
+            },
+            "low_pressure": {
+                "name": "Lage druk"
+            },
+            "medium_pressure": {
+                "name": "Middendruk"
+            },
+            "high_pressure": {
+                "name": "Hoge druk"
+            },
+            "hp_volume_flow": {
+                "name": "Waterdebiet warmtepomp"
+            },
+            "inverter_current": {
+                "name": "Stroom omvormer"
+            },
+            "inverter_voltage": {
+                "name": "Spanning omvormer"
+            },
+            "inverter_power": {
+                "name": "Opgenomen vermogen omvormer"
+            },
+            "fan_power": {
+                "name": "Ventilatorvermogen"
+            },
+            "dhw_heating_energy": {
+                "name": "Warmtehoeveelheid tapwater vandaag"
+            },
+            "total_dhw_heating_energy": {
+                "name": "Warmtehoeveelheid tapwater totaal"
+            },
+            "total_booster_heating_energy": {
+                "name": "Warmtehoeveelheid bijverwarming verwarmen totaal"
+            },
+            "total_booster_dhw_energy": {
+                "name": "Warmtehoeveelheid bijverwarming tapwater totaal"
+            },
+            "runtime_heating": {
+                "name": "Looptijd compressor verwarmen"
+            },
+            "runtime_dhw": {
+                "name": "Looptijd compressor tapwater"
+            },
+            "runtime_defrost": {
+                "name": "Looptijd compressor ontdooien"
+            },
+            "runtime_booster_1": {
+                "name": "Looptijd bijverwarming 1"
+            },
+            "runtime_booster_2": {
+                "name": "Looptijd bijverwarming 2"
+            },
+            "runtime_booster_1_2": {
+                "name": "Looptijd bijverwarming 1/2"
+            },
+            "runtime_passive_cooling": {
+                "name": "Looptijd passieve koeling"
+            },
+            "defrost_starts": {
+                "name": "Ontdooistarts"
+            },
+            "hp_flow_temperature_actual": {
+                "name": "Aanvoertemperatuur WP"
+            },
+            "booster_flow_temperature_actual": {
+                "name": "Aanvoertemperatuur bijverwarming"
+            },
+            "return_temperature_actual": {
+                "name": "Retourtemperatuur"
+            },
+            "buffer_temperature": {
+                "name": "Buffertemperatuur"
+            },
+            "target_buffer_temperature": {
+                "name": "Gewenste buffertemperatuur"
+            },
+            "heating_pressure": {
+                "name": "Druk verwarmingscircuit"
+            },
+            "heating_volume_flow": {
+                "name": "Debiet verwarming"
+            },
+            "target_room_temperature": {
+                "name": "Gewenste ruimtetemperatuur"
+            },
+            "dew_point_temperature": {
+                "name": "Dauwpunttemperatuur"
+            },
+            "remaining_standstill": {
+                "name": "Resterende stilstandstijd"
+            },
+            "superheat_target": {
+                "name": "Gewenste oververhitting zuiggas"
+            },
+            "superheat_actual": {
+                "name": "Actuele oververhitting zuiggas"
+            },
+            "exv_opening": {
+                "name": "Openingsgraad expansieventiel"
+            },
+            "subcooling_condenser": {
+                "name": "Onderkoeling condensor"
+            },
+            "inverter_ambient_temperature": {
+                "name": "Omgevingstemperatuur omvormer"
+            },
+            "inverter_compressor_temperature": {
+                "name": "Temperatuur omvormer-compressor"
+            },
+            "compressor_motor_current": {
+                "name": "Stroom compressormotor"
+            },
+            "compressor_speed_limit": {
+                "name": "Toerentalgrens compressor"
+            }
+        }
+    }
+}

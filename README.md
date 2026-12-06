@@ -59,6 +59,26 @@ With the **Energy consumption** sensor, you can add this precious data to your E
 If you also use your system for DHW (Domestic Hot Water), you can also use the **Energy consumption DHW** sensor to monitor also the energy spent specifically for this purpose.
 
 
+### Process data sensors (model dependent)
+
+In addition, the integration reads the process data the ISG shows on its
+INFO and DIAGNOSIS pages, e.g. compressor speed (target/actual), heat source
+flow/return temperature and pump power, refrigerant pressures and
+temperatures, inverter values, runtimes and defrost counters.
+
+Which values exist depends on the heat pump model, the controller (WPM4,
+WPM 3i, ...) and the current operating state. An entity is created once its
+value has been shown by the ISG; while the ISG hides the row (component off
+or not present), the entity reports *unknown*. Expert values from
+*Heat pump analysis* are diagnostic entities and disabled by default.
+
+### ISG languages
+
+Entity names are translated (EN, DE, NL, FR). The labels of the ISG web UI
+are mapped per language in `isg_labels.py`. If your ISG runs in a language
+whose labels are still missing, download the diagnostics of the device: the
+section `unknown_labels` lists the labels to add. Contributions welcome.
+
 ## Screenshots
 ![All sensors](./screenshots/device.png)
 ![Individual tracking](./screenshots/individual-device-tracking.png)

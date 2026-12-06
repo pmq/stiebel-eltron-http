@@ -19,5 +19,171 @@
             "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
             "unknown": "[%key:common::config_flow::error::unknown%]"
         }
+    },
+    "entity": {
+        "sensor": {
+            "compressor_speed_actual": {
+                "name": "Compressor speed actual"
+            },
+            "compressor_speed_target": {
+                "name": "Compressor speed target"
+            },
+            "source_flow_temperature": {
+                "name": "Heat source flow temperature"
+            },
+            "source_return_temperature": {
+                "name": "Heat source return temperature"
+            },
+            "source_pump_power": {
+                "name": "Heat source pump power"
+            },
+            "source_pressure": {
+                "name": "Heat source pressure"
+            },
+            "source_temperature": {
+                "name": "Heat source temperature"
+            },
+            "hp_flow_temperature": {
+                "name": "Heat pump flow temperature"
+            },
+            "hp_return_temperature": {
+                "name": "Heat pump return temperature"
+            },
+            "evaporator_temperature": {
+                "name": "Evaporator temperature"
+            },
+            "evaporator_exhaust_air_temperature": {
+                "name": "Evaporator exhaust air temperature"
+            },
+            "compressor_inlet_temperature": {
+                "name": "Compressor inlet temperature"
+            },
+            "intermediate_injection_temperature": {
+                "name": "Intermediate injection temperature"
+            },
+            "hot_gas_temperature": {
+                "name": "Hot gas temperature"
+            },
+            "condenser_temperature": {
+                "name": "Condenser temperature"
+            },
+            "oil_sump_temperature": {
+                "name": "Oil sump temperature"
+            },
+            "low_pressure": {
+                "name": "Low pressure"
+            },
+            "medium_pressure": {
+                "name": "Medium pressure"
+            },
+            "high_pressure": {
+                "name": "High pressure"
+            },
+            "hp_volume_flow": {
+                "name": "Heat pump water flow"
+            },
+            "inverter_current": {
+                "name": "Inverter current"
+            },
+            "inverter_voltage": {
+                "name": "Inverter voltage"
+            },
+            "inverter_power": {
+                "name": "Inverter power input"
+            },
+            "fan_power": {
+                "name": "Fan power"
+            },
+            "dhw_heating_energy": {
+                "name": "DHW heat produced today"
+            },
+            "total_dhw_heating_energy": {
+                "name": "DHW heat produced total"
+            },
+            "total_booster_heating_energy": {
+                "name": "Booster heater heat total"
+            },
+            "total_booster_dhw_energy": {
+                "name": "Booster heater DHW heat total"
+            },
+            "runtime_heating": {
+                "name": "Compressor runtime heating"
+            },
+            "runtime_dhw": {
+                "name": "Compressor runtime DHW"
+            },
+            "runtime_defrost": {
+                "name": "Compressor runtime defrost"
+            },
+            "runtime_booster_1": {
+                "name": "Booster heater 1 runtime"
+            },
+            "runtime_booster_2": {
+                "name": "Booster heater 2 runtime"
+            },
+            "runtime_booster_1_2": {
+                "name": "Booster heater 1/2 runtime"
+            },
+            "runtime_passive_cooling": {
+                "name": "Passive cooling runtime"
+            },
+            "defrost_starts": {
+                "name": "Defrost starts"
+            },
+            "hp_flow_temperature_actual": {
+                "name": "Flow temperature heat pump"
+            },
+            "booster_flow_temperature_actual": {
+                "name": "Flow temperature booster heater"
+            },
+            "return_temperature_actual": {
+                "name": "Return temperature"
+            },
+            "buffer_temperature": {
+                "name": "Buffer temperature"
+            },
+            "target_buffer_temperature": {
+                "name": "Buffer target temperature"
+            },
+            "heating_pressure": {
+                "name": "Heating circuit pressure"
+            },
+            "heating_volume_flow": {
+                "name": "Heating circuit flow"
+            },
+            "target_room_temperature": {
+                "name": "Room target temperature"
+            },
+            "dew_point_temperature": {
+                "name": "Dew point temperature"
+            },
+            "remaining_standstill": {
+                "name": "Remaining compressor standstill"
+            },
+            "superheat_target": {
+                "name": "Suction gas superheat target"
+            },
+            "superheat_actual": {
+                "name": "Suction gas superheat actual"
+            },
+            "exv_opening": {
+                "name": "Expansion valve opening"
+            },
+            "subcooling_condenser": {
+                "name": "Condenser subcooling"
+            },
+            "inverter_ambient_temperature": {
+                "name": "Inverter ambient temperature"
+            },
+            "inverter_compressor_temperature": {
+                "name": "Inverter compressor temperature"
+            },
+            "compressor_motor_current": {
+                "name": "Compressor motor current"
+            },
+            "compressor_speed_limit": {
+                "name": "Compressor speed limit"
+            }
+        }
     }
 }

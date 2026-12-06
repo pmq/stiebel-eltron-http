@@ -52,6 +52,7 @@ from .process_data import (
     PAGE_DIAGNOSIS_SYSTEM_STATUS,
     PAGE_INFO_HEATPUMP,
     PAGE_INFO_SYSTEM,
+    detect_language,
     discover_pages,
     extract_process_values,
     parse_tables,
@@ -164,6 +165,9 @@ class StiebelEltronScrapingClient:
         self._host = host
         self._session = session
         self._pages: dict[str, str] | None = None
+        # kept for diagnostics
+        self.language: str | None = None
+        self.last_tables: dict[str, Any] = {}
 
     async def async_test_connect(self) -> Any:
         """Test that we can connect."""
@@ -231,6 +235,11 @@ class StiebelEltronScrapingClient:
         LOGGER.debug("Using ISG pages: %s", self._pages)
         return self._pages
 
+    @property
+    def pages(self) -> dict[str, str] | None:
+        """Return the page ids in use (after the first fetch)."""
+        return self._pages
+
     async def async_fetch_all(self) -> Any:
         """
         Scrape all available data from the ISG web portal.
@@ -282,7 +291,10 @@ class StiebelEltronScrapingClient:
                 tables[page] = parse_tables(response)
             except Exception:  # noqa: BLE001
                 LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
-        result.update(extract_process_values(tables))
+        first_page = responses.get(PAGE_INFO_SYSTEM) or next(iter(responses.values()))
+        self.language = detect_language(first_page)
+        self.last_tables = tables
+        result.update(extract_process_values(tables, self.language))
 
         LOGGER.debug("Scraped data: %s", result)
         return result
