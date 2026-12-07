@@ -20,8 +20,11 @@ def render_page(device: dict, path: str) -> str:
         f'<li><a href="{escape(href)}">{escape(label)}</a></li>'
         for label, href in device["nav"]
     )
+    content = device["pages"].get(path.lstrip("/"), [])
+    if isinstance(content, str):  # raw HTML, e.g. the message list
+        return f'<html><body><div id="content">{content}</div></body></html>'
     tables = []
-    for heading, rows in device["pages"].get(path.lstrip("/"), []):
+    for heading, rows in content:
         html_rows = []
         for index, (label, value) in enumerate(rows):
             css = "even" if index % 2 == 0 else "odd"

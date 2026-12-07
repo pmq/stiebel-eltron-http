@@ -16,6 +16,7 @@ and resolves the catalog below against it. Missing rows yield no value.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -79,8 +80,18 @@ PAGE_INFO_HEATPUMP = "info_heatpump"
 PAGE_DIAGNOSIS_SYSTEM_STATUS = "diagnosis_system_status"
 PAGE_DIAGNOSIS_HEAT_PUMP_STATUS = "diagnosis_heat_pump_status"
 PAGE_DIAGNOSIS_ANALYSIS = "diagnosis_analysis"
-# read once at setup (versions), not polled
+# slow pages: read every few minutes only (see SLOW_PAGES)
 PAGE_DIAGNOSIS_SYSTEM = "diagnosis_system"
+PAGE_ENERGY_BALANCE = "energy_balance"
+PAGE_MESSAGES = "messages"
+SLOW_PAGES = frozenset({PAGE_DIAGNOSIS_SYSTEM, PAGE_ENERGY_BALANCE, PAGE_MESSAGES})
+# menu ids of pages that are only used if the menu lists them
+_OPTIONAL_PAGE_PATHS = {
+    PAGE_DIAGNOSIS_SYSTEM_STATUS: "/?s=2,0",
+    PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: "/?s=2,2",
+    PAGE_ENERGY_BALANCE: "/?s=1,8",
+    PAGE_MESSAGES: "/?s=2,9",
+}
 
 DEFAULT_PAGES: dict[str, str] = {
     PAGE_INFO_SYSTEM: INFO_SYSTEM_PATH,
@@ -95,6 +106,7 @@ _PATH_RE = re.compile(r"^/?(\?s=\d+(?:,\d+)?)$")
 _NUMBER_RE = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)\s*(.*?)\s*$")
 
 PageTables = dict[str, dict[str, str | bool]]
+ValueFn = Callable[[dict[str, PageTables], str | None], Any]
 
 
 def _normalize_path(href: str) -> str | None:
@@ -111,8 +123,9 @@ def discover_pages(page_content: str) -> dict[str, str]:
     the menu instead of being hard-coded. The lookup is language independent:
 
     * the first two entries of menu group 1 (INFO) are SYSTEM and HEAT PUMP,
-    * diagnosis pages are only used if their default id exists in the menu,
-      the analysis page is located by its label containing "ANALY".
+    * status, energy balance and message pages are only used if their
+      default id exists in the menu,
+    * the analysis page is located by its label containing "ANALY".
 
     Pages that cannot be found are left out; callers fall back to
     :data:`DEFAULT_PAGES` only when the menu could not be read at all.
@@ -135,9 +148,13 @@ def discover_pages(page_content: str) -> dict[str, str]:
         pages[PAGE_INFO_HEATPUMP] = info_paths[1]
 
     known_paths = {path for _, path in links}
-    for page in (PAGE_DIAGNOSIS_SYSTEM_STATUS, PAGE_DIAGNOSIS_HEAT_PUMP_STATUS):
-        if DEFAULT_PAGES[page] in known_paths:
-            pages[page] = DEFAULT_PAGES[page]
+    pages.update(
+        {
+            page: path
+            for page, path in _OPTIONAL_PAGE_PATHS.items()
+            if path in known_paths
+        }
+    )
 
     for label, path in links:
         if path.startswith("/?s=2,") and "ANALY" in label:
@@ -181,6 +198,35 @@ def parse_tables(page_content: str) -> PageTables:
                 rows[label] = cells[1].get_text(strip=True)
 
     return {heading: rows for heading, rows in result.items() if rows}
+
+
+MESSAGES_TABLE = "_MESSAGES"
+
+
+def parse_message_list(page_content: str) -> PageTables:
+    """
+    Parse Diagnosis > Message list into its latest entry.
+
+    The page is a table of number, message code, heat pump, date and time,
+    newest first. Returned as ``{"_MESSAGES": {"CODE": .., "TIME": .., "COUNT": ..}}``
+    so it fits the tables of the other pages.
+    """
+    soup = bs4.BeautifulSoup(page_content, "html.parser")
+    entries = []
+    for row in soup.find_all("tr"):
+        cells = [cell.get_text(strip=True) for cell in row.find_all("td")]
+        if len(cells) >= 5 and cells[0].isdigit() and cells[1].isdigit():  # noqa: PLR2004
+            entries.append(cells)
+    if not entries:
+        return {MESSAGES_TABLE: {"COUNT": "0"}}
+    latest = entries[0]
+    return {
+        MESSAGES_TABLE: {
+            "CODE": latest[1],
+            "TIME": f"{latest[3]} {latest[4]}",
+            "COUNT": str(len(entries)),
+        }
+    }
 
 
 def parse_number(raw: str | bool | None) -> tuple[float | None, str]:  # noqa: FBT001
@@ -260,15 +306,19 @@ class IsgValueMixin:
 
 @dataclass(frozen=True, kw_only=True)
 class IsgSensorDescription(SensorEntityDescription, IsgValueMixin):
-    """A numeric value shown on the ISG."""
+    """A value shown on the ISG (numeric unless ``value_fn`` says otherwise)."""
 
     # convert energy values (Wh/kWh/MWh) to kWh
     energy: bool = False
+    # values that are not a single labelled row (versions, status lists, ...)
+    value_fn: ValueFn | None = None
 
     def extract(
         self, data: dict[str, PageTables], language: str | None
-    ) -> float | None:
+    ) -> float | str | None:
         """Return the value, or None if the row is not shown right now."""
+        if self.value_fn is not None:
+            return self.value_fn(data, language)
         value, unit = parse_number(self.find_raw(self.key, data, language))
         if value is None:
             return None
@@ -285,10 +335,16 @@ class IsgBinarySensorDescription(BinarySensorEntityDescription, IsgValueMixin):
     the state is unknown.
     """
 
+    # create the entity once the item is known, not only once it was on
+    always_create: bool = False
+    value_fn: ValueFn | None = None
+
     def extract(self, data: dict[str, PageTables], language: str | None) -> bool | None:
         """Return the state, or None if no status page was read."""
         if not any(page in data for page in self.pages):
             return None
+        if self.value_fn is not None:
+            return self.value_fn(data, language)
         return self.find_raw(self.key, data, language) is True
 
 
@@ -297,6 +353,9 @@ _SYS = (PAGE_INFO_SYSTEM,)
 _ANA = (PAGE_DIAGNOSIS_ANALYSIS,)
 _HP_STATUS = (PAGE_DIAGNOSIS_HEAT_PUMP_STATUS,)
 _STATUS = (PAGE_DIAGNOSIS_HEAT_PUMP_STATUS, PAGE_DIAGNOSIS_SYSTEM_STATUS)
+_BAL = (PAGE_ENERGY_BALANCE,)
+_VER = (PAGE_DIAGNOSIS_SYSTEM,)
+_MSG = (PAGE_MESSAGES,)
 _DIAG = {"entity_category": EntityCategory.DIAGNOSTIC}
 _EXPERT = {
     "entity_category": EntityCategory.DIAGNOSTIC,
@@ -355,6 +414,17 @@ _ENERGY = {
     "suggested_display_precision": 1,
     "energy": True,
 }
+# rolling sums of the energy balance: neither total nor increasing
+_BALANCE_ENERGY = {
+    "native_unit_of_measurement": UnitOfEnergy.KILO_WATT_HOUR,
+    "state_class": SensorStateClass.MEASUREMENT,
+    "suggested_display_precision": 1,
+    "energy": True,
+}
+_BALANCE_EFFICIENCY = {
+    "state_class": SensorStateClass.MEASUREMENT,
+    "suggested_display_precision": 2,
+}
 _KELVIN_DIFF = {
     "native_unit_of_measurement": UnitOfTemperature.KELVIN,
     "state_class": SensorStateClass.MEASUREMENT,
@@ -373,13 +443,122 @@ def _s(key: str, pages: tuple[str, ...], **kwargs: Any) -> IsgSensorDescription:
 
 
 def _b(key: str, pages: tuple[str, ...], **kwargs: Any) -> IsgBinarySensorDescription:
+    kwargs.setdefault("device_class", BinarySensorDeviceClass.RUNNING)
     return IsgBinarySensorDescription(
-        key=key,
-        translation_key=key,
-        pages=pages,
-        device_class=BinarySensorDeviceClass.RUNNING,
-        **kwargs,
+        key=key, translation_key=key, pages=pages, **kwargs
     )
+
+
+# --- values that are not a single labelled row ------------------------------
+_STATUS_PAGES = (PAGE_DIAGNOSIS_SYSTEM_STATUS, PAGE_DIAGNOSIS_HEAT_PUMP_STATUS)
+NO_STATUS = "-"
+
+
+def _active_status(data: dict[str, PageTables], _language: str | None) -> str | None:
+    """
+    List every item the status pages show as on, e.g. "Heizen, Verdichter".
+
+    Covers items without an entity of their own (summer mode, DHW, utility
+    lock, ...), in the language of the ISG.
+    """
+    if not any(page in data for page in _STATUS_PAGES):
+        return None
+    items: list[str] = []
+    for page in _STATUS_PAGES:
+        for rows in data.get(page, {}).values():
+            for label, value in rows.items():
+                name = label.capitalize()
+                if value is True and name not in items:
+                    items.append(name)
+    return ", ".join(items)[:255] if items else NO_STATUS
+
+
+def _energy_management_rows(data: dict[str, PageTables], language: str | None) -> dict:
+    labels = candidates(TABLE_LABELS["energy_management"], language)
+    for heading, rows in data.get(PAGE_INFO_SYSTEM, {}).items():
+        if heading in labels:
+            return rows
+    return {}
+
+
+def _sg_ready_state(data: dict[str, PageTables], language: str | None) -> str | None:
+    """Return the SG Ready operating state as shown, e.g. "Deaktiviert"."""
+    for label, value in _energy_management_rows(data, language).items():
+        if value is True:
+            return label.capitalize()
+    return None
+
+
+def _sg_ready_input(number: int) -> ValueFn:
+    def _value(data: dict[str, PageTables], language: str | None) -> bool | None:
+        raw = _energy_management_rows(data, language).get(f"SG READY {number}")
+        return None if raw is None else str(raw).strip() == "1"
+
+    return _value
+
+
+_VERSION_ROWS = 2  # software number and its revision
+
+
+def component_versions(tables: PageTables) -> dict[str, str]:
+    """
+    Return the software of the components on Diagnosis > System.
+
+    Tables in order: controller (WPM), heat pump, FES, FET 1..n, ISG, CAN
+    status. Headings are translated except FES/FET/ISG, so controller and
+    heat pump are taken by position. Each has the software number and its
+    revision in its first two rows, e.g. ``{"controller": "449.11"}``.
+    """
+    result: dict[str, str] = {}
+    fet: list[str] = []
+    for heading, rows in tables.items():
+        values = [str(value) for value in rows.values() if isinstance(value, str)]
+        if (
+            heading == "ISG"
+            or len(values) < _VERSION_ROWS
+            or not (values[0].isdigit() and values[1].isdigit())
+        ):
+            continue
+        version = f"{values[0]}.{values[1]}"
+        if heading == "FES":
+            result["fes"] = version
+        elif heading.startswith("FET"):
+            fet.append(version if heading == "FET 1" else f"{heading}: {version}")
+        elif "controller" not in result:
+            result["controller"] = version
+        elif "heat_pump" not in result:
+            result["heat_pump"] = version
+    if fet:
+        result["fet"] = ", ".join(fet)
+    return result
+
+
+def _version_of(component: str) -> ValueFn:
+    def _value(data: dict[str, PageTables], _language: str | None) -> str | None:
+        return component_versions(data.get(PAGE_DIAGNOSIS_SYSTEM, {})).get(component)
+
+    return _value
+
+
+def _can_status(data: dict[str, PageTables], _language: str | None) -> bool | None:
+    """CAN bus to the heat pump manager: the only on/off icon of its page."""
+    states = [
+        value
+        for rows in data.get(PAGE_DIAGNOSIS_SYSTEM, {}).values()
+        for value in rows.values()
+        if isinstance(value, bool)
+    ]
+    return any(states) if states else None
+
+
+def _message(field: str, *, number: bool = False) -> ValueFn:
+    def _value(data: dict[str, PageTables], _language: str | None) -> Any:
+        raw = data.get(PAGE_MESSAGES, {}).get(MESSAGES_TABLE, {}).get(field)
+        if raw is None or not number:
+            return raw
+        return float(raw)
+
+    return _value
 
 
 SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
@@ -506,6 +685,44 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         **_EXPERT,
     ),
+    # --- INFO > ENERGY BALANCE (rolling sums, read every few minutes) -------
+    *(
+        _s(
+            f"{kind}_{use}_{period}",
+            _BAL,
+            table=table,
+            **(_BALANCE_EFFICIENCY if kind == "efficiency" else _BALANCE_ENERGY),
+            **(
+                {}
+                if period != "prev_12m"
+                else {"entity_registry_enabled_default": False}
+            ),
+        )
+        for kind, table in (
+            ("heat", "amount_of_heat"),
+            ("consumption", "balance_consumption"),
+            ("efficiency", "balance_efficiency"),
+        )
+        for use in ("heating", "dhw")
+        for period in ("24h", "12m", "prev_12m")
+    ),
+    # --- STATUS, ENERGY MANAGEMENT ------------------------------------------
+    _s("active_status", _STATUS_PAGES, value_fn=_active_status),
+    _s("sg_ready_state", _SYS, value_fn=_sg_ready_state),
+    # --- DIAGNOSIS > SYSTEM, MESSAGE LIST (read every few minutes) ----------
+    _s("firmware_heat_pump", _VER, value_fn=_version_of("heat_pump"), **_DIAG),
+    _s("firmware_fes", _VER, value_fn=_version_of("fes"), **_DIAG),
+    _s("firmware_fet", _VER, value_fn=_version_of("fet"), **_DIAG),
+    _s("last_message", _MSG, value_fn=_message("CODE"), **_DIAG),
+    _s("last_message_time", _MSG, value_fn=_message("TIME"), **_DIAG),
+    _s(
+        "message_count",
+        _MSG,
+        value_fn=_message("COUNT", number=True),
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        **_DIAG,
+    ),
 )
 
 BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
@@ -517,6 +734,33 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
         DEFROST_STATUS_KEY,
         (PAGE_DIAGNOSIS_SYSTEM_STATUS,),
         table="operating_status",
+    ),
+    # status page items, created once seen on (like the ones above)
+    _b("heating_mode", (PAGE_DIAGNOSIS_SYSTEM_STATUS,), table="operating_status"),
+    _b("heating_circuit_1_pump", _STATUS_PAGES),
+    _b("buffer_charging_pump_1", _STATUS_PAGES),
+    _b("source_pump", _STATUS_PAGES),
+    _b(
+        "inverter_power_supply",
+        _HP_STATUS,
+        device_class=BinarySensorDeviceClass.POWER,
+        **_DIAG,
+    ),
+    _b(
+        "passive_cooling_valve",
+        _HP_STATUS,
+        device_class=BinarySensorDeviceClass.OPENING,
+    ),
+    # always shown once their page is read
+    _b("sg_ready_input_1", _SYS, value_fn=_sg_ready_input(1), always_create=True),
+    _b("sg_ready_input_2", _SYS, value_fn=_sg_ready_input(2), always_create=True),
+    _b(
+        "can_status",
+        _VER,
+        value_fn=_can_status,
+        always_create=True,
+        device_class=BinarySensorDeviceClass.CONNECTIVITY,
+        **_DIAG,
     ),
 )
 
@@ -541,20 +785,8 @@ def extract_values(
 
 
 def extract_controller_version(tables: PageTables) -> str | None:
-    """
-    Return the software of the heat pump manager, e.g. ``449.11``.
-
-    It is the first table of Diagnosis > System (REGLER, REGELAAR, ...), with
-    the software number and its revision in the first two rows. Taken by
-    position, as the labels differ per language.
-    """
-    for heading, rows in tables.items():
-        if heading == "ISG":
-            continue
-        values = [str(value) for value in rows.values() if isinstance(value, str)]
-        if len(values) >= 2 and values[0].isdigit() and values[1].isdigit():  # noqa: PLR2004
-            return f"{values[0]}.{values[1]}"
-    return None
+    """Return the software of the heat pump manager, e.g. ``449.11``."""
+    return component_versions(tables).get("controller")
 
 
 def extract_version(tables: PageTables, language: str | None) -> str | None:

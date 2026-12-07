@@ -273,6 +273,84 @@
             },
             "defrost_duration": {
                 "name": "Durée de dégivrage"
+            },
+            "heat_heating_24h": {
+                "name": "Quantité de chaleur chauffage dernières 24 h"
+            },
+            "heat_heating_12m": {
+                "name": "Quantité de chaleur chauffage 12 derniers mois"
+            },
+            "heat_heating_prev_12m": {
+                "name": "Quantité de chaleur chauffage 12 mois précédents"
+            },
+            "heat_dhw_24h": {
+                "name": "Quantité de chaleur ECS dernières 24 h"
+            },
+            "heat_dhw_12m": {
+                "name": "Quantité de chaleur ECS 12 derniers mois"
+            },
+            "heat_dhw_prev_12m": {
+                "name": "Quantité de chaleur ECS 12 mois précédents"
+            },
+            "consumption_heating_24h": {
+                "name": "Consommation électrique chauffage dernières 24 h"
+            },
+            "consumption_heating_12m": {
+                "name": "Consommation électrique chauffage 12 derniers mois"
+            },
+            "consumption_heating_prev_12m": {
+                "name": "Consommation électrique chauffage 12 mois précédents"
+            },
+            "consumption_dhw_24h": {
+                "name": "Consommation électrique ECS dernières 24 h"
+            },
+            "consumption_dhw_12m": {
+                "name": "Consommation électrique ECS 12 derniers mois"
+            },
+            "consumption_dhw_prev_12m": {
+                "name": "Consommation électrique ECS 12 mois précédents"
+            },
+            "efficiency_heating_24h": {
+                "name": "Efficacité chauffage dernières 24 h"
+            },
+            "efficiency_heating_12m": {
+                "name": "Efficacité chauffage 12 derniers mois"
+            },
+            "efficiency_heating_prev_12m": {
+                "name": "Efficacité chauffage 12 mois précédents"
+            },
+            "efficiency_dhw_24h": {
+                "name": "Efficacité ECS dernières 24 h"
+            },
+            "efficiency_dhw_12m": {
+                "name": "Efficacité ECS 12 derniers mois"
+            },
+            "efficiency_dhw_prev_12m": {
+                "name": "Efficacité ECS 12 mois précédents"
+            },
+            "active_status": {
+                "name": "État actif"
+            },
+            "sg_ready_state": {
+                "name": "État SG Ready"
+            },
+            "firmware_heat_pump": {
+                "name": "Logiciel pompe à chaleur"
+            },
+            "firmware_fes": {
+                "name": "Logiciel FES"
+            },
+            "firmware_fet": {
+                "name": "Logiciel FET"
+            },
+            "last_message": {
+                "name": "Dernier message"
+            },
+            "last_message_time": {
+                "name": "Heure du dernier message"
+            },
+            "message_count": {
+                "name": "Messages dans la liste"
             }
         },
         "binary_sensor": {
@@ -290,6 +368,33 @@
             },
             "defrost_status": {
                 "name": "Dégivrage"
+            },
+            "heating_mode": {
+                "name": "Chauffage"
+            },
+            "heating_circuit_1_pump": {
+                "name": "Circulateur circuit de chauffage 1"
+            },
+            "buffer_charging_pump_1": {
+                "name": "Circulateur PAC-tampon 1"
+            },
+            "source_pump": {
+                "name": "Circulateur source"
+            },
+            "inverter_power_supply": {
+                "name": "Alimentation secteur inverter"
+            },
+            "passive_cooling_valve": {
+                "name": "Vanne rafraîchissement passif"
+            },
+            "sg_ready_input_1": {
+                "name": "Entrée SG Ready 1"
+            },
+            "sg_ready_input_2": {
+                "name": "Entrée SG Ready 2"
+            },
+            "can_status": {
+                "name": "Bus CAN"
             }
         }
     }
