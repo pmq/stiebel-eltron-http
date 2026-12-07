@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 import socket
+import time
 from typing import Any
 
 import aiohttp
@@ -27,14 +28,21 @@ from .isg_values import (
     PAGE_DIAGNOSIS_SYSTEM,
     PAGE_INFO_HEATPUMP,
     PAGE_INFO_SYSTEM,
+    PAGE_MESSAGES,
+    SLOW_PAGES,
     PageTables,
     detect_language,
     discover_pages,
     extract_controller_version,
     extract_values,
     extract_version,
+    parse_message_list,
     parse_tables,
 )
+
+# pages that change slowly (versions, energy balance, message list) are read
+# this often instead of on every update
+SLOW_PAGE_INTERVAL = 600  # seconds
 
 
 class StiebelEltronScrapingClientError(Exception):
@@ -100,6 +108,8 @@ class StiebelEltronScrapingClient:
         self._pages: dict[str, str] | None = None
         # None: menu not read yet, False: read while incomplete (booting ISG)
         self._pages_complete: bool | None = None
+        self._slow_tables: dict[str, PageTables] = {}
+        self._slow_read_at: float | None = None
         # kept for diagnostics
         self.language: str | None = None
         self.last_tables: dict[str, PageTables] = {}
@@ -163,22 +173,28 @@ class StiebelEltronScrapingClient:
         LOGGER.debug("Using ISG pages: %s", self._pages)
         return self._pages
 
-    async def async_fetch_all(self) -> dict[str, float | bool]:
+    async def async_fetch_all(self) -> dict[str, float | str | bool]:
         """
         Scrape all values from the ISG web portal.
 
-        Every page is fetched once. A page that fails to load or parse only
-        drops its own values; the update fails only if no page could be read.
+        Every page is fetched once; slow pages only every few minutes, their
+        last tables are used in between. A page that fails to load or parse
+        only drops its own values; the update fails only if no page could be
+        read.
         """
         if not self._pages_complete:
             await self.async_discover_pages()
         pages = self._pages or DEFAULT_PAGES
+        read_slow = (
+            self._slow_read_at is None
+            or time.monotonic() - self._slow_read_at >= SLOW_PAGE_INTERVAL
+        )
 
         responses: dict[str, str] = {}
         errors: list[str] = []
         for page, path in pages.items():
-            if page == PAGE_DIAGNOSIS_SYSTEM:
-                continue  # versions only, read once at setup
+            if page in SLOW_PAGES and not read_slow:
+                continue
             try:
                 responses[page] = await self._get(path)
             except StiebelEltronScrapingClientAuthenticationError:
@@ -186,18 +202,29 @@ class StiebelEltronScrapingClient:
             except StiebelEltronScrapingClientError as exception:
                 errors.append(f"{page} ({path}): {exception}")
 
-        if not responses:
+        if not any(page not in SLOW_PAGES for page in responses):
             msg = "No ISG page could be read: " + "; ".join(errors)
             raise StiebelEltronScrapingClientCommunicationError(msg)
         if errors:
             LOGGER.debug("Some ISG pages could not be read: %s", errors)
+        if read_slow:
+            self._slow_read_at = time.monotonic()
 
         tables: dict[str, PageTables] = {}
         for page, response in responses.items():
             try:
-                tables[page] = parse_tables(response)
+                tables[page] = (
+                    parse_message_list(response)
+                    if page == PAGE_MESSAGES
+                    else parse_tables(response)
+                )
             except Exception:  # noqa: BLE001 - one odd page must not break all
                 LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+        if read_slow:
+            self._slow_tables = {
+                page: table for page, table in tables.items() if page in SLOW_PAGES
+            }
+        tables = {**self._slow_tables, **tables}
 
         first_page = responses.get(PAGE_INFO_SYSTEM) or next(iter(responses.values()))
         self.language = self._language_of(first_page)
@@ -206,6 +233,10 @@ class StiebelEltronScrapingClient:
         result = extract_values(tables, self.language)
         LOGGER.debug("Scraped data: %s", result)
         return result
+
+    def versions(self) -> dict[str, str]:
+        """Return ISG and heat pump manager software of the last update."""
+        return self._versions_of(self.last_tables.get(PAGE_DIAGNOSIS_SYSTEM, {}))
 
     async def _get(self, path: str) -> str:
         """Fetch one page of the ISG, logging in first if it asks for it."""
@@ -257,9 +288,12 @@ class StiebelEltronScrapingClient:
 
     def _extract_diagnosis_system(self, response: str) -> dict[str, str]:
         """Extract ISG and heat pump manager software from Diagnosis > System."""
-        tables = parse_tables(response)
+        self.language = self.language or self._language_of(response)
+        return self._versions_of(parse_tables(response))
+
+    def _versions_of(self, tables: PageTables) -> dict[str, str]:
         result = {}
-        if version := extract_version(tables, self._language_of(response)):
+        if version := extract_version(tables, self.language):
             result[SW_VERSION_KEY] = version
         if controller := extract_controller_version(tables):
             result[CONTROLLER_VERSION_KEY] = controller

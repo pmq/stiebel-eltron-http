@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -18,11 +17,6 @@ from .scrapper import (
 if TYPE_CHECKING:
     from .data import StiebelEltronHttpConfigEntry
 
-# Software versions are read again this often (firmware updates), and every
-# few minutes while still unknown (ISG or heat pump manager still booting)
-VERSION_REFRESH_INTERVAL = 6 * 3600  # seconds
-VERSION_RETRY_INTERVAL = 600  # seconds
-
 
 def controller_label(device_data: dict[str, Any]) -> str | None:
     """Return the heat pump manager software as shown on the device page."""
@@ -35,7 +29,6 @@ class StiebelEltronHttpDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any
 
     config_entry: StiebelEltronHttpConfigEntry
     device_data: dict[str, Any]
-    _versions_read_at: float = 0.0
 
     async def _async_setup(self) -> None:
         """Read MAC address and software versions once, before the first update."""
@@ -50,7 +43,6 @@ class StiebelEltronHttpDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any
         except StiebelEltronScrapingClientError as exception:
             raise UpdateFailed(exception) from exception
 
-        self._versions_read_at = time.monotonic()
         LOGGER.debug("First scraping from Stiebel Eltron ISG: %s", self.device_data)
 
     async def _async_update_data(self) -> dict[str, Any]:
@@ -66,21 +58,8 @@ class StiebelEltronHttpDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any
         return newest_data
 
     async def _async_refresh_versions(self) -> None:
-        """Read the software versions again and show changes on the device."""
-        complete = SW_VERSION_KEY in self.device_data and (
-            CONTROLLER_VERSION_KEY in self.device_data
-        )
-        interval = VERSION_REFRESH_INTERVAL if complete else VERSION_RETRY_INTERVAL
-        if time.monotonic() - self._versions_read_at < interval:
-            return
-        self._versions_read_at = time.monotonic()
-
-        try:
-            versions = await self.config_entry.runtime_data.client.async_get_versions()
-        except StiebelEltronScrapingClientError as exception:
-            LOGGER.debug("Could not read the software versions: %s", exception)
-            return
-
+        """Show changed software versions (update, booted ISG) on the device."""
+        versions = self.config_entry.runtime_data.client.versions()
         changed = {
             key: value
             for key, value in versions.items()

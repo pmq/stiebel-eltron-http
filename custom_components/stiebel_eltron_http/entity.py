@@ -59,7 +59,7 @@ class StiebelEltronHttpEntity(
         self._update_from_coordinator()
 
     @property
-    def native_value_from_coordinator(self) -> float | bool | None:
+    def native_value_from_coordinator(self) -> float | str | bool | None:
         """Return this entity's current value, None if the ISG hides it."""
         return (self.coordinator.data or {}).get(self.entity_description.key)
 
@@ -84,7 +84,8 @@ def async_add_seen_entities(  # noqa: PLR0913
         StiebelEltronHttpEntity,
     ],
     *,
-    is_seen: Callable[[float | bool], bool] = lambda value: value is not None,
+    is_seen: Callable[[float | str | bool], bool] = lambda value: value is not None,
+    always_seen: Callable[[EntityDescription], bool] = lambda _description: False,
 ) -> None:
     """
     Add an entity once its value has been seen.
@@ -93,7 +94,8 @@ def async_add_seen_entities(  # noqa: PLR0913
     no room sensor, no heat source pump). An entity is created once its value
     was seen now, in an earlier run (it is in the entity registry) or later
     on; while the ISG does not show the row, the entity reports "unknown".
-    ``is_seen`` decides what counts as seen (binary sensors: having been on).
+    ``is_seen`` decides what counts as seen (binary sensors: having been on),
+    ``always_seen`` marks descriptions that count as seen once shown at all.
     """
     coordinator = entry.runtime_data.coordinator
     registry = er.async_get(hass)
@@ -109,7 +111,12 @@ def async_add_seen_entities(  # noqa: PLR0913
         new_entities = []
         for key, description in list(pending.items()):
             unique_id = f"{entry.entry_id}_{key}"
-            if is_seen(data.get(key)) or unique_id in known_unique_ids:
+            value = data.get(key)
+            if (
+                is_seen(value)
+                or (value is not None and always_seen(description))
+                or unique_id in known_unique_ids
+            ):
                 del pending[key]
                 new_entities.append(entity_factory(coordinator, description))
         if new_entities:

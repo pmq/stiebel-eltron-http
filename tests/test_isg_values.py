@@ -68,6 +68,8 @@ class DiscoverPagesTests(TestCase):
                 PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: "/?s=2,2",
                 PAGE_DIAGNOSIS_ANALYSIS: "/?s=2,4",
                 "diagnosis_system": "/?s=2,7",
+                "energy_balance": "/?s=1,8",
+                "messages": "/?s=2,9",
             },
         )
 
@@ -209,6 +211,8 @@ class TranslationAndLabelTests(TestCase):
 
         base = Path(__file__).parent.parent / "custom_components/stiebel_eltron_http"
         for description in SENSOR_DESCRIPTIONS:
+            if description.value_fn is not None:
+                continue  # not a labelled row
             self.assertIn(description.key, ROW_LABELS)
             if description.table:
                 self.assertIn(description.table, TABLE_LABELS)
@@ -545,6 +549,17 @@ class BootTests(TestCase):
         self.assertIsNone(extract_version(tables, "DEUTSCH"))
 
 
+def _fast(keys: set[str]) -> set[str]:
+    """Keys of values on the polled pages (the language captures lack the rest)."""
+    from custom_components.stiebel_eltron_http.isg_values import (  # noqa: PLC0415
+        ALL_DESCRIPTIONS,
+        SLOW_PAGES,
+    )
+
+    slow = {d.key for d in ALL_DESCRIPTIONS if set(d.pages) <= SLOW_PAGES}
+    return keys - slow
+
+
 class EnglishBrineTests(TestCase):
     """English labels of the rows only brine heat pumps show."""
 
@@ -553,7 +568,7 @@ class EnglishBrineTests(TestCase):
         english = asyncio.run(
             FakeClient(DEVICES["wpm4_wpe_i_isgweb_en"]).async_fetch_all()
         )
-        self.assertEqual(set(english), set(german))
+        self.assertEqual(_fast(set(english)), _fast(set(german)))
         self.assertEqual(english["source_pump_power"], 31.0)
         self.assertEqual(english["remaining_standstill"], 0.0)
         self.assertEqual(english["heating_volume_flow"], 13.15)
@@ -564,7 +579,7 @@ class EnglishBrineTests(TestCase):
         french = asyncio.run(
             FakeClient(DEVICES["wpm4_wpe_i_isgweb_fr"]).async_fetch_all()
         )
-        self.assertEqual(set(french), set(german))
+        self.assertEqual(_fast(set(french)), _fast(set(german)))
         # ISG web: "COMP. CHAUFFAGE JOUR", ISG connect: "COMP. CHAUFF. JOUR"
         self.assertEqual(french["heating_energy"], 25.734)
         self.assertEqual(french["power_consumption"], 2.057)
@@ -575,7 +590,60 @@ class EnglishBrineTests(TestCase):
         dutch = asyncio.run(
             FakeClient(DEVICES["wpm4_wpe_i_isgweb_nl"]).async_fetch_all()
         )
-        self.assertEqual(set(dutch), set(german))
+        self.assertEqual(_fast(set(dutch)), _fast(set(german)))
         self.assertEqual(dutch["source_pump_power"], 27.0)
         self.assertEqual(dutch["heating_volume_flow"], 13.15)
         self.assertEqual(dutch["superheat_actual"], 12.7)
+
+
+class RunningAndSlowPageTests(TestCase):
+    """Status items, energy balance, components and message list (live capture)."""
+
+    def test_values(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb_running"])
+        result = asyncio.run(client.async_fetch_all())
+        for key in (
+            "heating_mode",
+            "heating_circuit_1_pump",
+            "buffer_charging_pump_1",
+            "source_pump",
+            "inverter_power_supply",
+            "passive_cooling_valve",
+            "compressor_status",
+            "can_status",
+        ):
+            self.assertIs(result[key], True, key)
+        self.assertIs(result["sg_ready_input_1"], False)
+        self.assertEqual(result["sg_ready_state"], "Deaktiviert")
+        self.assertEqual(
+            result["active_status"],
+            "Heizkreis 1 pumpe, Heizen, Verdichter, Pufferladepumpe 1, "
+            "Quellenpumpe, Netzversorgung inverter, Wärmequellenpumpe, "
+            "Passivkühlventil heizen",
+        )
+        self.assertEqual(result["heat_heating_12m"], 4669.0)
+        self.assertEqual(result["consumption_dhw_12m"], 524.0)
+        self.assertEqual(result["efficiency_heating_12m"], 10.0)
+        self.assertEqual(result["firmware_heat_pump"], "445.3")
+        self.assertEqual(result["firmware_fes"], "502.6")
+        self.assertEqual(result["firmware_fet"], "501.3")
+        self.assertEqual(result["last_message"], "50003")
+        self.assertEqual(result["last_message_time"], "16.04.2024 16:46")
+        self.assertEqual(result["message_count"], 2.0)
+        self.assertEqual(
+            client.versions(),
+            {"sw_version": "12.2.3", "controller_version": "449.11"},
+        )
+
+    def test_slow_pages_read_every_few_minutes(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb_running"])
+        asyncio.run(client.async_fetch_all())
+        client.requested.clear()
+        result = asyncio.run(client.async_fetch_all())
+        self.assertNotIn("/?s=2,7", client.requested)
+        self.assertNotIn("/?s=1,8", client.requested)
+        self.assertEqual(result["firmware_fes"], "502.6")  # kept from last read
+        client._slow_read_at = -1e9  # noqa: SLF001 - interval passed
+        client.requested.clear()
+        asyncio.run(client.async_fetch_all())
+        self.assertIn("/?s=2,7", client.requested)

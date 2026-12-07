@@ -273,6 +273,84 @@
             },
             "defrost_duration": {
                 "name": "Zeit Abtauen"
+            },
+            "heat_heating_24h": {
+                "name": "Wärmemenge Heizen letzte 24 h"
+            },
+            "heat_heating_12m": {
+                "name": "Wärmemenge Heizen letzte 12 Monate"
+            },
+            "heat_heating_prev_12m": {
+                "name": "Wärmemenge Heizen vorherige 12 Monate"
+            },
+            "heat_dhw_24h": {
+                "name": "Wärmemenge Warmwasser letzte 24 h"
+            },
+            "heat_dhw_12m": {
+                "name": "Wärmemenge Warmwasser letzte 12 Monate"
+            },
+            "heat_dhw_prev_12m": {
+                "name": "Wärmemenge Warmwasser vorherige 12 Monate"
+            },
+            "consumption_heating_24h": {
+                "name": "Stromverbrauch Heizen letzte 24 h"
+            },
+            "consumption_heating_12m": {
+                "name": "Stromverbrauch Heizen letzte 12 Monate"
+            },
+            "consumption_heating_prev_12m": {
+                "name": "Stromverbrauch Heizen vorherige 12 Monate"
+            },
+            "consumption_dhw_24h": {
+                "name": "Stromverbrauch Warmwasser letzte 24 h"
+            },
+            "consumption_dhw_12m": {
+                "name": "Stromverbrauch Warmwasser letzte 12 Monate"
+            },
+            "consumption_dhw_prev_12m": {
+                "name": "Stromverbrauch Warmwasser vorherige 12 Monate"
+            },
+            "efficiency_heating_24h": {
+                "name": "Effizienz Heizen letzte 24 h"
+            },
+            "efficiency_heating_12m": {
+                "name": "Effizienz Heizen letzte 12 Monate"
+            },
+            "efficiency_heating_prev_12m": {
+                "name": "Effizienz Heizen vorherige 12 Monate"
+            },
+            "efficiency_dhw_24h": {
+                "name": "Effizienz Warmwasser letzte 24 h"
+            },
+            "efficiency_dhw_12m": {
+                "name": "Effizienz Warmwasser letzte 12 Monate"
+            },
+            "efficiency_dhw_prev_12m": {
+                "name": "Effizienz Warmwasser vorherige 12 Monate"
+            },
+            "active_status": {
+                "name": "Aktiver Status"
+            },
+            "sg_ready_state": {
+                "name": "SG-Ready-Zustand"
+            },
+            "firmware_heat_pump": {
+                "name": "Software Wärmepumpe"
+            },
+            "firmware_fes": {
+                "name": "Software FES"
+            },
+            "firmware_fet": {
+                "name": "Software FET"
+            },
+            "last_message": {
+                "name": "Letzte Meldung"
+            },
+            "last_message_time": {
+                "name": "Zeitpunkt letzte Meldung"
+            },
+            "message_count": {
+                "name": "Meldungen in der Liste"
             }
         },
         "binary_sensor": {
@@ -290,6 +368,33 @@
             },
             "defrost_status": {
                 "name": "Abtauen"
+            },
+            "heating_mode": {
+                "name": "Heizbetrieb"
+            },
+            "heating_circuit_1_pump": {
+                "name": "Heizkreispumpe 1"
+            },
+            "buffer_charging_pump_1": {
+                "name": "Pufferladepumpe 1"
+            },
+            "source_pump": {
+                "name": "Wärmequellenpumpe"
+            },
+            "inverter_power_supply": {
+                "name": "Netzversorgung Inverter"
+            },
+            "passive_cooling_valve": {
+                "name": "Passivkühlventil"
+            },
+            "sg_ready_input_1": {
+                "name": "SG-Ready-Eingang 1"
+            },
+            "sg_ready_input_2": {
+                "name": "SG-Ready-Eingang 2"
+            },
+            "can_status": {
+                "name": "CAN-Bus"
             }
         }
     }

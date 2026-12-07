@@ -34,6 +34,7 @@ async def async_setup_entry(
         # status pages list "on" items only: an item that was never on (e.g.
         # defrost on a brine heat pump) may not exist on this model at all
         is_seen=lambda value: value is True,
+        always_seen=lambda description: description.always_create,
     )
 
 

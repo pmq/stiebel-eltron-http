@@ -86,6 +86,15 @@ TABLE_LABELS: dict[str, LabelMap] = {
         NL: ("STATUS WARMTEPOMP",),
     },
     "operating_status": {DE: ("BETRIEBSSTATUS",), EN: ("OPERATING MODE",)},
+    "energy_management": {
+        DE: ("ENERGIEMANAGEMENT",),
+        EN: ("ENERGIEMANAGEMENT",),
+        FR: ("GESTION DE L'ENERGIE",),
+        NL: ("ENERGIEMANAGEMENT",),
+    },
+    # INFO > ENERGY BALANCE (WÄRMEMENGE is shared with "amount_of_heat")
+    "balance_consumption": {DE: ("STROMVERBRAUCH",)},
+    "balance_efficiency": {DE: ("EFFIZIENZ",)},
 }
 
 # Row labels (left cell of a key/value row), keyed by the entity key
@@ -498,7 +507,7 @@ ROW_LABELS: dict[str, LabelMap] = {
         NL: ("OPENINGSGRAAD EXV",),
     },
     "subcooling_condenser": {
-        DE: ("UNTERK COND",),
+        DE: ("UNTERK COND", "IST UNTERKÜHLUNG VERFLÜSSIGER"),
         EN: ("SUPERCOOLING COND",),
         FR: ("SOUS-REFR. RÉEL DU COND.", "SOUS REFROID. COND."),
         NL: ("ACT ONDERKOELING CONDENS", "ONDERKOELING CONDENSOR"),
@@ -528,13 +537,102 @@ ROW_LABELS: dict[str, LabelMap] = {
         NL: ("TOERENTALGRENS COMPRESSOR",),
     },
     "superheat_ze_target": {
+        DE: ("SOLL-ÜBERHITZUNG SG V-ZE",),
         NL: ("GEVR. OVERVERHIT SG V-ZE",),
     },
     "superheat_ze_actual": {
+        DE: ("IST-ÜBERHITZUNG SG V-ZE",),
         NL: ("ACT OVERVERHIT SG V-ZE",),
     },
     "exv_ze_opening": {
+        DE: ("ÖFFUNGSGRAD EXV ZE",),
         NL: ("OPENINGSGRAAD EXV ZE",),
+    },
+    "heat_heating_24h": {
+        DE: ("HEIZEN 1-24 H",),
+    },
+    "heat_heating_12m": {
+        DE: ("HEIZEN 1-12 M",),
+    },
+    "heat_heating_prev_12m": {
+        DE: ("HEIZEN 13-24 M",),
+    },
+    "heat_dhw_24h": {
+        DE: ("WARMWASSER 1-24 H",),
+    },
+    "heat_dhw_12m": {
+        DE: ("WARMWASSER 1-12 M",),
+    },
+    "heat_dhw_prev_12m": {
+        DE: ("WARMWASSER 13-24 M",),
+    },
+    "consumption_heating_24h": {
+        DE: ("HEIZEN 1-24 H",),
+    },
+    "consumption_heating_12m": {
+        DE: ("HEIZEN 1-12 M",),
+    },
+    "consumption_heating_prev_12m": {
+        DE: ("HEIZEN 13-24 M",),
+    },
+    "consumption_dhw_24h": {
+        DE: ("WARMWASSER 1-24 H",),
+    },
+    "consumption_dhw_12m": {
+        DE: ("WARMWASSER 1-12 M",),
+    },
+    "consumption_dhw_prev_12m": {
+        DE: ("WARMWASSER 13-24 M",),
+    },
+    "efficiency_heating_24h": {
+        DE: ("HEIZEN 1-24 H",),
+    },
+    "efficiency_heating_12m": {
+        DE: ("HEIZEN 1-12 M",),
+    },
+    "efficiency_heating_prev_12m": {
+        DE: ("HEIZEN 13-24 M",),
+    },
+    "efficiency_dhw_24h": {
+        DE: ("WARMWASSER 1-24 H",),
+    },
+    "efficiency_dhw_12m": {
+        DE: ("WARMWASSER 1-12 M",),
+    },
+    "efficiency_dhw_prev_12m": {
+        DE: ("WARMWASSER 13-24 M",),
+    },
+    "heating_mode": {
+        DE: ("HEIZEN",),
+        EN: ("HEATING",),
+    },
+    "heating_circuit_1_pump": {
+        DE: ("HEIZKREIS 1 PUMPE", "HEIZKREISPUMPE"),
+        EN: ("HEATING CIRCUIT 1 PUMP", "HEATING CIRCUIT PUMP 1"),
+    },
+    "buffer_charging_pump_1": {
+        DE: ("PUFFERLADEPUMPE 1",),
+        EN: ("BUFFER CHARGING PUMP 1",),
+        FR: ("CIRCULAT. PAC-TAMPON 1",),
+        NL: ("BUFFERPOMP 1",),
+    },
+    "source_pump": {
+        DE: ("QUELLENPUMPE", "WÄRMEQUELLENPUMPE"),
+        EN: ("SOURCE PUMP", "HEAT SOURCE PUMP"),
+        FR: ("CIRCULATEUR SOURCE",),
+        NL: ("BRONPOMP",),
+    },
+    "inverter_power_supply": {
+        DE: ("NETZVERSORGUNG INVERTER",),
+        EN: ("INVERTER POWER SUPPLY",),
+        FR: ("ALIM. SECTEUR INVERTER",),
+        NL: ("NETVOEDING INVERTER",),
+    },
+    "passive_cooling_valve": {
+        DE: ("PASSIVKÜHLVENTIL HEIZEN",),
+        EN: ("PASSIVE COOLING VALVE, HEATING",),
+        FR: ("BY-PASS FOID PASSIF CHFGE",),
+        NL: ("PASSIEF KOELVENTIEL VERWARMEN",),
     },
 }
 
