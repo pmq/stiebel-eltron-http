@@ -5878,5 +5878,339 @@
    ]
   },
   "_language": "ENGLISH"
+ },
+ "wpm3i_isgweb_fr": {
+  "_device": "WPF 16 (brine/water), WPM 3i, ISG web, v12.2.3 - French",
+  "nav": [
+   [
+    "FRANÇAIS",
+    "?s=5,4"
+   ],
+   [
+    "DÉMARRAGE",
+    "?s=0"
+   ],
+   [
+    "INSTALLATION",
+    "?s=1,0"
+   ],
+   [
+    "POMPE A CHALEUR",
+    "?s=1,2"
+   ],
+   [
+    "LICENCE TERMS",
+    "?s=1,4"
+   ],
+   [
+    "RÈGLES D’UTILISATION ET DE PROTECTION DES DONNÉES PERSONNELLES",
+    "?s=1,5"
+   ],
+   [
+    "UTILISATION ET INSTALLATION",
+    "?s=1,6"
+   ],
+   [
+    "INSTALLATION",
+    "?s=2,0"
+   ],
+   [
+    "SYSTÈME",
+    "?s=2,1"
+   ],
+   [
+    "LISTE ERREURS",
+    "?s=2,3"
+   ],
+   [
+    "PROGRAMME DE CHAUFFAGE",
+    "?s=3,0"
+   ],
+   [
+    "CHAUFFER",
+    "?s=4,0"
+   ],
+   [
+    "Réseau",
+    "?s=5,0"
+   ],
+   [
+    "LANGUE",
+    "?s=5,4"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "CHAUFFAGE",
+     [
+      [
+       "TEMPERATURE EXTERIEURE",
+       "5,9°C"
+      ],
+      [
+       "TEMPERATURE REELLE HK 1",
+       "40,0°C"
+      ],
+      [
+       "TEMPERATURE CONS. HK 1",
+       "45,2°C"
+      ],
+      [
+       "TEMP. DEPART REELLE WP",
+       "50,9°C"
+      ],
+      [
+       "TEMP. DEPART REELLE NHZ",
+       "51,1°C"
+      ],
+      [
+       "TEMP. REELLE RETOUR",
+       "45,4°C"
+      ],
+      [
+       "TEMP. REELLE TAMPON",
+       "40,0°C"
+      ],
+      [
+       "TEMP. CONSIGNE TAMPON",
+       "45,2°C"
+      ],
+      [
+       "PRESSION CHAUFFAGE",
+       "1,76bar"
+      ],
+      [
+       "DEBIT VOLUMIQUE",
+       "50,52l/min"
+      ],
+      [
+       "PROTECT. HORS GEL INSTALL",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "EAU CHAUDE SANITAIRE",
+     [
+      [
+       "TEMPERATURE REELLE",
+       "44,2°C"
+      ],
+      [
+       "TEMPERATURE  CONSIGNE",
+       "46,4°C"
+      ],
+      [
+       "DEBIT VOLUMIQUE",
+       "50,52l/min"
+      ]
+     ]
+    ],
+    [
+     "ENERGY MANAGEMENT",
+     [
+      [
+       "Désactivé",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "SOURCE",
+     [
+      [
+       "TEMPERATURE SOURCE",
+       "7,5°C"
+      ],
+      [
+       "PRESSION SOURCE",
+       "1,17bar"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,2": [
+    [
+     "QUANTITE DE CHALEUR",
+     [
+      [
+       "COMP. CHAUFFAGE JOUR",
+       "169,832kWh"
+      ],
+      [
+       "COMP. CHAUFFAGE TOTAL",
+       "196,819MWh"
+      ],
+      [
+       "COMP. ECS JOUR",
+       "19,200kWh"
+      ],
+      [
+       "COMP. ECS TOTAL",
+       "65,165MWh"
+      ],
+      [
+       "NHZ CHAUFFAGE TOTAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ ECS TOTAL",
+       "0,000MWh"
+      ]
+     ]
+    ],
+    [
+     "PUISSANCE ABSORBEE",
+     [
+      [
+       "COMP. CHAUFFAGE JOUR",
+       "52,849kWh"
+      ],
+      [
+       "COMP. CHAUFFAGE TOTAL",
+       "51,859MWh"
+      ],
+      [
+       "COMP. ECS JOUR",
+       "6,517kWh"
+      ],
+      [
+       "COMP. ECS TOTAL",
+       "18,809MWh"
+      ]
+     ]
+    ],
+    [
+     "DURÉE FONCTIONNEMENT",
+     [
+      [
+       "COMP. CHAUFFAGE",
+       "9494h"
+      ],
+      [
+       "COMP. ECS",
+       "3127h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "69h"
+      ]
+     ]
+    ],
+    [
+     "DÉMARRAGES",
+     [
+      [
+       "COMPRESSEUR",
+       "46899"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,0": [
+    [
+     "ÉTAT DE FONCTIONNEMENT",
+     [
+      [
+       "CIRCULATEUR CIRC. CHAUFFAGE 1",
+       "IMG:on"
+      ],
+      [
+       "MODE ECS",
+       "IMG:on"
+      ],
+      [
+       "COMPRESSEUR",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "ÉTAT",
+     [
+      [
+       "CIRCULATEUR SOURCE",
+       "IMG:on"
+      ],
+      [
+       "CIRCULAT. PAC-TAMPON",
+       "IMG:on"
+      ],
+      [
+       "VANNE ECS",
+       "IMG:on"
+      ],
+      [
+       "VERDICHTERSCHUETZ",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "TEMPO. RESTANTE",
+     [
+      [
+       "TEMPO. RESTANTE",
+       "0min"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,1": [
+    [
+     "RÉGULATEUR",
+     [
+      [
+       "WPM 3i",
+       "IMG:on"
+      ],
+      [
+       "LOGICIEL",
+       "6"
+      ]
+     ]
+    ],
+    [
+     "ISG",
+     [
+      [
+       "MAJOR",
+       "12"
+      ],
+      [
+       "MINOR",
+       "2"
+      ],
+      [
+       "REVISION",
+       "3"
+      ],
+      [
+       "BUILDNUMMER",
+       "260"
+      ]
+     ]
+    ],
+    [
+     "CAN-STATUS",
+     [
+      [
+       "OK",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ]
+  },
+  "_language": "FRANÇAIS"
  }
 }

@@ -31,12 +31,17 @@ class StiebelEltronHttpDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any
     device_data: dict[str, Any]
 
     async def _async_setup(self) -> None:
-        """Read MAC address and software versions once, before the first update."""
+        """
+        Read the MAC address once, before the first update.
+
+        The software versions follow from Diagnosis > System, which the
+        updates read anyway (see :meth:`_async_refresh_versions`).
+        """
         await super()._async_setup()
 
         try:
             self.device_data = (
-                await self.config_entry.runtime_data.client.async_get_device_info()
+                await self.config_entry.runtime_data.client.async_get_mac_address()
             )
         except StiebelEltronScrapingClientAuthenticationError as exception:
             raise ConfigEntryAuthFailed(exception) from exception

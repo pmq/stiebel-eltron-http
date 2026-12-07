@@ -416,11 +416,7 @@ class DutchTests(TestCase):
         self.assertEqual(result[DHW_TEMPERATURE_KEY], 39.5)
         self.assertEqual(result[TOTAL_POWER_CONSUMPTION_KEY], 22231.0)
         # ISG connect prints the versions in English whatever the UI language
-        page = render_page(device, "?s=2,7")
-        self.assertEqual(
-            client._extract_diagnosis_system(page)["sw_version"],  # noqa: SLF001
-            "1.6.6",
-        )
+        self.assertEqual(client.versions()["sw_version"], "1.6.6")
 
     def test_french_status_page(self) -> None:
         device = DEVICES["wpm4_wpla05_isgconnect_fr"]
@@ -491,14 +487,16 @@ class VersionTests(TestCase):
 
     def test_versions(self) -> None:
         client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
-        versions = asyncio.run(client.async_get_versions())
+        asyncio.run(client.async_fetch_all())
+        versions = client.versions()
         self.assertEqual(
             versions, {"sw_version": "12.2.3", "controller_version": "449.11"}
         )
 
     def test_dutch_controller_version(self) -> None:
         client = FakeClient(DEVICES["wpm4_wpl25_isgconnect_nl"])
-        versions = asyncio.run(client.async_get_versions())
+        asyncio.run(client.async_fetch_all())
+        versions = client.versions()
         self.assertEqual(versions["controller_version"], "449.11")
         self.assertEqual(versions["sw_version"], "1.6.6")
 
@@ -740,6 +738,11 @@ class Wpm3iTranslatedTests(TestCase):
     def test_english(self) -> None:
         self._check(
             "wpm3i_isgweb_en", flow=39.4, ret=43.2, dhw=44.7, sg_ready="Disabled"
+        )
+
+    def test_french(self) -> None:
+        self._check(
+            "wpm3i_isgweb_fr", flow=40.0, ret=45.4, dhw=44.2, sg_ready="Désactivé"
         )
 
     def _check(
