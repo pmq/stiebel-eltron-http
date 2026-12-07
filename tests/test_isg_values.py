@@ -725,21 +725,37 @@ class EnglishEnergyBalanceTests(TestCase):
         self.assertEqual(result["efficiency_dhw_24h"], 0.0)
 
 
-class Wpm3iDutchTests(TestCase):
-    """WPM 3i (WPF 16) with Dutch pages."""
+class Wpm3iTranslatedTests(TestCase):
+    """WPM 3i (WPF 16) with Dutch and English pages."""
 
-    def test_values(self) -> None:
-        result = asyncio.run(FakeClient(DEVICES["wpm3i_isgweb_nl"]).async_fetch_all())
+    def test_dutch(self) -> None:
+        self._check(
+            "wpm3i_isgweb_nl",
+            flow=39.6,
+            ret=44.7,
+            dhw=44.1,
+            sg_ready="Gedeactiveerd",
+        )
+
+    def test_english(self) -> None:
+        self._check(
+            "wpm3i_isgweb_en", flow=39.4, ret=43.2, dhw=44.7, sg_ready="Disabled"
+        )
+
+    def _check(
+        self, name: str, flow: float, ret: float, dhw: float, sg_ready: str
+    ) -> None:
+        result = asyncio.run(FakeClient(DEVICES[name]).async_fetch_all())
         expected = {
-            "flow_temperature": 39.6,
+            "flow_temperature": flow,
             "target_flow_temperature": 45.2,
-            "return_temperature_actual": 44.7,
-            "dhw_temperature": 44.1,
+            "return_temperature_actual": ret,
+            "dhw_temperature": dhw,
             "target_dhw_temperature": 46.4,
             "source_temperature": 7.5,
             "source_pressure": 1.17,
             "remaining_standstill": 0.0,
-            "sg_ready_state": "Gedeactiveerd",
+            "sg_ready_state": sg_ready,
             "compressor_starts": 46899.0,
         }
         for key, value in expected.items():
@@ -775,3 +791,45 @@ class FrenchEnergyBalanceTests(TestCase):
         self.assertEqual(result["heat_heating_12m"], 4669.0)
         self.assertEqual(result["consumption_dhw_prev_12m"], 440.0)
         self.assertEqual(result["efficiency_heating_24h"], 8.88)
+
+
+class DutchEnergyBalanceTests(TestCase):
+    """Dutch energy balance (WPE-I, ISG web)."""
+
+    def test_dutch(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+        device["_language"] = "NEDERLANDS"
+        device["pages"]["?s=1,8"] = [
+            ["WARMTEHOEVEELHEID", [["VERWARMEN 1-12 M", "4,669MWh"]]],
+            ["STROOMVERBRUIK", [["WARM WATER 13-24 M", "0,440MWh"]]],
+            ["EFFICIËNTIE", [["VERWARMEN 1-24 h", "8,88"]]],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertEqual(result["heat_heating_12m"], 4669.0)
+        self.assertEqual(result["consumption_dhw_prev_12m"], 440.0)
+        self.assertEqual(result["efficiency_heating_24h"], 8.88)
+
+
+class FrenchZeTests(TestCase):
+    """French intermediate injection values (WPL 25, ISG connect)."""
+
+    def test_french(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpla05_isgconnect_fr"])
+        device["pages"]["?s=2,4"] = [
+            [
+                "ANALYSE PAC",
+                [
+                    ["CONS SURCH ASP C-INJ INT", "8,0K"],
+                    ["SURCH REEL ASP. C-INJ INT", "31,4K"],
+                    ["DEG. OUV. DET. INJ. INTER", "7,5%"],
+                ],
+            ]
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertEqual(result["superheat_ze_target"], 8.0)
+        self.assertEqual(result["superheat_ze_actual"], 31.4)
+        self.assertEqual(result["exv_ze_opening"], 7.5)
