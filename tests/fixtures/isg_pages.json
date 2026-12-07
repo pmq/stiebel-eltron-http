@@ -5557,27 +5557,27 @@
     "?s=0"
    ],
    [
-    "ANLAGE",
+    "SYSTEM",
     "?s=1,0"
    ],
    [
-    "WÄRMEPUMPE",
+    "HEAT PUMP",
     "?s=1,2"
    ],
    [
-    "LIZENZBESTIMMUNGEN",
+    "LICENCE TERMS",
     "?s=1,4"
    ],
    [
-    "NUTZUNGS- UND DATENSCHUTZRICHTLINIE",
+    "USAGE AND DATA PROTECTION POLICY",
     "?s=1,5"
    ],
    [
-    "BEDIENUNG UND INSTALLATION",
+    "OPERATION AND INSTALLATION",
     "?s=1,6"
    ],
    [
-    "ANLAGE",
+    "SYSTEM",
     "?s=2,0"
    ],
    [
@@ -5585,23 +5585,23 @@
     "?s=2,1"
    ],
    [
-    "EREIGNISLISTE",
+    "FAULT LIST",
     "?s=2,3"
    ],
    [
-    "HEIZPROGRAMM",
+    "HEATING PROGRAM",
     "?s=3,0"
    ],
    [
-    "HEIZEN",
+    "HEATING",
     "?s=4,0"
    ],
    [
-    "Netzwerk",
+    "Network",
     "?s=5,0"
    ],
    [
-    "SPRACHE",
+    "LANGUAGE",
     "?s=5,4"
    ]
   ],

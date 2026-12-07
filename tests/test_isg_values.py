@@ -769,6 +769,7 @@ class Wpm3iTranslatedTests(TestCase):
             "heating_circuit_1_pump",
         ):
             self.assertIs(result.get(key), True, key)
+        self.assertIs(result.get("can_status"), True)
 
 
 class FrenchEnergyBalanceTests(TestCase):
