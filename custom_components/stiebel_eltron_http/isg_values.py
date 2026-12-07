@@ -799,6 +799,7 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     _b("heating_circuit_1_pump", _STATUS_PAGES),
     _b("buffer_charging_pump_1", _STATUS_PAGES),
     _b("dhw_mode", _STATUS_PAGES),
+    _b("dhw_charging_pump", _STATUS_PAGES),
     _b(
         "dhw_valve",
         _STATUS_PAGES,

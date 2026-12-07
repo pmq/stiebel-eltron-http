@@ -722,7 +722,7 @@ ROW_LABELS: dict[str, LabelMap] = {
         NL: ("PASSIEF KOELVENTIEL VERWARMEN",),
     },
     "dhw_mode": {
-        DE: ("WARMWASSERBETRIEB",),
+        DE: ("WARMWASSERBETRIEB", "WARMWASSERBEREITUNG"),
         EN: ("DHW MODE",),
         FR: ("MODE ECS",),
         NL: ("WARMWATERBEDRIJF",),
@@ -732,6 +732,9 @@ ROW_LABELS: dict[str, LabelMap] = {
         EN: ("DHW VALVE",),
         FR: ("VANNE ECS",),
         NL: ("WARMWATERVENTIEL",),
+    },
+    "dhw_charging_pump": {
+        DE: ("WARMWASSERLADEPUMPE",),
     },
 }
 
