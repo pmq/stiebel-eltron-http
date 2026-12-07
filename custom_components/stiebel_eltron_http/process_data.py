@@ -378,7 +378,7 @@ PROCESS_VALUE_DESCRIPTIONS: tuple[IsgValueDescription, ...] = (
     _d("superheat_target", _ANA, **_KELVIN_DIFF, **_EXPERT),
     _d("superheat_actual", _ANA, **_KELVIN_DIFF, **_EXPERT),
     _d("exv_opening", _ANA, **_PCT, **_EXPERT),
-    _d("subcooling_condenser", _ANA, **_TEMP, **_EXPERT),
+    _d("subcooling_condenser", _ANA, **_KELVIN_DIFF, **_EXPERT),
     _d("inverter_ambient_temperature", _ANA, **_TEMP, **_EXPERT),
     _d("inverter_compressor_temperature", _ANA, **_TEMP, **_EXPERT),
     _d("compressor_motor_current", _ANA, **_CURRENT, **_EXPERT),

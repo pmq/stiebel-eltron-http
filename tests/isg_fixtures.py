@@ -43,7 +43,8 @@ def render_page(device: dict, path: str) -> str:
     return (
         "<html><head><title>STIEBEL ELTRON Reglersteuerung</title></head><body>"
         '<div class="eingestelle_sprache"><strong>'
-        '<a href="?s=5,3">DEUTSCH</a></strong></div>'
+        f'<a href="?s=5,3">{escape(device.get("_language", "DEUTSCH"))}</a>'
+        "</strong></div>"
         f'<ul id="nav">{nav}</ul><div id="content">{"".join(tables)}</div>'
         "</body></html>"
     )

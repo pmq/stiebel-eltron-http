@@ -24,6 +24,63 @@
     },
     "entity": {
         "sensor": {
+            "room_temperature": {
+                "name": "Raumtemperatur"
+            },
+            "room_relative_humidity": {
+                "name": "Raumluftfeuchte"
+            },
+            "outside_temperature": {
+                "name": "Außentemperatur"
+            },
+            "dhw_temperature": {
+                "name": "Warmwassertemperatur"
+            },
+            "target_dhw_temperature": {
+                "name": "Warmwasser-Solltemperatur"
+            },
+            "heating_energy": {
+                "name": "Wärmemenge Heizen heute"
+            },
+            "total_heating_energy": {
+                "name": "Wärmemenge Heizen gesamt"
+            },
+            "power_consumption": {
+                "name": "Stromaufnahme Heizen heute"
+            },
+            "power_consumption_dhw": {
+                "name": "Stromaufnahme Warmwasser heute"
+            },
+            "total_power_consumption": {
+                "name": "Stromaufnahme Heizen gesamt"
+            },
+            "total_power_consumption_dhw": {
+                "name": "Stromaufnahme Warmwasser gesamt"
+            },
+            "flow_temperature": {
+                "name": "Isttemperatur Heizkreis 1"
+            },
+            "target_flow_temperature": {
+                "name": "Solltemperatur Heizkreis 1"
+            },
+            "compressor_starts": {
+                "name": "Verdichterstarts"
+            },
+            "compressor_status": {
+                "name": "Verdichter"
+            },
+            "auxiliary_heater_status": {
+                "name": "Begleitheizung"
+            },
+            "booster_heater_1_status": {
+                "name": "NHZ Stufe 1"
+            },
+            "booster_heater_2_status": {
+                "name": "NHZ Stufe 2"
+            },
+            "defrost_status": {
+                "name": "Abtauen"
+            },
             "compressor_speed_actual": {
                 "name": "Verdichterdrehzahl Ist"
             },

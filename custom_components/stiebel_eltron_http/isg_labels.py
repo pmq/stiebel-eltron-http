@@ -15,8 +15,9 @@ Contributing a language: download the diagnostics of the integration
 "unknown_labels" lists every label the integration did not recognise. Add the
 matching entries below, together with a fixture in tests/fixtures.
 
-Status: DEUTSCH verified on WPM4 (v12.2.3) and WPM 3i. ENGLISH, NEDERLANDS and
-FRANÇAIS are still to be captured from real devices.
+Status: DEUTSCH verified on WPM4 (ISG web v12.2.3, ISG connect) and WPM 3i.
+ENGLISH (ISG web) and FRANÇAIS (ISG connect 1.6.06) verified on WPL-A heat pumps
+for the values they show; DHW labels and NEDERLANDS still need captures.
 """
 
 from __future__ import annotations
@@ -32,46 +33,122 @@ LabelMap = dict[str, tuple[str, ...]]
 
 # Table headings (first <th> of a table)
 TABLE_LABELS: dict[str, LabelMap] = {
-    "process_data": {DE: ("PROZESSDATEN",)},
+    "process_data": {
+        DE: ("PROZESSDATEN",),
+        EN: ("PROCESS DATA",),
+        FR: ("DONNEES PROCESS",),
+    },
     "amount_of_heat": {
         DE: ("WÄRMEMENGE",),
         EN: ("AMOUNT OF HEAT",),
         FR: ("QUANTITE DE CHALEUR",),
     },
-    "runtime": {DE: ("LAUFZEIT",)},
-    "heating": {DE: ("HEIZUNG",)},
+    "runtime": {DE: ("LAUFZEIT",), EN: ("RUNTIME",), FR: ("DURÉE FONCTIONNEMENT",)},
+    "heating": {DE: ("HEIZUNG",), EN: ("HEATING",), FR: ("CHAUFFAGE",)},
     "source": {DE: ("QUELLE",)},
 }
 
 # Row labels (left cell of a key/value row), keyed by the sensor key
 ROW_LABELS: dict[str, LabelMap] = {
     # INFO > HEAT PUMP > PROCESS DATA
-    "compressor_speed_actual": {DE: ("ISTDREHZAHL VERDICHTER",)},
-    "compressor_speed_target": {DE: ("SOLLDREHZAHL VERDICHTER",)},
+    "compressor_speed_actual": {
+        DE: ("ISTDREHZAHL VERDICHTER",),
+        EN: ("ACTUAL COMPRESSOR SPEED",),
+        FR: ("VIT ROT REEL COMPRESSEUR",),
+    },
+    "compressor_speed_target": {
+        DE: ("SOLLDREHZAHL VERDICHTER",),
+        EN: ("SET COMPRESSOR SPEED",),
+        FR: ("CONSIGNE VITESSE COMP.",),
+    },
     "source_flow_temperature": {DE: ("VORLAUFTEMPERATUR WÄRMEQUELLE",)},
     "source_return_temperature": {DE: ("RÜCKLAUFTEMPERATUR WÄRMEQUELLE",)},
     "source_pump_power": {DE: ("LEISTUNG WÄRMEQUELLENPUMPE",)},
     "source_pressure": {DE: ("WÄRMEQUELLENDRUCK", "QUELLENDRUCK")},
     "source_temperature": {DE: ("QUELLENTEMPERATUR",)},
-    "hp_flow_temperature": {DE: ("VORLAUFTEMPERATUR",)},
-    "hp_return_temperature": {DE: ("RÜCKLAUFTEMPERATUR",)},
-    "evaporator_temperature": {DE: ("VERDAMPFERTEMPERATUR",)},
+    "hp_flow_temperature": {
+        DE: ("VORLAUFTEMPERATUR",),
+        EN: ("FLOW TEMPERATURE",),
+        FR: ("TEMPERATURE DEPART",),
+    },
+    "hp_return_temperature": {
+        DE: ("RÜCKLAUFTEMPERATUR",),
+        EN: ("RETURN TEMPERATURE",),
+        FR: ("TEMPERATURE RETOUR",),
+    },
+    "evaporator_temperature": {
+        DE: ("VERDAMPFERTEMPERATUR",),
+        EN: ("EVAPORATOR TEMPERATURE",),
+        FR: ("TEMP. EVAPORATEUR",),
+    },
     "evaporator_exhaust_air_temperature": {DE: ("VERDAMPFER FORTLUFTTEMPERATUR",)},
-    "compressor_inlet_temperature": {DE: ("VERDICHTEREINTRITTSTEMPERATUR",)},
+    "compressor_inlet_temperature": {
+        DE: ("VERDICHTEREINTRITTSTEMPERATUR",),
+        EN: ("COMPRESSOR INLET TEMPERATURE",),
+        FR: ("TEMP. ASPIRATION COMP.",),
+    },
     "intermediate_injection_temperature": {DE: ("ZWISCHENEINSPRITZUNGSTEMP",)},
-    "hot_gas_temperature": {DE: ("HEISSGASTEMPERATUR",)},
-    "condenser_temperature": {DE: ("VERFLÜSSIGERTEMPERATUR",)},
-    "oil_sump_temperature": {DE: ("ÖLSUMPFTEMPERATUR",)},
-    "low_pressure": {DE: ("DRUCK NIEDERDRUCK",)},
+    "hot_gas_temperature": {
+        DE: ("HEISSGASTEMPERATUR",),
+        EN: ("HOT GAS TEMPERATURE",),
+        FR: ("TEMP. GAZ CHAUDS",),
+    },
+    "condenser_temperature": {
+        DE: ("VERFLÜSSIGERTEMPERATUR",),
+        EN: ("CONDENSER TEMPERATURE",),
+        FR: ("TEMPERATURE CONDENSEUR",),
+    },
+    "oil_sump_temperature": {
+        DE: ("ÖLSUMPFTEMPERATUR",),
+        EN: ("OIL SUMP TEMPERATURE",),
+        FR: ("TEMPERATURE CARTER HUILE",),
+    },
+    "low_pressure": {
+        DE: ("DRUCK NIEDERDRUCK",),
+        EN: ("LOW PRESSURE",),
+        FR: ("PRESSION BASSE PRESSION",),
+    },
     "medium_pressure": {DE: ("DRUCK MITTELDRUCK",)},
-    "high_pressure": {DE: ("DRUCK HOCHDRUCK",)},
-    "hp_volume_flow": {DE: ("WP WASSERVOLUMENSTROM",)},
-    "inverter_current": {DE: ("STROM INVERTER",)},
-    "inverter_voltage": {DE: ("SPANNUNG INVERTER",)},
-    "inverter_power": {DE: ("INVERTER AUFNAHMELEISTUNG",)},
-    "fan_power": {DE: ("LÜFTERLEISTUNG RELATIV", "LÜFTERLEISTUNG REL")},
-    "evaporator_inlet_temperature": {DE: ("VERDAMPFEREINTRITTSTEMPERATUR",)},
-    "expansion_valve_inlet_temperature": {DE: ("EXPANSIONSVENTILEINTRITTSTEMPERATUR",)},
+    "high_pressure": {
+        DE: ("DRUCK HOCHDRUCK",),
+        EN: ("HIGH PRESSURE",),
+        FR: ("PRESSION HAUTE PRESSION",),
+    },
+    "hp_volume_flow": {
+        DE: ("WP WASSERVOLUMENSTROM",),
+        EN: ("WP WATER FLOW RATE",),
+        FR: ("DEBIT EAU PAC",),
+    },
+    "inverter_current": {
+        DE: ("STROM INVERTER",),
+        EN: ("INVERTER CURRENT",),
+        FR: ("INTENSITE INVERTER",),
+    },
+    "inverter_voltage": {
+        DE: ("SPANNUNG INVERTER",),
+        EN: ("INVERTER VOLTAGE",),
+        FR: ("TENSION INVERTER",),
+    },
+    "inverter_power": {
+        DE: ("INVERTER AUFNAHMELEISTUNG",),
+        EN: ("INVERTER POWER",),
+        FR: ("PUISS INVERTER",),
+    },
+    "fan_power": {
+        DE: ("LÜFTERLEISTUNG RELATIV", "LÜFTERLEISTUNG REL"),
+        EN: ("REL FAN RATE",),
+        FR: ("PUISS. DE VENT. RELATIVE",),
+    },
+    "evaporator_inlet_temperature": {
+        DE: ("VERDAMPFEREINTRITTSTEMPERATUR",),
+        EN: ("EVAPORATOR INLET TEMPERATURE",),
+        FR: ("TEMP. ENTRÉE ÉVAPORATEUR",),
+    },
+    "expansion_valve_inlet_temperature": {
+        DE: ("EXPANSIONSVENTILEINTRITTSTEMPERATUR",),
+        EN: ("EXPANSION VALVE INLET TEMPERATURE",),
+        FR: ("TEMP. ENTRÉE DÉTENDEUR",),
+    },
     # INFO > HEAT PUMP > AMOUNT OF HEAT / RUNTIME
     "dhw_heating_energy": {
         DE: ("VD WARMWASSER TAG",),
@@ -83,39 +160,99 @@ ROW_LABELS: dict[str, LabelMap] = {
         EN: ("VD DHW TOTAL",),
         FR: ("COMP. ECS TOTAL",),
     },
-    "total_booster_heating_energy": {DE: ("NHZ HEIZEN SUMME",)},
+    "total_booster_heating_energy": {
+        DE: ("NHZ HEIZEN SUMME",),
+        EN: ("NHZ HEATING TOTAL",),
+        FR: ("ELEM. CH. NUIT TOTAL",),
+    },
     "total_booster_dhw_energy": {DE: ("NHZ WARMWASSER SUMME",)},
-    "runtime_heating": {DE: ("VD HEIZEN",)},
+    "runtime_heating": {
+        DE: ("VD HEIZEN",),
+        EN: ("VD HEATING",),
+        FR: ("COMP. CHAUFFAGE",),
+    },
     "runtime_dhw": {DE: ("VD WARMWASSER",)},
-    "runtime_defrost": {DE: ("VD ABTAUEN",)},
-    "runtime_booster_1": {DE: ("NHZ 1",)},
-    "runtime_booster_2": {DE: ("NHZ 2",)},
-    "runtime_booster_1_2": {DE: ("NHZ 1/2",)},
+    "runtime_defrost": {
+        DE: ("VD ABTAUEN",),
+        EN: ("VD DEFROST",),
+        FR: ("COMP. DEGIVRAGE",),
+    },
+    "runtime_booster_1": {DE: ("NHZ 1",), EN: ("NHZ 1",), FR: ("NHZ 1",)},
+    "runtime_booster_2": {DE: ("NHZ 2",), EN: ("NHZ 2",), FR: ("NHZ 2",)},
+    "runtime_booster_1_2": {DE: ("NHZ 1/2",), EN: ("NHZ 1/2",), FR: ("NHZ 1/2",)},
     "runtime_passive_cooling": {DE: ("PASSIVKÜHLUNG",)},
-    "defrost_starts": {DE: ("STARTS ABTAUEN",)},
-    "defrost_duration": {DE: ("ZEIT ABTAUEN",)},
+    "defrost_starts": {
+        DE: ("STARTS ABTAUEN",),
+        EN: ("DEFROST STARTS",),
+        FR: ("DEMARRAGE DEGIVRAGE",),
+    },
+    "defrost_duration": {
+        DE: ("ZEIT ABTAUEN",),
+        EN: ("DEFROST TIME",),
+        FR: ("DUREE DEGIVRAGE",),
+    },
     # INFO > SYSTEM
     "hp_flow_temperature_actual": {DE: ("VORLAUFISTTEMPERATUR WP",)},
     "booster_flow_temperature_actual": {DE: ("VORLAUFISTTEMPERATUR NHZ",)},
     "return_temperature_actual": {
         DE: ("RÜCKLAUFISTTEMPERATUR WP", "RÜCKLAUFISTTEMPERATUR")
     },
-    "buffer_temperature": {DE: ("PUFFERISTTEMPERATUR",)},
-    "target_buffer_temperature": {DE: ("PUFFERSOLLTEMPERATUR",)},
+    "buffer_temperature": {
+        DE: ("PUFFERISTTEMPERATUR",),
+        EN: ("ACTUAL BUFFER TEMPERATURE",),
+        FR: ("TEMP. REELLE TAMPON",),
+    },
+    "target_buffer_temperature": {
+        DE: ("PUFFERSOLLTEMPERATUR",),
+        EN: ("SET BUFFER TEMPERATURE",),
+        FR: ("CONSIGNE TEMP. TAMPON",),
+    },
     "heating_pressure": {DE: ("HEIZUNGSDRUCK",)},
     "heating_volume_flow": {DE: ("VOLUMENSTROM",)},
     "target_room_temperature": {DE: ("SOLLTEMPERATUR 1",)},
     "dew_point_temperature": {DE: ("TAUPUNKTTEMPERATUR 1",)},
     # DIAGNOSIS
     "remaining_standstill": {DE: ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND")},
-    "superheat_target": {DE: ("SOLL-ÜBERHITZUNG SAUGGAS VERDICHTER",)},
-    "superheat_actual": {DE: ("IST-ÜBERHITZUNG SAUGGAS VERDICHTER",)},
-    "exv_opening": {DE: ("ÖFFUNGSGRAD EXV",)},
-    "subcooling_condenser": {DE: ("UNTERK COND",)},
-    "inverter_ambient_temperature": {DE: ("UMGEBUNGSTEMPERATUR INVERTER",)},
-    "inverter_compressor_temperature": {DE: ("TEMPERATUR INV-VERDICHTER",)},
-    "compressor_motor_current": {DE: ("STROM MOTOR",)},
-    "compressor_speed_limit": {DE: ("VERDICHTERDREHZAHLGRENZE",)},
+    "superheat_target": {
+        DE: ("SOLL-ÜBERHITZUNG SAUGGAS VERDICHTER",),
+        EN: ("SET SUPERHEATING, SUCTION GAS, COMPRESSO.",),
+        FR: ("CONS. SURCHAUF. ASP. COMP",),
+    },
+    "superheat_actual": {
+        DE: ("IST-ÜBERHITZUNG SAUGGAS VERDICHTER",),
+        EN: ("ACTUAL SUPERHEATING, SUCTION GAS, COMPRE.",),
+        FR: ("SURCHAUF. RÉEL. ASP. COMP",),
+    },
+    "exv_opening": {
+        DE: ("ÖFFUNGSGRAD EXV",),
+        EN: ("OPENING EXV",),
+        FR: ("DEGRE OUVERTURE DETENDEUR",),
+    },
+    "subcooling_condenser": {
+        DE: ("UNTERK COND",),
+        EN: ("SUPERCOOLING COND",),
+        FR: ("SOUS-REFR. RÉEL DU COND.",),
+    },
+    "inverter_ambient_temperature": {
+        DE: ("UMGEBUNGSTEMPERATUR INVERTER",),
+        EN: ("AMBIENT TEMP. INVERTER",),
+        FR: ("TEMP. AMBIANTE INVERTER",),
+    },
+    "inverter_compressor_temperature": {
+        DE: ("TEMPERATUR INV-VERDICHTER",),
+        EN: ("TEMP. INV. COMPRESSOR",),
+        FR: ("TEMP. COMPRESSEUR-INV.",),
+    },
+    "compressor_motor_current": {
+        DE: ("STROM MOTOR",),
+        EN: ("MOTOR CURRENT",),
+        FR: ("COURANT MOTEUR",),
+    },
+    "compressor_speed_limit": {
+        DE: ("VERDICHTERDREHZAHLGRENZE",),
+        EN: ("COMPRESSOR SPEED LIMIT",),
+        FR: ("LIMITE VITESSE COMP.",),
+    },
 }
 
 

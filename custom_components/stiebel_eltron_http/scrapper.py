@@ -89,6 +89,9 @@ def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
     response.raise_for_status()
 
 
+MAC_ADDRESS_PATTERN = re.compile(r"\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b")
+MAC_ADDRESS_PLAIN_PATTERN = re.compile(r"(?i)MAC.{0,40}?\b([0-9a-f]{12})\b")
+
 HTML_LANG_TO_LANGUAGE = {
     "de": "DEUTSCH",
     "en": "ENGLISH",
@@ -827,10 +830,19 @@ class StiebelEltronScrapingClient:
         soup = bs4.BeautifulSoup(response, "html.parser")
         result = {}
 
-        full_text = soup.get_text()
+        # ISG connect pages carry a hidden, per-request session token of hex
+        # digits; it must not be mistaken for the MAC address (unstable
+        # unique_id). Drop hidden elements and only accept separated MACs.
+        for hidden in soup.select('[style*="display:none"], [style*="display: none"]'):
+            hidden.decompose()
+        for token in soup.select("#sessionToken, .sessionToken"):
+            token.decompose()
+        full_text = soup.get_text(" ")
 
-        mac_addr_pattern = re.compile(r"(?:[0-9a-fA-F]:?){12}")
-        found_mac_addresses = re.findall(mac_addr_pattern, full_text)
+        found_mac_addresses = MAC_ADDRESS_PATTERN.findall(full_text)
+        if not found_mac_addresses:
+            # older firmware may print the MAC without separators
+            found_mac_addresses = MAC_ADDRESS_PLAIN_PATTERN.findall(full_text)
         if found_mac_addresses:
             result[MAC_ADDRESS_KEY] = found_mac_addresses[0]
         else:

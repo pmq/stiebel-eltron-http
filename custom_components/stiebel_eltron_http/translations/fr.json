@@ -24,6 +24,63 @@
     },
     "entity": {
         "sensor": {
+            "room_temperature": {
+                "name": "Température ambiante"
+            },
+            "room_relative_humidity": {
+                "name": "Humidité relative ambiante"
+            },
+            "outside_temperature": {
+                "name": "Température extérieure"
+            },
+            "dhw_temperature": {
+                "name": "Température ECS"
+            },
+            "target_dhw_temperature": {
+                "name": "Consigne ECS"
+            },
+            "heating_energy": {
+                "name": "Chaleur chauffage aujourd'hui"
+            },
+            "total_heating_energy": {
+                "name": "Chaleur chauffage totale"
+            },
+            "power_consumption": {
+                "name": "Consommation chauffage aujourd'hui"
+            },
+            "power_consumption_dhw": {
+                "name": "Consommation ECS aujourd'hui"
+            },
+            "total_power_consumption": {
+                "name": "Consommation chauffage totale"
+            },
+            "total_power_consumption_dhw": {
+                "name": "Consommation ECS totale"
+            },
+            "flow_temperature": {
+                "name": "Température réelle circuit 1"
+            },
+            "target_flow_temperature": {
+                "name": "Consigne circuit 1"
+            },
+            "compressor_starts": {
+                "name": "Démarrages compresseur"
+            },
+            "compressor_status": {
+                "name": "Compresseur"
+            },
+            "auxiliary_heater_status": {
+                "name": "Chauffage d'appoint"
+            },
+            "booster_heater_1_status": {
+                "name": "Appoint électrique niveau 1"
+            },
+            "booster_heater_2_status": {
+                "name": "Appoint électrique niveau 2"
+            },
+            "defrost_status": {
+                "name": "Dégivrage"
+            },
             "compressor_speed_actual": {
                 "name": "Vitesse compresseur réelle"
             },

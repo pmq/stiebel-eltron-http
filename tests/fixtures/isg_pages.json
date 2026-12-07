@@ -1628,5 +1628,743 @@
     ]
    ]
   }
+ },
+ "wpm4_wpla07_isgweb_en": {
+  "_device": "WPL-A 07, WPM4, ISG web v12.2.3, UI ENGLISH - running",
+  "_language": "ENGLISH",
+  "nav": [
+   [
+    "ENGLISH",
+    "?s=5,4"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "SYSTEM",
+    "?s=1,0"
+   ],
+   [
+    "HEAT PUMP",
+    "?s=1,1"
+   ],
+   [
+    "licence terms",
+    "?s=1,9"
+   ],
+   [
+    "USAGE AND DATA PROTECTION POLICY",
+    "?s=1,10"
+   ],
+   [
+    "MANUAL",
+    "?s=1,11"
+   ],
+   [
+    "SYSTEM STATUS",
+    "?s=2,0"
+   ],
+   [
+    "HEAT PUMP STATUS",
+    "?s=2,2"
+   ],
+   [
+    "HEAT PUMP ANALYSIS",
+    "?s=2,4"
+   ],
+   [
+    "INTERNAL CALCULATION",
+    "?s=2,6"
+   ],
+   [
+    "SYSTEM",
+    "?s=2,7"
+   ],
+   [
+    "NOTIFICATIONLIST",
+    "?s=2,9"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "HEATING",
+     [
+      [
+       "OUTSIDE TEMPERATURE",
+       "6,1°C"
+      ],
+      [
+       "ACTUAL TEMPERATURE HK 1",
+       "25,4°C"
+      ],
+      [
+       "SET TEMPERATURE HK 1",
+       "25,9°C"
+      ],
+      [
+       "FIXED VALUE OPERATION",
+       "Off"
+      ],
+      [
+       "ACTUAL BUFFER TEMPERATURE",
+       "25,4°C"
+      ],
+      [
+       "SET BUFFER TEMPERATURE",
+       "25,9°C"
+      ],
+      [
+       "FROST PROTECTION",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "ELECTRIC BOOSTER HEATER",
+     [
+      [
+       "DUAL MODE TEMP HZG",
+       "-7,0°C"
+      ],
+      [
+       "LOWER APP LIMIT HZG",
+       "-20,0°C"
+      ]
+     ]
+    ],
+    [
+     "ENERGIEMANAGEMENT",
+     [
+      [
+       "SG READY 1",
+       "0"
+      ],
+      [
+       "SG READY 2",
+       "0"
+      ],
+      [
+       "Disabled",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,1": [
+    [
+     "PROCESS DATA",
+     [
+      [
+       "RETURN TEMPERATURE",
+       "26,5°C"
+      ],
+      [
+       "FLOW TEMPERATURE",
+       "31,9°C"
+      ],
+      [
+       "FROST PROTECTION TEMP",
+       "34,2°C"
+      ],
+      [
+       "OUTSIDE TEMPERATURE",
+       "4,9°C"
+      ],
+      [
+       "EVAPORATOR TEMPERATURE",
+       "0,5°C"
+      ],
+      [
+       "COMPRESSOR INLET TEMPERATURE",
+       "13,6°C"
+      ],
+      [
+       "HOT GAS TEMPERATURE",
+       "57,3°C"
+      ],
+      [
+       "CONDENSER TEMPERATURE",
+       "26,7°C"
+      ],
+      [
+       "OIL SUMP TEMPERATURE",
+       "52,1°C"
+      ],
+      [
+       "LOW PRESSURE",
+       "4,56bar"
+      ],
+      [
+       "HIGH PRESSURE",
+       "12,90bar"
+      ],
+      [
+       "WP WATER FLOW RATE",
+       "13,0l/min"
+      ],
+      [
+       "INVERTER CURRENT",
+       "5,3A"
+      ],
+      [
+       "INVERTER VOLTAGE",
+       "210,3V"
+      ],
+      [
+       "ACTUAL COMPRESSOR SPEED",
+       "50Hz"
+      ],
+      [
+       "SET COMPRESSOR SPEED",
+       "50Hz"
+      ],
+      [
+       "REL FAN RATE",
+       "62%"
+      ],
+      [
+       "EVAPORATOR INLET TEMPERATURE",
+       "-1,9°C"
+      ],
+      [
+       "EXPANSION VALVE INLET TEMPERATURE",
+       "2,0°C"
+      ],
+      [
+       "INVERTER POWER",
+       "1,1kW"
+      ]
+     ]
+    ],
+    [
+     "AMOUNT OF HEAT",
+     [
+      [
+       "VD HEATING DAY",
+       "34,660KWh"
+      ],
+      [
+       "VD HEATING TOTAL",
+       "46,756MWh"
+      ],
+      [
+       "NHZ HEATING TOTAL",
+       "0,000MWh"
+      ]
+     ]
+    ],
+    [
+     "POWER CONSUMPTION",
+     [
+      [
+       "VD HEATING DAY",
+       "6,508KWh"
+      ],
+      [
+       "VD HEATING TOTAL",
+       "8,929MWh"
+      ]
+     ]
+    ],
+    [
+     "RUNTIME",
+     [
+      [
+       "VD HEATING",
+       "800h"
+      ],
+      [
+       "VD DEFROST",
+       "233h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "345h"
+      ],
+      [
+       "DEFROST TIME",
+       "4min"
+      ],
+      [
+       "DEFROST STARTS",
+       "3570"
+      ]
+     ]
+    ],
+    [
+     "STARTS",
+     [
+      [
+       "COMPRESSOR",
+       "5988"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,4": [
+    [
+     "HEAT PUMP ANALYSIS",
+     [
+      [
+       "SET SUPERHEATING",
+       "-0,6°C"
+      ],
+      [
+       "ACTUAL SUPERHEATING V",
+       "-0,6°C"
+      ],
+      [
+       "CONTROL DEVIATION",
+       "0,3K"
+      ],
+      [
+       "P FACTOR",
+       "1,00"
+      ],
+      [
+       "I FACTOR",
+       "1,04"
+      ],
+      [
+       "D FACTOR",
+       "1,00"
+      ],
+      [
+       "PRE-CTRL OPENING EXV",
+       "36,6%"
+      ],
+      [
+       "OPENING EXV",
+       "38,1%"
+      ],
+      [
+       "SUPERCOOLING COND",
+       "1,4°C"
+      ],
+      [
+       "AMBIENT TEMP. INVERTER",
+       "24,0°C"
+      ],
+      [
+       "TEMP. INV. COMPRESSOR",
+       "35,3°C"
+      ],
+      [
+       "MOTOR CURRENT",
+       "5,4A"
+      ],
+      [
+       "BYPASS VALVE OPENING LVL",
+       "15,3%"
+      ],
+      [
+       "SUPERHEATING ADAPTATION",
+       "-1,2K"
+      ],
+      [
+       "SUPERCOOLING EXPANSION VALVE INLET",
+       "26,1K"
+      ],
+      [
+       "OPERATING MODE REFRIGERANT CIRCUIT CONTR.",
+       "0,3"
+      ],
+      [
+       "SET SUPERHEATING, SUCTION GAS, COMPRESSO.",
+       "10,7K"
+      ],
+      [
+       "ACTUAL SUPERHEATING, SUCTION GAS, COMPRE.",
+       "13,6K"
+      ],
+      [
+       "COMPRESSOR SPEED LIMIT",
+       "102,8"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "wpm4_wpla05_isgconnect_fr": {
+  "_device": "WPL-A 05, WPM4, ISG connect 1.6.06, UI FRANÇAIS - running",
+  "_language": "FRANÇAIS",
+  "nav": [
+   [
+    "FRANÇAIS",
+    "?s=5,4"
+   ],
+   [
+    "DEMARRAGE",
+    "?s=0"
+   ],
+   [
+    "INSTALLATION",
+    "?s=1,0"
+   ],
+   [
+    "POMPE A CHALEUR",
+    "?s=1,1"
+   ],
+   [
+    "BILAN ÉNERGÉTIQUE",
+    "?s=1,8"
+   ],
+   [
+    "Conditions de licence",
+    "?s=1,9"
+   ],
+   [
+    "UTILISATION ET PROTECTION DES DONNÉES",
+    "?s=1,10"
+   ],
+   [
+    "MANUEL",
+    "?s=1,11"
+   ],
+   [
+    "ETAT INSTALLATION",
+    "?s=2,0"
+   ],
+   [
+    "ETAT POMPE A CHALEUR",
+    "?s=2,2"
+   ],
+   [
+    "ANALYSE PAC",
+    "?s=2,4"
+   ],
+   [
+    "CALCUL INTERNE",
+    "?s=2,6"
+   ],
+   [
+    "SYSTÈME",
+    "?s=2,7"
+   ],
+   [
+    "LISTE DE MESSAGES",
+    "?s=2,9"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "CHAUFFAGE",
+     [
+      [
+       "TEMPERATURE EXTERIEURE",
+       "4,3°C"
+      ],
+      [
+       "TEMPERATURE REELLE CC 1",
+       "26,5°C"
+      ],
+      [
+       "CONSIGNE TEMP. CC1",
+       "26,9°C"
+      ],
+      [
+       "MODE CONSIGNE FIXE",
+       "Arrêt"
+      ],
+      [
+       "TEMP. REELLE TAMPON",
+       "26,9°C"
+      ],
+      [
+       "CONSIGNE TEMP. TAMPON",
+       "26,9°C"
+      ],
+      [
+       "HORS GEL",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "RESISTANCE ELEC D’APPOINT",
+     [
+      [
+       "TEMP. BIVALENCE CHAUFFAGE",
+       "-7,0°C"
+      ],
+      [
+       "LIMITE INF. CHAUFFAGE",
+       "Arrêt"
+      ]
+     ]
+    ],
+    [
+     "GESTION DE L'ENERGIE",
+     [
+      [
+       "SG READY 1",
+       "0"
+      ],
+      [
+       "SG READY 2",
+       "0"
+      ],
+      [
+       "Désactivé",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,1": [
+    [
+     "DONNEES PROCESS",
+     [
+      [
+       "TEMPERATURE RETOUR",
+       "28,8°C"
+      ],
+      [
+       "TEMPERATURE DEPART",
+       "30,6°C"
+      ],
+      [
+       "TEMP. PROTECT. HORS GEL",
+       "30,8°C"
+      ],
+      [
+       "TEMPERATURE EXTERIEURE",
+       "4,9°C"
+      ],
+      [
+       "TEMP. EVAPORATEUR",
+       "2,7°C"
+      ],
+      [
+       "TEMP. ASPIRATION COMP.",
+       "10,0°C"
+      ],
+      [
+       "TEMP. GAZ CHAUDS",
+       "50,7°C"
+      ],
+      [
+       "TEMPERATURE CONDENSEUR",
+       "28,8°C"
+      ],
+      [
+       "TEMPERATURE CARTER HUILE",
+       "46,4°C"
+      ],
+      [
+       "PRESSION BASSE PRESSION",
+       "4,82bar"
+      ],
+      [
+       "PRESSION HAUTE PRESSION",
+       "14,00bar"
+      ],
+      [
+       "DEBIT EAU PAC",
+       "25,4l/min"
+      ],
+      [
+       "INTENSITE INVERTER",
+       "3,1A"
+      ],
+      [
+       "TENSION INVERTER",
+       "211,0V"
+      ],
+      [
+       "VIT ROT REEL COMPRESSEUR",
+       "27Hz"
+      ],
+      [
+       "CONSIGNE VITESSE COMP.",
+       "27Hz"
+      ],
+      [
+       "PUISS. DE VENT. RELATIVE",
+       "46%"
+      ],
+      [
+       "TEMP. ENTRÉE ÉVAPORATEUR",
+       "-3,2°C"
+      ],
+      [
+       "TEMP. ENTRÉE DÉTENDEUR",
+       "3,3°C"
+      ],
+      [
+       "PUISS INVERTER",
+       "0,6kW"
+      ]
+     ]
+    ],
+    [
+     "QUANTITE DE CHALEUR",
+     [
+      [
+       "COMP. CHAUFF. JOUR",
+       "30,100KWh"
+      ],
+      [
+       "COMP. CHAUFF. TOTAL",
+       "11,132MWh"
+      ],
+      [
+       "ELEM. CH. NUIT TOTAL",
+       "0,004MWh"
+      ]
+     ]
+    ],
+    [
+     "PUISSANCE ABSORBEE",
+     [
+      [
+       "COMP. CHAUFF. JOUR",
+       "6,166KWh"
+      ],
+      [
+       "COMP. CHAUFF. TOTAL",
+       "2,115MWh"
+      ]
+     ]
+    ],
+    [
+     "DURÉE FONCTIONNEMENT",
+     [
+      [
+       "COMP. CHAUFFAGE",
+       "2700h"
+      ],
+      [
+       "COMP. DEGIVRAGE",
+       "39h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "0h"
+      ],
+      [
+       "DUREE DEGIVRAGE",
+       "4min"
+      ],
+      [
+       "DEMARRAGE DEGIVRAGE",
+       "688"
+      ]
+     ]
+    ],
+    [
+     "DÉMARRAGES",
+     [
+      [
+       "COMPRESSEUR",
+       "1177"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,4": [
+    [
+     "ANALYSE PAC",
+     [
+      [
+       "CONSIGNE SURCHAUFFE",
+       "0,8K"
+      ],
+      [
+       "SURCHAUFFE REEL. COMP.",
+       "1,5K"
+      ],
+      [
+       "ECART DE REGULATION",
+       "0,2K"
+      ],
+      [
+       "FACTEUR P",
+       "1,00"
+      ],
+      [
+       "FACTEUR I",
+       "0,91"
+      ],
+      [
+       "FACTEUR D",
+       "1,00"
+      ],
+      [
+       "DEGRE OUVERT PILOT DET.",
+       "22,9%"
+      ],
+      [
+       "DEGRE OUVERTURE DETENDEUR",
+       "21,3%"
+      ],
+      [
+       "SOUS-REFR. RÉEL DU COND.",
+       "2,9K"
+      ],
+      [
+       "TEMP. AMBIANTE INVERTER",
+       "24,2°C"
+      ],
+      [
+       "TEMP. COMPRESSEUR-INV.",
+       "35,3°C"
+      ],
+      [
+       "COURANT MOTEUR",
+       "5,2A"
+      ],
+      [
+       "DEGRÉ OUV. VANNE BY-PASS",
+       "25,4%"
+      ],
+      [
+       "ADAPTATION SURCHAUFFE",
+       "1,5K"
+      ],
+      [
+       "ENTREE SOUS-REFROID. DET.",
+       "27,7K"
+      ],
+      [
+       "MODE RÉGUL. CIRCUIT FRIGO",
+       "3"
+      ],
+      [
+       "CONS. SURCHAUF. ASP. COMP",
+       "10,9K"
+      ],
+      [
+       "SURCHAUF. RÉEL. ASP. COMP",
+       "8,8K"
+      ],
+      [
+       "LIMITE VITESSE COMP.",
+       "1028"
+      ]
+     ]
+    ]
+   ]
+  }
  }
 }
