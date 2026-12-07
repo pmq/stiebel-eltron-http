@@ -367,11 +367,13 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("VERDAMPFEREINTRITTSTEMPERATUR",),
         EN: ("EVAPORATOR INLET TEMPERATURE",),
         FR: ("TEMP. ENTRÉE ÉVAPORATEUR",),
+        NL: ("INGANGSTEMPERATUUR VERDAMPER",),
     },
     "expansion_valve_inlet_temperature": {
         DE: ("EXPANSIONSVENTILEINTRITTSTEMPERATUR",),
         EN: ("EXPANSION VALVE INLET TEMPERATURE",),
         FR: ("TEMP. ENTRÉE DÉTENDEUR",),
+        NL: ("INGANGSTEMPERATUUR EXPANSIEVENTIEL",),
     },
     "dhw_heating_energy": {
         DE: ("VD WARMWASSER TAG",),
