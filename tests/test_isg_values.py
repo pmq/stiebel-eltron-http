@@ -834,3 +834,16 @@ class FrenchZeTests(TestCase):
         self.assertEqual(result["superheat_ze_target"], 8.0)
         self.assertEqual(result["superheat_ze_actual"], 31.4)
         self.assertEqual(result["exv_ze_opening"], 7.5)
+
+
+class DeferredSlowPageTests(TestCase):
+    """Setup reads the slow pages with the second update."""
+
+    def test_deferred(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb_running"])
+        client.defer_slow_pages(30)
+        first = asyncio.run(client.async_fetch_all())
+        self.assertNotIn("heat_heating_12m", first)
+        client.defer_slow_pages(0)
+        second = asyncio.run(client.async_fetch_all())
+        self.assertIn("heat_heating_12m", second)

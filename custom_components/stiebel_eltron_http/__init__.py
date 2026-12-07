@@ -62,6 +62,8 @@ async def async_setup_entry(
         coordinator=coordinator,
     )
 
+    # Diagnosis, energy balance and messages follow with the next update
+    entry.runtime_data.client.defer_slow_pages(30)
     await coordinator.async_config_entry_first_refresh()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
