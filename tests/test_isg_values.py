@@ -723,3 +723,55 @@ class EnglishEnergyBalanceTests(TestCase):
         self.assertEqual(result["heat_heating_12m"], 4669.0)
         self.assertEqual(result["consumption_heating_12m"], 463.0)
         self.assertEqual(result["efficiency_dhw_24h"], 0.0)
+
+
+class Wpm3iDutchTests(TestCase):
+    """WPM 3i (WPF 16) with Dutch pages."""
+
+    def test_values(self) -> None:
+        result = asyncio.run(FakeClient(DEVICES["wpm3i_isgweb_nl"]).async_fetch_all())
+        expected = {
+            "flow_temperature": 39.6,
+            "target_flow_temperature": 45.2,
+            "return_temperature_actual": 44.7,
+            "dhw_temperature": 44.1,
+            "target_dhw_temperature": 46.4,
+            "source_temperature": 7.5,
+            "source_pressure": 1.17,
+            "remaining_standstill": 0.0,
+            "sg_ready_state": "Gedeactiveerd",
+            "compressor_starts": 46899.0,
+        }
+        for key, value in expected.items():
+            self.assertEqual(result.get(key), value, key)
+        for key in (
+            "compressor_status",
+            "dhw_mode",
+            "dhw_valve",
+            "source_pump",
+            "buffer_charging_pump_1",
+            "heating_circuit_1_pump",
+        ):
+            self.assertIs(result.get(key), True, key)
+
+
+class FrenchEnergyBalanceTests(TestCase):
+    """French energy balance (WPE-I, ISG web)."""
+
+    def test_french(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+        device["_language"] = "FRANÇAIS"
+        device["pages"]["?s=1,8"] = [
+            ["QUANTITE DE CHALEUR", [["CHAUFFAGE 1-12 M", "4,669MWh"]]],
+            [
+                "CONSOMMATION D\u2019ÉLECTRICITÉ",
+                [["EAU CHAUDE SANITAIRE 13-24 M", "0,440MWh"]],
+            ],
+            ["EFFICACITÉ", [["CHAUFFAGE 1-24 h", "8,88"]]],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertEqual(result["heat_heating_12m"], 4669.0)
+        self.assertEqual(result["consumption_dhw_prev_12m"], 440.0)
+        self.assertEqual(result["efficiency_heating_24h"], 8.88)

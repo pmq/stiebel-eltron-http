@@ -5210,5 +5210,339 @@
    ],
    "?s=2,9": "<table class=\"liste\"><tr><th>Speicher Nr.</th><th>Fehlernummer</th><th>WÄRMEPUMPE</th><th>Datum</th><th>Uhrzeit</th></tr><tr><td>1</td><td>50003</td><td>1</td><td>16.04.2024</td><td>16:46</td></tr><tr><td>2</td><td>50003</td><td>1</td><td>09.04.2024</td><td>21:00</td></tr></table>"
   }
+ },
+ "wpm3i_isgweb_nl": {
+  "_device": "WPF 16 (brine/water), WPM 3i, ISG web, v12.2.3 - Dutch",
+  "nav": [
+   [
+    "NEDERLANDS",
+    "?s=5,4"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "ANLAGE",
+    "?s=1,0"
+   ],
+   [
+    "WÄRMEPUMPE",
+    "?s=1,2"
+   ],
+   [
+    "LIZENZBESTIMMUNGEN",
+    "?s=1,4"
+   ],
+   [
+    "NUTZUNGS- UND DATENSCHUTZRICHTLINIE",
+    "?s=1,5"
+   ],
+   [
+    "BEDIENUNG UND INSTALLATION",
+    "?s=1,6"
+   ],
+   [
+    "ANLAGE",
+    "?s=2,0"
+   ],
+   [
+    "SYSTEM",
+    "?s=2,1"
+   ],
+   [
+    "EREIGNISLISTE",
+    "?s=2,3"
+   ],
+   [
+    "HEIZPROGRAMM",
+    "?s=3,0"
+   ],
+   [
+    "HEIZEN",
+    "?s=4,0"
+   ],
+   [
+    "Netzwerk",
+    "?s=5,0"
+   ],
+   [
+    "SPRACHE",
+    "?s=5,4"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "VERWARMING",
+     [
+      [
+       "BUITENTEMPERATUUR",
+       "5,9°C"
+      ],
+      [
+       "ACTUELE TEMPERATUUR HK1",
+       "39,6°C"
+      ],
+      [
+       "GEVRAAGDE TEMP. HK 1",
+       "45,2°C"
+      ],
+      [
+       "ACTUELE AANVOERTEMP. WP",
+       "50,2°C"
+      ],
+      [
+       "ACTUELE AANVOERTEMP. NHZ",
+       "50,4°C"
+      ],
+      [
+       "ACTUELE RETOURTEMPERATUUR",
+       "44,7°C"
+      ],
+      [
+       "ACTUELE BUFFERTEMPERATUUR",
+       "39,6°C"
+      ],
+      [
+       "GEVRAAGDE BUFFERTEMP",
+       "45,2°C"
+      ],
+      [
+       "VERWARMINGSDRUK",
+       "1,74bar"
+      ],
+      [
+       "DEBIET",
+       "50,52l/min"
+      ],
+      [
+       "VORSTBEVEILIGING",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "WARM WATER",
+     [
+      [
+       "ACTUELE TEMPERATUUR",
+       "44,1°C"
+      ],
+      [
+       "GEVRAAGDE TEMP.",
+       "46,4°C"
+      ],
+      [
+       "DEBIET",
+       "50,52l/min"
+      ]
+     ]
+    ],
+    [
+     "ENERGY MANAGEMENT",
+     [
+      [
+       "Gedeactiveerd",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "BRON",
+     [
+      [
+       "BRONTEMPERATUUR",
+       "7,5°C"
+      ],
+      [
+       "BRONDRUK",
+       "1,17bar"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,2": [
+    [
+     "WARMTEHOEVEELHEID",
+     [
+      [
+       "VD VERWARMEN DAG",
+       "167,782kWh"
+      ],
+      [
+       "VD VERWARMEN TOTAAL",
+       "196,819MWh"
+      ],
+      [
+       "VD WARM WATER DAG",
+       "0,533kWh"
+      ],
+      [
+       "VD WARM WATER TOTAAL",
+       "65,165MWh"
+      ],
+      [
+       "NHZ VERWARMEN TOTAAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ WARM WATER TOTAAL",
+       "0,000MWh"
+      ]
+     ]
+    ],
+    [
+     "VERBRUIK",
+     [
+      [
+       "VD VERWARMEN DAG",
+       "52,339kWh"
+      ],
+      [
+       "VD VERWARMEN TOTAAL",
+       "51,859MWh"
+      ],
+      [
+       "VD WARM WATER DAG",
+       "0,516kWh"
+      ],
+      [
+       "VD WARM WATER TOTAAL",
+       "18,809MWh"
+      ]
+     ]
+    ],
+    [
+     "LOOPTIJD",
+     [
+      [
+       "VD VERWARMEN",
+       "9494h"
+      ],
+      [
+       "VD WARM WATER",
+       "3126h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "69h"
+      ]
+     ]
+    ],
+    [
+     "AANT. KEREN STARTEN",
+     [
+      [
+       "COMPRESSOR",
+       "46899"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,0": [
+    [
+     "BEDRIJFSSTATUS",
+     [
+      [
+       "VERWARMINGSCIRCUIT 1 POMP",
+       "IMG:on"
+      ],
+      [
+       "WARMWATERBEDRIJF",
+       "IMG:on"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "STATUS",
+     [
+      [
+       "BRONPOMP",
+       "IMG:on"
+      ],
+      [
+       "BUFFERPOMP",
+       "IMG:on"
+      ],
+      [
+       "WARMWATERVENTIEL",
+       "IMG:on"
+      ],
+      [
+       "VERDICHTERSCHUETZ",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "RESTSTILSTAND",
+     [
+      [
+       "RESTSTILSTAND",
+       "0min"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,1": [
+    [
+     "REGELAAR",
+     [
+      [
+       "WPM 3i",
+       "IMG:on"
+      ],
+      [
+       "SOFTWARE",
+       "6"
+      ]
+     ]
+    ],
+    [
+     "ISG",
+     [
+      [
+       "MAJOR",
+       "12"
+      ],
+      [
+       "MINOR",
+       "2"
+      ],
+      [
+       "REVISION",
+       "3"
+      ],
+      [
+       "BUILDNUMMER",
+       "260"
+      ]
+     ]
+    ],
+    [
+     "CAN-STATUS",
+     [
+      [
+       "OK",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ]
+  },
+  "_language": "NEDERLANDS"
  }
 }
