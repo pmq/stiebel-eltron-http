@@ -492,6 +492,10 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
     _s("superheat_target", _ANA, **_KELVIN_DIFF, **_EXPERT),
     _s("superheat_actual", _ANA, **_KELVIN_DIFF, **_EXPERT),
     _s("exv_opening", _ANA, **_PCT, **_EXPERT),
+    # intermediate injection (ZE, vapour injection) of e.g. WPL 25
+    _s("superheat_ze_target", _ANA, **_KELVIN_DIFF, **_EXPERT),
+    _s("superheat_ze_actual", _ANA, **_KELVIN_DIFF, **_EXPERT),
+    _s("exv_ze_opening", _ANA, **_PCT, **_EXPERT),
     _s("subcooling_condenser", _ANA, **_KELVIN_DIFF, **_EXPERT),
     _s("inverter_ambient_temperature", _ANA, **_TEMP, **_EXPERT),
     _s("inverter_compressor_temperature", _ANA, **_TEMP, **_EXPERT),

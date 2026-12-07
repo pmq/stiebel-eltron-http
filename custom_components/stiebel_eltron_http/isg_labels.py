@@ -527,6 +527,15 @@ ROW_LABELS: dict[str, LabelMap] = {
         FR: ("LIMITE VITESSE COMP.",),
         NL: ("TOERENTALGRENS COMPRESSOR",),
     },
+    "superheat_ze_target": {
+        NL: ("GEVR. OVERVERHIT SG V-ZE",),
+    },
+    "superheat_ze_actual": {
+        NL: ("ACT OVERVERHIT SG V-ZE",),
+    },
+    "exv_ze_opening": {
+        NL: ("OPENINGSGRAAD EXV ZE",),
+    },
 }
 
 # Rows of the ISG table on Diagnosis > System (ISG connect: always English)

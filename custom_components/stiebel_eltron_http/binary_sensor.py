@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
-from homeassistant.core import callback
 
 from .entity import StiebelEltronHttpEntity, async_add_seen_entities
 from .isg_values import BINARY_SENSOR_DESCRIPTIONS
@@ -41,13 +40,6 @@ async def async_setup_entry(
 class StiebelEltronHttpBinarySensor(StiebelEltronHttpEntity, BinarySensorEntity):
     """An on/off item of an ISG status page."""
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
-        """Initialize the binary sensor with the value already fetched."""
-        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+    def _update_from_coordinator(self) -> None:
+        """Take over the on/off state."""
         self._attr_is_on = self.native_value_from_coordinator
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        self._attr_is_on = self.native_value_from_coordinator
-        super()._handle_coordinator_update()
