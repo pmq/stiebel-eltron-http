@@ -16,10 +16,11 @@ Contributing a language: download the diagnostics of the integration
 matching entries below, together with a fixture in tests/fixtures.
 
 Status: DEUTSCH verified on WPM4 (ISG web v12.2.3, ISG connect) and WPM 3i.
-ENGLISH (ISG web) verified on a WPL-A and a WPE-I brine heat pump, FRANÇAIS
-on a WPL-A (ISG connect 1.6.06) and a WPE-I (ISG web; it words the energy rows
-differently, both variants are listed), NEDERLANDS on a WPL 25 A (ISG
-connect). Rows only brine heat pumps show still need a capture in NEDERLANDS.
+ENGLISH, FRANÇAIS and NEDERLANDS verified on a WPE-I brine heat pump (ISG
+web v12.2.3) and on air source heat pumps: ENGLISH on a WPL-A (ISG web),
+FRANÇAIS on a WPL-A (ISG connect 1.6.06; it words the energy rows differently
+than ISG web, both variants are listed), NEDERLANDS on a WPL 25 A (ISG
+connect).
 """
 
 from __future__ import annotations
@@ -93,11 +94,13 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("ISTTEMPERATUR 1",),
         EN: ("ACTUAL TEMPERATURE 1",),
         FR: ("TEMPERATURE REELLE 1",),
+        NL: ("ACTUELE TEMPERATUUR 1",),
     },
     "room_relative_humidity": {
         DE: ("RAUMFEUCHTE 1",),
         EN: ("RELATIVE HUMIDITY 1",),
         FR: ("HYGROMÉTRIE AMBIANTE 1",),
+        NL: ("REL LUCHTVOCHTIGHEID 1",),
     },
     "outside_temperature": {
         DE: ("AUSSENTEMPERATUR",),
@@ -209,21 +212,25 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("VORLAUFTEMPERATUR WÄRMEQUELLE",),
         EN: ("HEAT SOURCE FLOW TEMPERATURE",),
         FR: ("TEMP. DÉPART SOURCE",),
+        NL: ("AANVOERTEMPERATUUR BRON",),
     },
     "source_return_temperature": {
         DE: ("RÜCKLAUFTEMPERATUR WÄRMEQUELLE",),
         EN: ("HEAT SOURCE RETURN TEMPERATURE",),
         FR: ("TEMP. RETOUR SOURCE",),
+        NL: ("RETOURTEMPERATUUR BRON",),
     },
     "source_pump_power": {
         DE: ("LEISTUNG WÄRMEQUELLENPUMPE",),
         EN: ("HEAT SOURCE PUMP RATE",),
         FR: ("PUISS. CIRCULATEUR SOURCE",),
+        NL: ("VERMOGEN BRONPOMP",),
     },
     "source_pressure": {
         DE: ("WÄRMEQUELLENDRUCK", "QUELLENDRUCK"),
         EN: ("HEAT SOURCE PRESSURE",),
         FR: ("PRESSION SOURCE",),
+        NL: ("DRUK BRON",),
     },
     "source_temperature": {
         DE: ("QUELLENTEMPERATUR",),
@@ -304,6 +311,7 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("STROM INVERTER",),
         EN: ("INVERTER CURRENT",),
         FR: ("INTENSITE INVERTER",),
+        NL: ("STROOM INVERTER",),
     },
     "inverter_voltage": {
         DE: ("SPANNUNG INVERTER",),
@@ -397,6 +405,7 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("PASSIVKÜHLUNG",),
         EN: ("PASSIVE COOLING",),
         FR: ("RAFRAICHISSEMENT PASSIF",),
+        NL: ("PASSIEVE KOELING",),
     },
     "defrost_starts": {
         DE: ("STARTS ABTAUEN",),
@@ -414,16 +423,19 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("VORLAUFISTTEMPERATUR WP",),
         EN: ("ACTUAL FLOW TEMPERATURE WP",),
         FR: ("TEMP. DEPART REELLE PAC",),
+        NL: ("ACTUELE AANVOERTEMP. WP",),
     },
     "booster_flow_temperature_actual": {
         DE: ("VORLAUFISTTEMPERATUR NHZ",),
         EN: ("ACTUAL FLOW TEMPERATURE NHZ",),
         FR: ("TEMP. DEPART REELLE NHZ",),
+        NL: ("ACTUELE AANVOERTEMP. NHZ",),
     },
     "return_temperature_actual": {
         DE: ("RÜCKLAUFISTTEMPERATUR WP", "RÜCKLAUFISTTEMPERATUR"),
         EN: ("ACTUAL RETURN TEMPERATURE WP",),
         FR: ("TEMP. REELLE RETOUR PAC",),
+        NL: ("ACTUELE RETOURTEMPERATUUR WP",),
     },
     "buffer_temperature": {
         DE: ("PUFFERISTTEMPERATUR",),
@@ -441,21 +453,25 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("HEIZUNGSDRUCK",),
         EN: ("HEATING PRESSURE",),
         FR: ("PRESSION CHAUFFAGE",),
+        NL: ("VERWARMINGSDRUK",),
     },
     "heating_volume_flow": {
         DE: ("VOLUMENSTROM",),
         EN: ("FLOW RATE",),
         FR: ("DÉBIT VOLUMIQUE",),
+        NL: ("DEBIET",),
     },
     "target_room_temperature": {
         DE: ("SOLLTEMPERATUR 1",),
         EN: ("SET TEMPERATURE 1",),
         FR: ("CONSIGNE TEMP. 1",),
+        NL: ("GEVRAAGDE TEMP. 1",),
     },
     "dew_point_temperature": {
         DE: ("TAUPUNKTTEMPERATUR 1",),
         EN: ("DEW POINT TEMPERATURE 1",),
         FR: ("TEMP. POINT DE ROSEE 1",),
+        NL: ("DAUWPUNTTEMPERATUUR 1",),
     },
     "remaining_standstill": {
         DE: ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND"),
@@ -467,11 +483,13 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("SOLL-ÜBERHITZUNG SAUGGAS VERDICHTER",),
         EN: ("SET SUPERHEATING, SUCTION GAS, COMPRESSO.",),
         FR: ("CONS. SURCHAUF. ASP. COMP",),
+        NL: ("NOMINALE OVERVERHITTING ZUIGGAS COMPRESS.",),
     },
     "superheat_actual": {
         DE: ("IST-ÜBERHITZUNG SAUGGAS VERDICHTER",),
         EN: ("ACTUAL SUPERHEATING, SUCTION GAS, COMPRE.",),
         FR: ("SURCHAUF. RÉEL. ASP. COMP",),
+        NL: ("ACTUELE OVERVERHITTING ZUIGGAS COMPRESSO.",),
     },
     "exv_opening": {
         DE: ("ÖFFUNGSGRAD EXV",),
@@ -483,27 +501,31 @@ ROW_LABELS: dict[str, LabelMap] = {
         DE: ("UNTERK COND",),
         EN: ("SUPERCOOLING COND",),
         FR: ("SOUS-REFR. RÉEL DU COND.", "SOUS REFROID. COND."),
-        NL: ("ACT ONDERKOELING CONDENS",),
+        NL: ("ACT ONDERKOELING CONDENS", "ONDERKOELING CONDENSOR"),
     },
     "inverter_ambient_temperature": {
         DE: ("UMGEBUNGSTEMPERATUR INVERTER",),
         EN: ("AMBIENT TEMP. INVERTER",),
         FR: ("TEMP. AMBIANTE INVERTER",),
+        NL: ("OMGEVINGSTEMP. INVERTER",),
     },
     "inverter_compressor_temperature": {
         DE: ("TEMPERATUR INV-VERDICHTER",),
         EN: ("TEMP. INV. COMPRESSOR",),
         FR: ("TEMP. COMPRESSEUR-INV.",),
+        NL: ("TEMP. INV-COMPRESSOR",),
     },
     "compressor_motor_current": {
         DE: ("STROM MOTOR",),
         EN: ("MOTOR CURRENT",),
         FR: ("COURANT MOTEUR",),
+        NL: ("STROOM MOTOR",),
     },
     "compressor_speed_limit": {
         DE: ("VERDICHTERDREHZAHLGRENZE",),
         EN: ("COMPRESSOR SPEED LIMIT",),
         FR: ("LIMITE VITESSE COMP.",),
+        NL: ("TOERENTALGRENS COMPRESSOR",),
     },
 }
 
