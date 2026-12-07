@@ -183,6 +183,15 @@
             },
             "compressor_speed_limit": {
                 "name": "Limite vitesse compresseur"
+            },
+            "evaporator_inlet_temperature": {
+                "name": "Température entrée évaporateur"
+            },
+            "expansion_valve_inlet_temperature": {
+                "name": "Température entrée détendeur"
+            },
+            "defrost_duration": {
+                "name": "Durée de dégivrage"
             }
         }
     }
