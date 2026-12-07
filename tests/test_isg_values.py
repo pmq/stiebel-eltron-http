@@ -616,9 +616,9 @@ class RunningAndSlowPageTests(TestCase):
         self.assertEqual(result["sg_ready_state"], "Deaktiviert")
         self.assertEqual(
             result["active_status"],
-            "Heizkreis 1 pumpe, Heizen, Verdichter, Pufferladepumpe 1, "
-            "Quellenpumpe, Netzversorgung inverter, Wärmequellenpumpe, "
-            "Passivkühlventil heizen",
+            "Heizkreis 1 Pumpe, Heizen, Verdichter, Pufferladepumpe 1, "
+            "Quellenpumpe, Netzversorgung Inverter, Wärmequellenpumpe, "
+            "Passivkühlventil Heizen",
         )
         self.assertEqual(result["heat_heating_12m"], 4669.0)
         self.assertEqual(result["consumption_dhw_12m"], 524.0)
