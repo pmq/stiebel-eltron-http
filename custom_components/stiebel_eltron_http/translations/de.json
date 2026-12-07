@@ -401,6 +401,9 @@
             },
             "sg_ready_state": {
                 "name": "SG Ready"
+            },
+            "dhw_charging_pump": {
+                "name": "Warmwasserladepumpe"
             }
         }
     }

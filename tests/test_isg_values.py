@@ -861,3 +861,22 @@ class SgReadyTests(TestCase):
                 table[1] = [["Betriebszustand 3", "IMG:on"]]
         result = asyncio.run(FakeClient(device).async_fetch_all())
         self.assertIs(result["sg_ready_state"], True)
+
+
+class Wpm4DhwTests(TestCase):
+    """WPM 4 (WPE-I) while heating DHW."""
+
+    def test_dhw(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+        device["pages"]["?s=2,0"] = [
+            [
+                "BETRIEBSSTATUS",
+                [["HEIZKREIS 1 PUMPE", "IMG:on"], ["WARMWASSERBEREITUNG", "IMG:on"]],
+            ],
+            ["STATUS", [["WARMWASSERLADEPUMPE", "IMG:on"]]],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["dhw_mode"], True)
+        self.assertIs(result["dhw_charging_pump"], True)
