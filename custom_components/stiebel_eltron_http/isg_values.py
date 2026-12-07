@@ -160,8 +160,13 @@ def discover_pages(page_content: str) -> dict[str, str]:
     for label, path in links:
         if path.startswith("/?s=2,") and "ANALY" in label:
             pages[PAGE_DIAGNOSIS_ANALYSIS] = path
-        # WPM4: ?s=2,7, WPM 3i: ?s=2,1 ("SYSTEM status" pages excluded)
-        if path.startswith("/?s=2,") and label in _SYSTEM_PAGE_LABELS:
+        # WPM4: ?s=2,7, WPM 3i: ?s=2,1. English menus call the status page
+        # ?s=2,0 "SYSTEM" as well, so pages already assigned are skipped.
+        if (
+            path.startswith("/?s=2,")
+            and label in _SYSTEM_PAGE_LABELS
+            and path not in pages.values()
+        ):
             pages.setdefault(PAGE_DIAGNOSIS_SYSTEM, path)
 
     return pages
