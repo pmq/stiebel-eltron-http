@@ -241,6 +241,15 @@
             "exv_opening": {
                 "name": "Öffnungsgrad Expansionsventil"
             },
+            "superheat_ze_target": {
+                "name": "Soll-Überhitzung Zwischeneinspritzung"
+            },
+            "superheat_ze_actual": {
+                "name": "Ist-Überhitzung Zwischeneinspritzung"
+            },
+            "exv_ze_opening": {
+                "name": "Öffnungsgrad Expansionsventil Zwischeneinspritzung"
+            },
             "subcooling_condenser": {
                 "name": "Unterkühlung Verflüssiger"
             },

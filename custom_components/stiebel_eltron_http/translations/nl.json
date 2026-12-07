@@ -241,6 +241,15 @@
             "exv_opening": {
                 "name": "Openingsgraad expansieventiel"
             },
+            "superheat_ze_target": {
+                "name": "Gevraagde oververhitting tussentijdse injectie"
+            },
+            "superheat_ze_actual": {
+                "name": "Actuele oververhitting tussentijdse injectie"
+            },
+            "exv_ze_opening": {
+                "name": "Openingsgraad expansieventiel tussentijdse injectie"
+            },
             "subcooling_condenser": {
                 "name": "Onderkoeling condensor"
             },

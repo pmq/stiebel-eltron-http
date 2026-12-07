@@ -67,9 +67,7 @@ async def async_get_config_entry_diagnostics(
     return _scrub(
         {
             "entry": async_redact_data(dict(entry.data), TO_REDACT),
-            "device": async_redact_data(
-                getattr(runtime.coordinator, "device_data", {}) or {}, TO_REDACT
-            ),
+            "device": async_redact_data(runtime.coordinator.device_data, TO_REDACT),
             "isg_language": client.language,
             "isg_language_supported": client.language in SUPPORTED_LANGUAGES,
             "pages": client.pages,

@@ -241,6 +241,15 @@
             "exv_opening": {
                 "name": "Expansion valve opening"
             },
+            "superheat_ze_target": {
+                "name": "Intermediate injection superheat target"
+            },
+            "superheat_ze_actual": {
+                "name": "Intermediate injection superheat actual"
+            },
+            "exv_ze_opening": {
+                "name": "Intermediate injection expansion valve opening"
+            },
             "subcooling_condenser": {
                 "name": "Condenser subcooling"
             },

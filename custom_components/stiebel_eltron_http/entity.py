@@ -56,10 +56,22 @@ class StiebelEltronHttpEntity(
             hw_version=controller_label(coordinator.device_data),
         )
 
+        self._update_from_coordinator()
+
     @property
     def native_value_from_coordinator(self) -> float | bool | None:
         """Return this entity's current value, None if the ISG hides it."""
         return (self.coordinator.data or {}).get(self.entity_description.key)
+
+    def _update_from_coordinator(self) -> None:
+        """Take over the value of the latest update (implemented per platform)."""
+        raise NotImplementedError
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Handle updated data from the coordinator."""
+        self._update_from_coordinator()
+        super()._handle_coordinator_update()
 
 
 def async_add_seen_entities(  # noqa: PLR0913

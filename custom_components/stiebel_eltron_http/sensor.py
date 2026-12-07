@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.core import callback
 
 from .entity import StiebelEltronHttpEntity, async_add_seen_entities
 from .isg_values import SENSOR_DESCRIPTIONS
@@ -37,16 +36,10 @@ async def async_setup_entry(
 class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):
     """A numeric value of the ISG."""
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
-        """Initialize the sensor with the value already fetched."""
-        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
-        self._attr_native_value = self.native_value_from_coordinator
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
+    def _update_from_coordinator(self) -> None:
+        """Take over the value, keeping daily counters monotonic."""
         new_value = self.native_value_from_coordinator
-        old_value = self._attr_native_value
+        old_value = getattr(self, "_attr_native_value", None)
         if (
             self.entity_description.state_class == SensorStateClass.TOTAL_INCREASING
             and isinstance(new_value, float)
@@ -58,4 +51,3 @@ class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):
             # at midnight drops far below this band.
             new_value = old_value
         self._attr_native_value = new_value
-        super()._handle_coordinator_update()

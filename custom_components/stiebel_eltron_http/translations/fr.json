@@ -241,6 +241,15 @@
             "exv_opening": {
                 "name": "Ouverture détendeur électronique"
             },
+            "superheat_ze_target": {
+                "name": "Consigne surchauffe injection intermédiaire"
+            },
+            "superheat_ze_actual": {
+                "name": "Surchauffe réelle injection intermédiaire"
+            },
+            "exv_ze_opening": {
+                "name": "Ouverture détendeur injection intermédiaire"
+            },
             "subcooling_condenser": {
                 "name": "Sous-refroidissement condenseur"
             },
