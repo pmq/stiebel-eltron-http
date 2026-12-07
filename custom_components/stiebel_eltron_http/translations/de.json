@@ -14,7 +14,8 @@
         },
         "error": {
             "cannot_connect": "Verbindung fehlgeschlagen",
-            "unknown": "Unerwarteter Fehler"
+            "unknown": "Unerwarteter Fehler",
+            "invalid_auth": "Ungültige Anmeldedaten"
         },
         "abort": {
             "already_configured": "Gerät ist bereits eingerichtet",

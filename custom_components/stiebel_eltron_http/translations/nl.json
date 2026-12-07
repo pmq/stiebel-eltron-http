@@ -14,7 +14,8 @@
         },
         "error": {
             "cannot_connect": "Kan geen verbinding maken",
-            "unknown": "Onverwachte fout"
+            "unknown": "Onverwachte fout",
+            "invalid_auth": "Ongeldige inloggegevens"
         },
         "abort": {
             "already_configured": "Apparaat is al geconfigureerd",

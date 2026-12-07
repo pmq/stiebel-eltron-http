@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import socket
 from typing import Any
 
 import aiohttp
-import async_timeout
 import bs4
 from homeassistant.const import ATTR_SW_VERSION
 
@@ -31,7 +31,6 @@ from .const import (
     ICON_ON_SRC,
     INFO_HEATPUMP_PATH,
     INFO_SYSTEM_PATH,
-    LANGUAGE_DIV_CLASS,
     LOGGER,
     MAC_ADDRESS_KEY,
     OUTSIDE_TEMPERATURE_KEY,
@@ -55,6 +54,7 @@ from .process_data import (
     detect_language,
     discover_pages,
     extract_process_values,
+    language_from_soup,
     parse_tables,
 )
 
@@ -92,24 +92,28 @@ def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
 MAC_ADDRESS_PATTERN = re.compile(r"\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b")
 MAC_ADDRESS_PLAIN_PATTERN = re.compile(r"(?i)MAC.{0,40}?\b([0-9a-f]{12})\b")
 
-HTML_LANG_TO_LANGUAGE = {
-    "de": "DEUTSCH",
-    "en": "ENGLISH",
-    "fr": "FRANÇAIS",
-    "nl": "NEDERLANDS",
-}
-
 
 def _get_field_i18n(field_key: str, language: str) -> str:
-    """Get the internationalized field name for a given key and language."""
-    lang_dict = FIELDS_I18N.get(language)
-    if isinstance(lang_dict, dict):
-        result = lang_dict.get(field_key)
-        if result:
-            return result
+    """
+    Get the label of a field in the ISG UI language.
 
-    error_msg = f"Unsupported language for i18n: {language}"
-    raise ValueError(error_msg)
+    Falls back to the English label when the language (or the field in it) is
+    not known yet, instead of failing the whole page.
+    """
+    lang_dict = FIELDS_I18N.get(language)
+    if isinstance(lang_dict, dict) and lang_dict.get(field_key):
+        return lang_dict[field_key]
+    return FIELDS_I18N["ENGLISH"][field_key]
+
+
+def _labels_i18n(field_key: str, language: str) -> set[str]:
+    """
+    Labels a field may have: in the UI language and in English.
+
+    Some pages are not translated on all firmwares (e.g. the versions on
+    ISG connect are always English).
+    """
+    return {_get_field_i18n(field_key, language), FIELDS_I18N["ENGLISH"][field_key]}
 
 
 def _convert_temperature(value: str) -> float | None:
@@ -443,31 +447,12 @@ class StiebelEltronScrapingClient:
         return self._extract_language(soup)
 
     def _extract_language(self, soup: bs4.BeautifulSoup) -> str:
-        """Extract the language from the HTML response."""
-        lang_divs = soup.find_all("div", class_=LANGUAGE_DIV_CLASS)
-
-        if not lang_divs or not lang_divs[0].get_text(strip=True):
-            # Older firmware (e.g. v4.0.0) has no language selector, but sets
-            # the language on the <html> element (issue #70)
-            html = soup.find("html")
-            lang_attr = str(html.get("lang", "")) if html else ""
-            language = HTML_LANG_TO_LANGUAGE.get(lang_attr[:2].lower())
-            if language:
-                LOGGER.debug("No language div found, using html lang %s", lang_attr)
-                return language
-            LOGGER.warning(
-                "No language div found, defaulting to English",
-            )
-            # try English as default
+        """Extract the ISG UI language, defaulting to English."""
+        language = language_from_soup(soup)
+        if language is None:
+            LOGGER.warning("Could not detect the ISG language, defaulting to English")
             return "ENGLISH"
-
-        if len(lang_divs) > 1:
-            LOGGER.warning(
-                "Multiple language divs found, using the first one: %s",
-                lang_divs,
-            )
-
-        return lang_divs[0].get_text(strip=True)
+        return language
 
     def _extract_energy(
         self, table: bs4.element.Tag, expected_header: str
@@ -583,12 +568,13 @@ class StiebelEltronScrapingClient:
             if len(curr_table_elems) < 2:  # noqa: PLR2004
                 continue
 
-            if curr_table_elems[0] == _get_field_i18n("MAJOR_VERSION", language):
-                major_version = curr_table_elems[1]
-            elif curr_table_elems[0] == _get_field_i18n("MINOR_VERSION", language):
-                minor_version = curr_table_elems[1]
-            elif curr_table_elems[0] == _get_field_i18n("REVISION", language):
-                revision = curr_table_elems[1]
+            label, value = curr_table_elems[0], curr_table_elems[1]
+            if label in _labels_i18n("MAJOR_VERSION", language):
+                major_version = value
+            elif label in _labels_i18n("MINOR_VERSION", language):
+                minor_version = value
+            elif label in _labels_i18n("REVISION", language):
+                revision = value
 
         return f"{major_version}.{minor_version}.{revision}"
 
@@ -862,7 +848,7 @@ class StiebelEltronScrapingClient:
         try:
             headers = {"User-Agent": "StiebelEltronScrapingClient/1.0"}
 
-            async with async_timeout.timeout(HTTP_CONNECTION_TIMEOUT):
+            async with asyncio.timeout(HTTP_CONNECTION_TIMEOUT):
                 response = await self._session.request(
                     method=method,
                     url=url,
