@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from homeassistant.const import ATTR_SW_VERSION, CONF_HOST, CONF_NAME
+from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import MAC_ADDRESS_KEY
+from .const import CONTROLLER_VERSION_KEY, MAC_ADDRESS_KEY, SW_VERSION_KEY
 from .coordinator import StiebelEltronHttpDataUpdateCoordinator
 
 if TYPE_CHECKING:
@@ -51,7 +51,13 @@ class StiebelEltronHttpEntity(
             # A user-given name (e.g. the site) keeps several ISGs apart and
             # yields readable entity IDs; default unchanged for existing setups
             name=entry.data.get(CONF_NAME) or "Stiebel Eltron ISG",
-            sw_version=coordinator.device_data.get(ATTR_SW_VERSION, "-"),
+            sw_version=coordinator.device_data.get(SW_VERSION_KEY, "-"),
+            # software of the heat pump manager (WPM), e.g. "WPM 449.11"
+            hw_version=(
+                f"WPM {coordinator.device_data[CONTROLLER_VERSION_KEY]}"
+                if CONTROLLER_VERSION_KEY in coordinator.device_data
+                else None
+            ),
         )
 
     @property
@@ -60,7 +66,7 @@ class StiebelEltronHttpEntity(
         return (self.coordinator.data or {}).get(self.entity_description.key)
 
 
-def async_add_seen_entities(
+def async_add_seen_entities(  # noqa: PLR0913
     hass: HomeAssistant,
     entry: StiebelEltronHttpConfigEntry,
     async_add_entities: AddEntitiesCallback,
@@ -69,6 +75,8 @@ def async_add_seen_entities(
         [StiebelEltronHttpDataUpdateCoordinator, EntityDescription],
         StiebelEltronHttpEntity,
     ],
+    *,
+    is_seen: Callable[[float | bool], bool] = lambda value: value is not None,
 ) -> None:
     """
     Add an entity once its value has been seen.
@@ -77,6 +85,7 @@ def async_add_seen_entities(
     no room sensor, no heat source pump). An entity is created once its value
     was seen now, in an earlier run (it is in the entity registry) or later
     on; while the ISG does not show the row, the entity reports "unknown".
+    ``is_seen`` decides what counts as seen (binary sensors: having been on).
     """
     coordinator = entry.runtime_data.coordinator
     registry = er.async_get(hass)
@@ -92,7 +101,7 @@ def async_add_seen_entities(
         new_entities = []
         for key, description in list(pending.items()):
             unique_id = f"{entry.entry_id}_{key}"
-            if data.get(key) is not None or unique_id in known_unique_ids:
+            if is_seen(data.get(key)) or unique_id in known_unique_ids:
                 del pending[key]
                 new_entities.append(entity_factory(coordinator, description))
         if new_entities:

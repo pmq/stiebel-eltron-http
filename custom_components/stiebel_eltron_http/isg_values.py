@@ -79,6 +79,8 @@ PAGE_INFO_HEATPUMP = "info_heatpump"
 PAGE_DIAGNOSIS_SYSTEM_STATUS = "diagnosis_system_status"
 PAGE_DIAGNOSIS_HEAT_PUMP_STATUS = "diagnosis_heat_pump_status"
 PAGE_DIAGNOSIS_ANALYSIS = "diagnosis_analysis"
+# read once at setup (versions), not polled
+PAGE_DIAGNOSIS_SYSTEM = "diagnosis_system"
 
 DEFAULT_PAGES: dict[str, str] = {
     PAGE_INFO_SYSTEM: INFO_SYSTEM_PATH,
@@ -88,6 +90,7 @@ DEFAULT_PAGES: dict[str, str] = {
     PAGE_DIAGNOSIS_ANALYSIS: DIAGNOSIS_ANALYSIS_PATH,
 }
 
+_SYSTEM_PAGE_LABELS = {"SYSTEM", "SYSTÈME", "SYSTEME", "SYSTEEM"}
 _PATH_RE = re.compile(r"^/?(\?s=\d+(?:,\d+)?)$")
 _NUMBER_RE = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)\s*(.*?)\s*$")
 
@@ -139,7 +142,9 @@ def discover_pages(page_content: str) -> dict[str, str]:
     for label, path in links:
         if path.startswith("/?s=2,") and "ANALY" in label:
             pages[PAGE_DIAGNOSIS_ANALYSIS] = path
-            break
+        # WPM4: ?s=2,7, WPM 3i: ?s=2,1 ("SYSTEM status" pages excluded)
+        if path.startswith("/?s=2,") and label in _SYSTEM_PAGE_LABELS:
+            pages.setdefault(PAGE_DIAGNOSIS_SYSTEM, path)
 
     return pages
 
@@ -533,6 +538,23 @@ def extract_values(
         if value is not None:
             result[description.key] = value
     return result
+
+
+def extract_controller_version(tables: PageTables) -> str | None:
+    """
+    Return the software of the heat pump manager, e.g. ``449.11``.
+
+    It is the first table of Diagnosis > System (REGLER, REGELAAR, ...), with
+    the software number and its revision in the first two rows. Taken by
+    position, as the labels differ per language.
+    """
+    for heading, rows in tables.items():
+        if heading == "ISG":
+            continue
+        values = [str(value) for value in rows.values() if isinstance(value, str)]
+        if len(values) >= 2 and values[0].isdigit() and values[1].isdigit():  # noqa: PLR2004
+            return f"{values[0]}.{values[1]}"
+    return None
 
 
 def extract_version(tables: PageTables, language: str | None) -> str | None:

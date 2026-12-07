@@ -10,9 +10,10 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from homeassistant.const import CONF_HOST, Platform
+import aiohttp
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN, LOGGER
@@ -48,7 +49,12 @@ async def async_setup_entry(
     entry.runtime_data = StiebelEltronHttpData(
         client=StiebelEltronScrapingClient(
             host=entry.data[CONF_HOST],
-            session=async_get_clientsession(hass),
+            # own cookie jar: the ISG login is a session cookie of an IP host
+            session=async_create_clientsession(
+                hass, cookie_jar=aiohttp.CookieJar(unsafe=True)
+            ),
+            username=entry.data.get(CONF_USERNAME),
+            password=entry.data.get(CONF_PASSWORD),
         ),
         integration=async_get_loaded_integration(hass, entry.domain),
         coordinator=coordinator,

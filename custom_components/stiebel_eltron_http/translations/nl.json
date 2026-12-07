@@ -4,11 +4,35 @@
             "user": {
                 "data": {
                     "host": "Host",
-                    "name": "Naam"
+                    "name": "Naam",
+                    "username": "Gebruikersnaam",
+                    "password": "Wachtwoord"
                 },
                 "data_description": {
                     "host": "De hostnaam of het IP-adres van je Stiebel Eltron ISG.",
-                    "name": "Optionele naam voor deze warmtepomp, bijv. de locatie. Wordt gebruikt voor apparaat en entiteit-ID's."
+                    "name": "Optionele naam voor deze warmtepomp, bijv. de locatie. Wordt gebruikt voor apparaat en entiteit-ID's.",
+                    "username": "Alleen nodig als de ISG-webinterface met een login is beveiligd.",
+                    "password": "Alleen nodig als de ISG-webinterface met een login is beveiligd."
+                }
+            },
+            "reauth_confirm": {
+                "title": "ISG-login",
+                "description": "De ISG op {host} vraagt om een login. Voer gebruikersnaam en wachtwoord in.",
+                "data": {
+                    "username": "Gebruikersnaam",
+                    "password": "Wachtwoord"
+                }
+            },
+            "reconfigure": {
+                "title": "ISG wijzigen",
+                "description": "Adres of login van de ISG wijzigen.",
+                "data": {
+                    "host": "Host",
+                    "username": "Gebruikersnaam",
+                    "password": "Wachtwoord"
+                },
+                "data_description": {
+                    "username": "Alleen nodig als de ISG-webinterface met een login is beveiligd."
                 }
             }
         },
@@ -20,7 +44,10 @@
         "abort": {
             "already_configured": "Apparaat is al geconfigureerd",
             "cannot_connect": "Kan geen verbinding maken",
-            "unknown": "Onverwachte fout"
+            "unknown": "Onverwachte fout",
+            "reauth_successful": "Opnieuw aanmelden gelukt",
+            "reconfigure_successful": "Herconfiguratie gelukt",
+            "wrong_device": "Dit adres hoort bij een andere ISG"
         }
     },
     "entity": {

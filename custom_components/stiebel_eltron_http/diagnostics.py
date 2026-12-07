@@ -6,7 +6,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.diagnostics import async_redact_data
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 
 from .const import MAC_ADDRESS_KEY
 from .isg_labels import SUPPORTED_LANGUAGES
@@ -19,7 +19,15 @@ if TYPE_CHECKING:
 
 # The manufacturer can identify an installation by its MAC address or serial
 # number, so those never leave Home Assistant, wherever they appear.
-TO_REDACT = {CONF_HOST, MAC_ADDRESS_KEY, "serial", "serial_number", "unique_id"}
+TO_REDACT = {
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+    MAC_ADDRESS_KEY,
+    "serial",
+    "serial_number",
+    "unique_id",
+}
 _MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
 _SERIAL_LABEL_RE = re.compile(
     r"SERIEN|SERIAL|NUMÉRO DE SÉRIE|SERIENUMMER", re.IGNORECASE

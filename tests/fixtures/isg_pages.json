@@ -520,11 +520,72 @@
       ]
      ]
     ]
+   ],
+   "?s=2,7": [
+    [
+     "REGLER",
+     [
+      [
+       "SOFTWARE",
+       "449"
+      ],
+      [
+       "Softwarestand",
+       "11"
+      ]
+     ]
+    ],
+    [
+     "WÄRMEPUMPE",
+     [
+      [
+       "SOFTWARE",
+       "445"
+      ],
+      [
+       "Softwarestand",
+       "3"
+      ],
+      [
+       "WP-TYP",
+       "1"
+      ],
+      [
+       "PARAMETERSATZ",
+       "1"
+      ],
+      [
+       "HP-ID",
+       "152"
+      ]
+     ]
+    ],
+    [
+     "ISG",
+     [
+      [
+       "Hauptversionsnummer",
+       "12"
+      ],
+      [
+       "Nebenversionsnummer",
+       "2"
+      ],
+      [
+       "Revisionsnummer",
+       "3"
+      ],
+      [
+       "Buildnummer",
+       "260"
+      ]
+     ]
+    ]
    ]
   }
  },
  "wpm3i_isgweb": {
-  "_device": "unknown brine/water heat pump, WPM 3i, ISG web, v12.2.3 - different menu ids",
+  "_device": "WPF 16 (brine/water), WPM 3i, ISG web, v12.2.3 - different menu ids",
   "nav": [
    [
     "DEUTSCH",

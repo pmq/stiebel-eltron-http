@@ -45,3 +45,5 @@ DEFROST_STATUS_KEY = "defrost_status"
 
 # Other keys
 MAC_ADDRESS_KEY = "mac_address"
+SW_VERSION_KEY = "sw_version"  # ISG software
+CONTROLLER_VERSION_KEY = "controller_version"  # heat pump manager (WPM)
