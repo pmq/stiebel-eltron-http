@@ -3430,5 +3430,538 @@
     ]
    ]
   }
+ },
+ "wpm4_wpe_i_isgweb_fr": {
+  "_comment": "WPE-I 06 brine heat pump, WPM4, ISG web 12.2.3, UI language FRANÇAIS (values only); ISG web words energy rows differently than ISG connect",
+  "_language": "FRANÇAIS",
+  "nav": [
+   [
+    "DEUTSCH",
+    "?s=5,3"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "ANLAGE",
+    "?s=1,0"
+   ],
+   [
+    "WÄRMEPUMPE",
+    "?s=1,1"
+   ],
+   [
+    "ENERGIEBILANZ",
+    "?s=1,8"
+   ],
+   [
+    "Lizenzbestimmungen",
+    "?s=1,9"
+   ],
+   [
+    "NUTZUNGS- UND DATENSCHUTZRICHTLINIE",
+    "?s=1,10"
+   ],
+   [
+    "HANDBUCH",
+    "?s=1,11"
+   ],
+   [
+    "STATUS ANLAGE",
+    "?s=2,0"
+   ],
+   [
+    "STATUS WÄRMEPUMPE",
+    "?s=2,2"
+   ],
+   [
+    "ANALYSE WÄRMEPUMPE",
+    "?s=2,4"
+   ],
+   [
+    "INTERNE BERECHNUNG",
+    "?s=2,6"
+   ],
+   [
+    "SYSTEM",
+    "?s=2,7"
+   ],
+   [
+    "MELDUNGSLISTE",
+    "?s=2,9"
+   ],
+   [
+    "HEIZPROGRAMM",
+    "?s=3,0"
+   ],
+   [
+    "ZEIT / DATUM",
+    "?s=4,0"
+   ],
+   [
+    "Netzwerk",
+    "?s=5,0"
+   ],
+   [
+    "SPRACHE",
+    "?s=5,3"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "TEMPERATURE AMBIANTE",
+     [
+      [
+       "TEMPERATURE REELLE 1",
+       "20,8°C"
+      ],
+      [
+       "CONSIGNE TEMP. 1",
+       "20,0°C"
+      ],
+      [
+       "HYGROMÉTRIE AMBIANTE 1",
+       "50,8%"
+      ],
+      [
+       "TEMP. POINT DE ROSEE 1",
+       "10,2°C"
+      ]
+     ]
+    ],
+    [
+     "CHAUFFAGE",
+     [
+      [
+       "TEMPERATURE EXTERIEURE",
+       "4,4°C"
+      ],
+      [
+       "TEMPERATURE REELLE CC 1",
+       "24,1°C"
+      ],
+      [
+       "CONSIGNE TEMP. CC1",
+       "23,0°C"
+      ],
+      [
+       "TEMP. DEPART REELLE PAC",
+       "25,3°C"
+      ],
+      [
+       "TEMP. DEPART REELLE NHZ",
+       "25,3°C"
+      ],
+      [
+       "TEMP. REELLE RETOUR PAC",
+       "22,9°C"
+      ],
+      [
+       "MODE CONSIGNE FIXE",
+       "Arrêt"
+      ],
+      [
+       "PRESSION CHAUFFAGE",
+       "1,48bar"
+      ],
+      [
+       "DÉBIT VOLUMIQUE",
+       "13,67l/min"
+      ],
+      [
+       "HORS GEL",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "EAU CHAUDE SANITAIRE",
+     [
+      [
+       "TEMPERATURE REELLE",
+       "44,6°C"
+      ],
+      [
+       "TEMPÉRATURE DE CONSIGNE",
+       "46,0°C"
+      ],
+      [
+       "DÉBIT VOLUMIQUE",
+       "13,67l/min"
+      ]
+     ]
+    ],
+    [
+     "RAFRAICHIR",
+     [
+      [
+       "TEMPERATURE REELLE",
+       "25,3°C"
+      ],
+      [
+       "TEMPÉRATURE DE CONSIGNE",
+       "33,4°C"
+      ],
+      [
+       "TEMPERATURE REELLE CR 1",
+       "25,3°C"
+      ],
+      [
+       "CONSIGNE TEMP. CR1",
+       "33,4°C"
+      ]
+     ]
+    ],
+    [
+     "RESISTANCE ELEC D’APPOINT",
+     [
+      [
+       "TEMP. BIVALENCE CHAUFFAGE",
+       "-20,0°C"
+      ],
+      [
+       "LIMITE INF. CHAUFFAGE",
+       "Arrêt"
+      ],
+      [
+       "TEMP. BIVALENCE ECS",
+       "-20,0°C"
+      ],
+      [
+       "LIMITE INF. ECS",
+       "Arrêt"
+      ]
+     ]
+    ],
+    [
+     "GESTION DE L'ENERGIE",
+     [
+      [
+       "SG READY 1",
+       "0"
+      ],
+      [
+       "SG READY 2",
+       "0"
+      ],
+      [
+       "Désactivé",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,1": [
+    [
+     "DONNEES PROCESS",
+     [
+      [
+       "TEMPERATURE RETOUR",
+       "22,9°C"
+      ],
+      [
+       "TEMPERATURE DEPART",
+       "24,9°C"
+      ],
+      [
+       "TEMP. EVAPORATEUR",
+       "6,7°C"
+      ],
+      [
+       "TEMP. ASPIRATION COMP.",
+       "15,9°C"
+      ],
+      [
+       "TEMP. GAZ CHAUDS",
+       "46,5°C"
+      ],
+      [
+       "TEMPERATURE CONDENSEUR",
+       "23,1°C"
+      ],
+      [
+       "TEMPERATURE CARTER HUILE",
+       "41,2°C"
+      ],
+      [
+       "PRESSION BASSE PRESSION",
+       "5,51bar"
+      ],
+      [
+       "PRESSION HAUTE PRESSION",
+       "11,42bar"
+      ],
+      [
+       "DEBIT EAU PAC",
+       "13,3l/min"
+      ],
+      [
+       "INTENSITE INVERTER",
+       "1,5A"
+      ],
+      [
+       "TENSION INVERTER",
+       "209,1V"
+      ],
+      [
+       "VIT ROT REEL COMPRESSEUR",
+       "30Hz"
+      ],
+      [
+       "CONSIGNE VITESSE COMP.",
+       "30Hz"
+      ],
+      [
+       "TEMP. RETOUR SOURCE",
+       "4,6°C"
+      ],
+      [
+       "TEMP. DÉPART SOURCE",
+       "7,7°C"
+      ],
+      [
+       "PRESSION SOURCE",
+       "2,0bar"
+      ],
+      [
+       "PUISS. CIRCULATEUR SOURCE",
+       "28,9%"
+      ],
+      [
+       "PUISS INVERTER",
+       "0,2kW"
+      ]
+     ]
+    ],
+    [
+     "QUANTITE DE CHALEUR",
+     [
+      [
+       "COMP. CHAUFFAGE JOUR",
+       "25,734KWh"
+      ],
+      [
+       "COMP. CHAUFFAGE TOTAL",
+       "12,445MWh"
+      ],
+      [
+       "COMP. ECS JOUR",
+       "6,140KWh"
+      ],
+      [
+       "COMP. ECS TOTAL",
+       "6,203MWh"
+      ],
+      [
+       "NHZ CHAUFFAGE TOTAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ ECS TOTAL",
+       "0,007MWh"
+      ]
+     ]
+    ],
+    [
+     "PUISSANCE ABSORBEE",
+     [
+      [
+       "COMP. CHAUFFAGE JOUR",
+       "2,057KWh"
+      ],
+      [
+       "COMP. CHAUFFAGE TOTAL",
+       "1,299MWh"
+      ],
+      [
+       "COMP. ECS JOUR",
+       "1,346KWh"
+      ],
+      [
+       "COMP. ECS TOTAL",
+       "1,329MWh"
+      ]
+     ]
+    ],
+    [
+     "DURÉE FONCTIONNEMENT",
+     [
+      [
+       "COMP. CHAUFFAGE",
+       "7588h"
+      ],
+      [
+       "COMP. ECS",
+       "1353h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "26h"
+      ],
+      [
+       "RAFRAICHISSEMENT PASSIF",
+       "5489h"
+      ]
+     ]
+    ],
+    [
+     "DÉMARRAGES",
+     [
+      [
+       "COMPRESSEUR",
+       "3391"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,0": [
+    [
+     "OPERATING MODE",
+     [
+      [
+       "HEATING CIRCUIT 1 PUMP",
+       "IMG:on"
+      ],
+      [
+       "HEATING",
+       "IMG:on"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "ETAT INSTALLATION",
+     [
+      [
+       "CIRCULAT. PAC-TAMPON 1",
+       "IMG:on"
+      ],
+      [
+       "CIRCULATEUR SOURCE",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,2": [
+    [
+     "ETAT POMPE A CHALEUR",
+     [
+      [
+       "TEMPS D’ARRÊT RESTANT",
+       "0min"
+      ],
+      [
+       "COMPRESSEUR",
+       "IMG:on"
+      ],
+      [
+       "ALIM. SECTEUR INVERTER",
+       "IMG:on"
+      ],
+      [
+       "CIRCULATEUR SOURCE",
+       "IMG:on"
+      ],
+      [
+       "BY-PASS FOID PASSIF CHFGE",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,4": [
+    [
+     "ANALYSE PAC",
+     [
+      [
+       "CONSIGNE SURCHAUFFE",
+       "1,1°C"
+      ],
+      [
+       "SURCHAUFFE REEL. COMP.",
+       "0,7°C"
+      ],
+      [
+       "ECART DE REGULATION",
+       "-0,2K"
+      ],
+      [
+       "FACTEUR P",
+       "0,99"
+      ],
+      [
+       "FACTEUR I",
+       "0,90"
+      ],
+      [
+       "FACTEUR D",
+       "1,00"
+      ],
+      [
+       "DEGRE OUVERT PILOT DET.",
+       "34,3%"
+      ],
+      [
+       "DEGRE OUVERTURE DETENDEUR",
+       "31,4%"
+      ],
+      [
+       "SOUS REFROID. COND.",
+       "0,2°C"
+      ],
+      [
+       "TEMP. AMBIANTE INVERTER",
+       "27,7°C"
+      ],
+      [
+       "TEMP. COMPRESSEUR-INV.",
+       "25,5°C"
+      ],
+      [
+       "COURANT MOTEUR",
+       "2,0A"
+      ],
+      [
+       "ADAPTATION SURCHAUFFE",
+       "1,1K"
+      ],
+      [
+       "MODE RÉGUL. CIRCUIT FRIGO",
+       "0,3"
+      ],
+      [
+       "MODE REFROID. PASSIF",
+       "0,0"
+      ],
+      [
+       "CONS. SURCHAUF. ASP. COMP",
+       "9,7K"
+      ],
+      [
+       "SURCHAUF. RÉEL. ASP. COMP",
+       "10,3K"
+      ],
+      [
+       "LIMITE VITESSE COMP.",
+       "102,8"
+      ]
+     ]
+    ]
+   ]
+  }
  }
 }

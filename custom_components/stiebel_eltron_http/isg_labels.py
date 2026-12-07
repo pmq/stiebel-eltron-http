@@ -17,8 +17,9 @@ matching entries below, together with a fixture in tests/fixtures.
 
 Status: DEUTSCH verified on WPM4 (ISG web v12.2.3, ISG connect) and WPM 3i.
 ENGLISH (ISG web) verified on a WPL-A and a WPE-I brine heat pump, FRANÇAIS
-(ISG connect 1.6.06) on a WPL-A, NEDERLANDS on a WPL 25 A (ISG connect). Rows
-only brine heat pumps show still need captures in FRANÇAIS and NEDERLANDS.
+on a WPL-A (ISG connect 1.6.06) and a WPE-I (ISG web; it words the energy rows
+differently, both variants are listed), NEDERLANDS on a WPL 25 A (ISG
+connect). Rows only brine heat pumps show still need a capture in NEDERLANDS.
 """
 
 from __future__ import annotations
@@ -113,31 +114,31 @@ ROW_LABELS: dict[str, LabelMap] = {
     "target_dhw_temperature": {
         DE: ("SOLLTEMPERATUR",),
         EN: ("SET TEMPERATURE",),
-        FR: ("TEMPERATURE CONSIGNE",),
+        FR: ("TEMPERATURE CONSIGNE", "TEMPÉRATURE DE CONSIGNE"),
         NL: ("NOMINALE TEMPERATUUR",),
     },
     "heating_energy": {
         DE: ("VD HEIZEN TAG",),
         EN: ("VD HEATING DAY",),
-        FR: ("COMP. CHAUFF. JOUR",),
+        FR: ("COMP. CHAUFF. JOUR", "COMP. CHAUFFAGE JOUR"),
         NL: ("VD VERWARMEN DAG",),
     },
     "total_heating_energy": {
         DE: ("VD HEIZEN SUMME",),
         EN: ("VD HEATING TOTAL",),
-        FR: ("COMP. CHAUFF. TOTAL",),
+        FR: ("COMP. CHAUFF. TOTAL", "COMP. CHAUFFAGE TOTAL"),
         NL: ("VD VERWARMEN TOTAAL",),
     },
     "power_consumption": {
         DE: ("VD HEIZEN TAG",),
         EN: ("VD HEATING DAY",),
-        FR: ("COMP. CHAUFF. JOUR",),
+        FR: ("COMP. CHAUFF. JOUR", "COMP. CHAUFFAGE JOUR"),
         NL: ("VD VERWARMEN DAG",),
     },
     "total_power_consumption": {
         DE: ("VD HEIZEN SUMME",),
         EN: ("VD HEATING TOTAL",),
-        FR: ("COMP. CHAUFF. TOTAL",),
+        FR: ("COMP. CHAUFF. TOTAL", "COMP. CHAUFFAGE TOTAL"),
         NL: ("VD VERWARMEN TOTAAL",),
     },
     "power_consumption_dhw": {
@@ -207,18 +208,22 @@ ROW_LABELS: dict[str, LabelMap] = {
     "source_flow_temperature": {
         DE: ("VORLAUFTEMPERATUR WÄRMEQUELLE",),
         EN: ("HEAT SOURCE FLOW TEMPERATURE",),
+        FR: ("TEMP. DÉPART SOURCE",),
     },
     "source_return_temperature": {
         DE: ("RÜCKLAUFTEMPERATUR WÄRMEQUELLE",),
         EN: ("HEAT SOURCE RETURN TEMPERATURE",),
+        FR: ("TEMP. RETOUR SOURCE",),
     },
     "source_pump_power": {
         DE: ("LEISTUNG WÄRMEQUELLENPUMPE",),
         EN: ("HEAT SOURCE PUMP RATE",),
+        FR: ("PUISS. CIRCULATEUR SOURCE",),
     },
     "source_pressure": {
         DE: ("WÄRMEQUELLENDRUCK", "QUELLENDRUCK"),
         EN: ("HEAT SOURCE PRESSURE",),
+        FR: ("PRESSION SOURCE",),
     },
     "source_temperature": {
         DE: ("QUELLENTEMPERATUR",),
@@ -343,12 +348,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     "total_booster_heating_energy": {
         DE: ("NHZ HEIZEN SUMME",),
         EN: ("NHZ HEATING TOTAL",),
-        FR: ("ELEM. CH. NUIT TOTAL",),
+        FR: ("ELEM. CH. NUIT TOTAL", "NHZ CHAUFFAGE TOTAL"),
         NL: ("NHZ VERWARMEN TOTAAL",),
     },
     "total_booster_dhw_energy": {
         DE: ("NHZ WARMWASSER SUMME",),
         EN: ("NHZ DHW TOTAL",),
+        FR: ("NHZ ECS TOTAL",),
         NL: ("NHZ WARM WATER TOTAAL",),
     },
     "runtime_heating": {
@@ -360,6 +366,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "runtime_dhw": {
         DE: ("VD WARMWASSER",),
         EN: ("VD DHW",),
+        FR: ("COMP. ECS",),
         NL: ("VD WARM WATER",),
     },
     "runtime_defrost": {
@@ -389,6 +396,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "runtime_passive_cooling": {
         DE: ("PASSIVKÜHLUNG",),
         EN: ("PASSIVE COOLING",),
+        FR: ("RAFRAICHISSEMENT PASSIF",),
     },
     "defrost_starts": {
         DE: ("STARTS ABTAUEN",),
@@ -405,14 +413,17 @@ ROW_LABELS: dict[str, LabelMap] = {
     "hp_flow_temperature_actual": {
         DE: ("VORLAUFISTTEMPERATUR WP",),
         EN: ("ACTUAL FLOW TEMPERATURE WP",),
+        FR: ("TEMP. DEPART REELLE PAC",),
     },
     "booster_flow_temperature_actual": {
         DE: ("VORLAUFISTTEMPERATUR NHZ",),
         EN: ("ACTUAL FLOW TEMPERATURE NHZ",),
+        FR: ("TEMP. DEPART REELLE NHZ",),
     },
     "return_temperature_actual": {
         DE: ("RÜCKLAUFISTTEMPERATUR WP", "RÜCKLAUFISTTEMPERATUR"),
         EN: ("ACTUAL RETURN TEMPERATURE WP",),
+        FR: ("TEMP. REELLE RETOUR PAC",),
     },
     "buffer_temperature": {
         DE: ("PUFFERISTTEMPERATUR",),
@@ -429,18 +440,22 @@ ROW_LABELS: dict[str, LabelMap] = {
     "heating_pressure": {
         DE: ("HEIZUNGSDRUCK",),
         EN: ("HEATING PRESSURE",),
+        FR: ("PRESSION CHAUFFAGE",),
     },
     "heating_volume_flow": {
         DE: ("VOLUMENSTROM",),
         EN: ("FLOW RATE",),
+        FR: ("DÉBIT VOLUMIQUE",),
     },
     "target_room_temperature": {
         DE: ("SOLLTEMPERATUR 1",),
         EN: ("SET TEMPERATURE 1",),
+        FR: ("CONSIGNE TEMP. 1",),
     },
     "dew_point_temperature": {
         DE: ("TAUPUNKTTEMPERATUR 1",),
         EN: ("DEW POINT TEMPERATURE 1",),
+        FR: ("TEMP. POINT DE ROSEE 1",),
     },
     "remaining_standstill": {
         DE: ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND"),
@@ -467,7 +482,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "subcooling_condenser": {
         DE: ("UNTERK COND",),
         EN: ("SUPERCOOLING COND",),
-        FR: ("SOUS-REFR. RÉEL DU COND.",),
+        FR: ("SOUS-REFR. RÉEL DU COND.", "SOUS REFROID. COND."),
         NL: ("ACT ONDERKOELING CONDENS",),
     },
     "inverter_ambient_temperature": {
