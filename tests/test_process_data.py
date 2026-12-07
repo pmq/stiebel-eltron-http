@@ -558,3 +558,14 @@ class EnglishBrineTests(TestCase):
         self.assertEqual(english["remaining_standstill"], 0.0)
         self.assertEqual(english["heating_volume_flow"], 13.15)
         self.assertEqual(english["dhw_temperature"], 44.9)
+
+    def test_french_isg_web_matches_german(self) -> None:
+        german = asyncio.run(FakeClient(DEVICES["wpm4_wpe_i_isgweb"]).async_fetch_all())
+        french = asyncio.run(
+            FakeClient(DEVICES["wpm4_wpe_i_isgweb_fr"]).async_fetch_all()
+        )
+        self.assertEqual(set(french), set(german))
+        # ISG web: "COMP. CHAUFFAGE JOUR", ISG connect: "COMP. CHAUFF. JOUR"
+        self.assertEqual(french["heating_energy"], 25.734)
+        self.assertEqual(french["power_consumption"], 2.057)
+        self.assertEqual(french["target_dhw_temperature"], 46.0)
