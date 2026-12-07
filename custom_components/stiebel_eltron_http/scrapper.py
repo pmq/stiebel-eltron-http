@@ -234,6 +234,15 @@ class StiebelEltronScrapingClient:
         LOGGER.debug("Scraped data: %s", result)
         return result
 
+    def defer_slow_pages(self, seconds: float) -> None:
+        """
+        Read the slow pages only after ``seconds``.
+
+        Used for the first update after setup: an ISG answers slowly, and
+        Home Assistant waits for that update before it finishes starting.
+        """
+        self._slow_read_at = time.monotonic() - SLOW_PAGE_INTERVAL + seconds
+
     def versions(self) -> dict[str, str]:
         """Return ISG and heat pump manager software of the last update."""
         return self._versions_of(self.last_tables.get(PAGE_DIAGNOSIS_SYSTEM, {}))
