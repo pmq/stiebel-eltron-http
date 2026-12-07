@@ -464,6 +464,39 @@ _STATUS_PAGES = (PAGE_DIAGNOSIS_SYSTEM_STATUS, PAGE_DIAGNOSIS_HEAT_PUMP_STATUS)
 NO_STATUS = "-"
 
 
+# abbreviations kept in capitals in the active status text
+_STATUS_ABBREVIATIONS = {
+    "CAN",
+    "DHW",
+    "ECS",
+    "EVU",
+    "HK",
+    "NHZ",
+    "PAC",
+    "SG",
+    "WP",
+    "ZE",
+}
+_WORD_RE = re.compile(r"[^\W\d_]+")
+
+
+def _status_name(label: str) -> str:
+    """
+    Status item as text: "HEIZKREIS 1 PUMPE" -> "Heizkreis 1 Pumpe".
+
+    The ISG prints the items in capitals; every word starts with a capital
+    (German nouns), abbreviations stay in capitals.
+    """
+    return _WORD_RE.sub(
+        lambda word: (
+            word[0]
+            if word[0] in _STATUS_ABBREVIATIONS
+            else word[0][0] + word[0][1:].lower()
+        ),
+        label,
+    )
+
+
 def _active_status(data: dict[str, PageTables], _language: str | None) -> str | None:
     """
     List every item the status pages show as on, e.g. "Heizen, Verdichter".
@@ -477,7 +510,7 @@ def _active_status(data: dict[str, PageTables], _language: str | None) -> str | 
     for page in _STATUS_PAGES:
         for rows in data.get(page, {}).values():
             for label, value in rows.items():
-                name = label.capitalize()
+                name = _status_name(label)
                 if value is True and name not in items:
                     items.append(name)
     return ", ".join(items)[:255] if items else NO_STATUS
