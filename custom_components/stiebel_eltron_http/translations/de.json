@@ -385,7 +385,7 @@
                 "name": "Netzversorgung Inverter"
             },
             "passive_cooling_valve": {
-                "name": "Passivkühlventil"
+                "name": "Passivkühlventil Stellung Heizen"
             },
             "sg_ready_input_1": {
                 "name": "SG-Ready-Eingang 1"

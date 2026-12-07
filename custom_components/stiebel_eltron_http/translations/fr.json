@@ -385,7 +385,7 @@
                 "name": "Alimentation secteur inverter"
             },
             "passive_cooling_valve": {
-                "name": "Vanne rafraîchissement passif"
+                "name": "Vanne rafraîchissement passif en position chauffage"
             },
             "sg_ready_input_1": {
                 "name": "Entrée SG Ready 1"
