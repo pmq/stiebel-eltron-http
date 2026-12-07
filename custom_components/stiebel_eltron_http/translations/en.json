@@ -67,21 +67,6 @@
             "compressor_starts": {
                 "name": "Compressor starts"
             },
-            "compressor_status": {
-                "name": "Compressor status"
-            },
-            "auxiliary_heater_status": {
-                "name": "Auxiliary heater status"
-            },
-            "booster_heater_1_status": {
-                "name": "Booster heater stage 1 status"
-            },
-            "booster_heater_2_status": {
-                "name": "Booster heater stage 2 status"
-            },
-            "defrost_status": {
-                "name": "Defrost status"
-            },
             "compressor_speed_actual": {
                 "name": "Compressor speed actual"
             },
@@ -252,6 +237,23 @@
             },
             "defrost_duration": {
                 "name": "Last defrost duration"
+            }
+        },
+        "binary_sensor": {
+            "compressor_status": {
+                "name": "Compressor status"
+            },
+            "auxiliary_heater_status": {
+                "name": "Auxiliary heater status"
+            },
+            "booster_heater_1_status": {
+                "name": "Booster heater stage 1 status"
+            },
+            "booster_heater_2_status": {
+                "name": "Booster heater stage 2 status"
+            },
+            "defrost_status": {
+                "name": "Defrost status"
             }
         }
     }

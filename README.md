@@ -49,10 +49,20 @@ It has also been reported to work with some Tecalor-branded ISG devices, like WP
 - Total energy consumption (ever)
 - Total energy consumption for Domestic Hot Water (ever)
 - Compressor starts
-- Compressor status (on/off)
-- Auxiliary heater status (on/off)
-- Booster heater status (on/off)
-- Defrost status (on/off)
+
+Binary sensors (on/off):
+- Compressor
+- Auxiliary heater
+- Booster heater stages 1 and 2
+- Defrost
+
+> **Upgrading from 1.7.0 or older:** these on/off states used to be sensor
+> entities. They are binary sensors now (`binary_sensor.*`); the old
+> `sensor.*` entities are removed on upgrade, so update automations and
+> dashboards that use them.
+
+Like all values, a sensor is only created once the ISG has shown it, so a
+heat pump without room sensor or hot water gets no such entities.
 
 With the **Energy consumption** sensor, you can add this precious data to your Energy dashboard, to monitor the individual consumption by your heat pump. See below for example screenshots.
 

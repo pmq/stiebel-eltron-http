@@ -11,18 +11,21 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from homeassistant.const import CONF_HOST, Platform
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.loader import async_get_loaded_integration
 
 from .const import DOMAIN, LOGGER
 from .coordinator import StiebelEltronHttpDataUpdateCoordinator
 from .data import StiebelEltronHttpConfigEntry, StiebelEltronHttpData
+from .isg_values import BINARY_SENSOR_DESCRIPTIONS
 from .scrapper import StiebelEltronScrapingClient
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
     Platform.SENSOR,
 ]
 
@@ -32,9 +35,12 @@ async def async_setup_entry(
     entry: StiebelEltronHttpConfigEntry,
 ) -> bool:
     """Set up this integration using UI."""
+    _async_migrate_status_sensors(hass, entry)
+
     coordinator = StiebelEltronHttpDataUpdateCoordinator(
         hass=hass,
         logger=LOGGER,
+        config_entry=entry,
         name=DOMAIN,
         update_interval=timedelta(minutes=1),
     )
@@ -70,3 +76,21 @@ async def async_reload_entry(
 ) -> None:
     """Reload config entry."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _async_migrate_status_sensors(
+    hass: HomeAssistant, entry: StiebelEltronHttpConfigEntry
+) -> None:
+    """
+    Remove the on/off status entities of the sensor platform.
+
+    Up to v1.7.0 compressor, heaters and defrost were sensor entities with an
+    on/off state. They are binary sensors now; the binary sensor platform
+    creates them again under the same unique IDs.
+    """
+    registry = er.async_get(hass)
+    for description in BINARY_SENSOR_DESCRIPTIONS:
+        unique_id = f"{entry.entry_id}_{description.key}"
+        if entity_id := registry.async_get_entity_id("sensor", DOMAIN, unique_id):
+            LOGGER.info("Migrating %s to a binary sensor", entity_id)
+            registry.async_remove(entity_id)

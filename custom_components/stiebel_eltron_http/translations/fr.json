@@ -67,21 +67,6 @@
             "compressor_starts": {
                 "name": "Démarrages compresseur"
             },
-            "compressor_status": {
-                "name": "Compresseur"
-            },
-            "auxiliary_heater_status": {
-                "name": "Chauffage d'appoint"
-            },
-            "booster_heater_1_status": {
-                "name": "Appoint électrique niveau 1"
-            },
-            "booster_heater_2_status": {
-                "name": "Appoint électrique niveau 2"
-            },
-            "defrost_status": {
-                "name": "Dégivrage"
-            },
             "compressor_speed_actual": {
                 "name": "Vitesse compresseur réelle"
             },
@@ -252,6 +237,23 @@
             },
             "defrost_duration": {
                 "name": "Durée de dégivrage"
+            }
+        },
+        "binary_sensor": {
+            "compressor_status": {
+                "name": "Compresseur"
+            },
+            "auxiliary_heater_status": {
+                "name": "Chauffage d'appoint"
+            },
+            "booster_heater_1_status": {
+                "name": "Appoint électrique niveau 1"
+            },
+            "booster_heater_2_status": {
+                "name": "Appoint électrique niveau 2"
+            },
+            "defrost_status": {
+                "name": "Dégivrage"
             }
         }
     }

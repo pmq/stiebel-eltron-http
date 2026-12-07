@@ -67,21 +67,6 @@
             "compressor_starts": {
                 "name": "Compressorstarts"
             },
-            "compressor_status": {
-                "name": "Compressor"
-            },
-            "auxiliary_heater_status": {
-                "name": "Bijverwarming"
-            },
-            "booster_heater_1_status": {
-                "name": "Elektrische bijverwarming trap 1"
-            },
-            "booster_heater_2_status": {
-                "name": "Elektrische bijverwarming trap 2"
-            },
-            "defrost_status": {
-                "name": "Ontdooien"
-            },
             "compressor_speed_actual": {
                 "name": "Compressortoerental actueel"
             },
@@ -252,6 +237,23 @@
             },
             "defrost_duration": {
                 "name": "Ontdooitijd"
+            }
+        },
+        "binary_sensor": {
+            "compressor_status": {
+                "name": "Compressor"
+            },
+            "auxiliary_heater_status": {
+                "name": "Bijverwarming"
+            },
+            "booster_heater_1_status": {
+                "name": "Elektrische bijverwarming trap 1"
+            },
+            "booster_heater_2_status": {
+                "name": "Elektrische bijverwarming trap 2"
+            },
+            "defrost_status": {
+                "name": "Ontdooien"
             }
         }
     }
