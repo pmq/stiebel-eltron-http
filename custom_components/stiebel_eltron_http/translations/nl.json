@@ -395,6 +395,12 @@
             },
             "can_status": {
                 "name": "CAN-bus"
+            },
+            "dhw_mode": {
+                "name": "Warmwaterbedrijf"
+            },
+            "dhw_valve": {
+                "name": "Warmwaterventiel"
             }
         }
     }

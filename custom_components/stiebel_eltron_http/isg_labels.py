@@ -93,8 +93,8 @@ TABLE_LABELS: dict[str, LabelMap] = {
         NL: ("ENERGIEMANAGEMENT",),
     },
     # INFO > ENERGY BALANCE (WÄRMEMENGE is shared with "amount_of_heat")
-    "balance_consumption": {DE: ("STROMVERBRAUCH",)},
-    "balance_efficiency": {DE: ("EFFIZIENZ",)},
+    "balance_consumption": {DE: ("STROMVERBRAUCH",), EN: ("POWER CONSUMPTION",)},
+    "balance_efficiency": {DE: ("EFFIZIENZ",), EN: ("EFFICIENCY",)},
 }
 
 # Row labels (left cell of a key/value row), keyed by the entity key
@@ -264,6 +264,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "evaporator_exhaust_air_temperature": {
         DE: ("VERDAMPFER FORTLUFTTEMPERATUR",),
+        EN: ("EVAPORATOR EXHAUST AIR TEMPERATURE",),
         NL: ("VERDAMPER UITLAATLUCHTTEMPERATUUR",),
     },
     "compressor_inlet_temperature": {
@@ -274,6 +275,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "intermediate_injection_temperature": {
         DE: ("ZWISCHENEINSPRITZUNGSTEMP",),
+        EN: ("INTERMEDIATE INJ TEMP",),
         NL: ("TUSSENINJECTIETEMPERATUUR",),
     },
     "hot_gas_temperature": {
@@ -302,6 +304,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "medium_pressure": {
         DE: ("DRUCK MITTELDRUCK",),
+        EN: ("MEAN PRESSURE",),
         NL: ("DRUK GEMIDDELDE DRUK",),
     },
     "high_pressure": {
@@ -336,7 +339,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "fan_power": {
         DE: ("LÜFTERLEISTUNG RELATIV", "LÜFTERLEISTUNG REL"),
-        EN: ("REL FAN RATE",),
+        EN: ("REL FAN RATE", "RELATIVE FAN SPEED"),
         FR: ("PUISS. DE VENT. RELATIVE",),
         NL: ("VENTILATORVERM REL",),
     },
@@ -508,7 +511,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "subcooling_condenser": {
         DE: ("UNTERK COND", "IST UNTERKÜHLUNG VERFLÜSSIGER"),
-        EN: ("SUPERCOOLING COND",),
+        EN: ("SUPERCOOLING COND", "ACTUAL SUB-COOLING CONDENSER"),
         FR: ("SOUS-REFR. RÉEL DU COND.", "SOUS REFROID. COND."),
         NL: ("ACT ONDERKOELING CONDENS", "ONDERKOELING CONDENSOR"),
     },
@@ -538,84 +541,106 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "superheat_ze_target": {
         DE: ("SOLL-ÜBERHITZUNG SG V-ZE",),
+        EN: ("SET SUPERHTG SG V ZE",),
         NL: ("GEVR. OVERVERHIT SG V-ZE",),
     },
     "superheat_ze_actual": {
         DE: ("IST-ÜBERHITZUNG SG V-ZE",),
+        EN: ("ACTUAL SUPERHTG SG V ZE",),
         NL: ("ACT OVERVERHIT SG V-ZE",),
     },
     "exv_ze_opening": {
         DE: ("ÖFFUNGSGRAD EXV ZE",),
+        EN: ("OPENING EXV ZE",),
         NL: ("OPENINGSGRAAD EXV ZE",),
     },
     "heat_heating_24h": {
         DE: ("HEIZEN 1-24 H",),
+        EN: ("HEATING 1-24 H",),
     },
     "heat_heating_12m": {
         DE: ("HEIZEN 1-12 M",),
+        EN: ("HEATING 1-12 M",),
     },
     "heat_heating_prev_12m": {
         DE: ("HEIZEN 13-24 M",),
+        EN: ("HEATING 13-24 M",),
     },
     "heat_dhw_24h": {
         DE: ("WARMWASSER 1-24 H",),
+        EN: ("DHW 1-24 H",),
     },
     "heat_dhw_12m": {
         DE: ("WARMWASSER 1-12 M",),
+        EN: ("DHW 1-12 M",),
     },
     "heat_dhw_prev_12m": {
         DE: ("WARMWASSER 13-24 M",),
+        EN: ("DHW 13-24 M",),
     },
     "consumption_heating_24h": {
         DE: ("HEIZEN 1-24 H",),
+        EN: ("HEATING 1-24 H",),
     },
     "consumption_heating_12m": {
         DE: ("HEIZEN 1-12 M",),
+        EN: ("HEATING 1-12 M",),
     },
     "consumption_heating_prev_12m": {
         DE: ("HEIZEN 13-24 M",),
+        EN: ("HEATING 13-24 M",),
     },
     "consumption_dhw_24h": {
         DE: ("WARMWASSER 1-24 H",),
+        EN: ("DHW 1-24 H",),
     },
     "consumption_dhw_12m": {
         DE: ("WARMWASSER 1-12 M",),
+        EN: ("DHW 1-12 M",),
     },
     "consumption_dhw_prev_12m": {
         DE: ("WARMWASSER 13-24 M",),
+        EN: ("DHW 13-24 M",),
     },
     "efficiency_heating_24h": {
         DE: ("HEIZEN 1-24 H",),
+        EN: ("HEATING 1-24 H",),
     },
     "efficiency_heating_12m": {
         DE: ("HEIZEN 1-12 M",),
+        EN: ("HEATING 1-12 M",),
     },
     "efficiency_heating_prev_12m": {
         DE: ("HEIZEN 13-24 M",),
+        EN: ("HEATING 13-24 M",),
     },
     "efficiency_dhw_24h": {
         DE: ("WARMWASSER 1-24 H",),
+        EN: ("DHW 1-24 H",),
     },
     "efficiency_dhw_12m": {
         DE: ("WARMWASSER 1-12 M",),
+        EN: ("DHW 1-12 M",),
     },
     "efficiency_dhw_prev_12m": {
         DE: ("WARMWASSER 13-24 M",),
+        EN: ("DHW 13-24 M",),
     },
     "heating_mode": {
         DE: ("HEIZEN",),
         EN: ("HEATING",),
     },
     "heating_circuit_1_pump": {
-        DE: ("HEIZKREIS 1 PUMPE", "HEIZKREISPUMPE"),
+        DE: ("HEIZKREIS 1 PUMPE", "HEIZKREISPUMPE", "HEIZKREISPUMPE 1"),
         EN: ("HEATING CIRCUIT 1 PUMP", "HEATING CIRCUIT PUMP 1"),
         FR: ("CIRCULATEUR CHAUFF 1",),
+        NL: ("VERWARMINGSCIRCUIT 1 POMP",),
     },
     "buffer_charging_pump_1": {
-        DE: ("PUFFERLADEPUMPE 1",),
+        DE: ("PUFFERLADEPUMPE 1", "PUFFERLADEPUMPE"),
         EN: ("BUFFER CHARGING PUMP 1",),
         FR: ("CIRCULAT. PAC-TAMPON 1",),
-        NL: ("BUFFERPOMP 1",),
+        NL: ("BUFFERPOMP 1", "BUFFERPOMP"),
     },
     "source_pump": {
         DE: ("QUELLENPUMPE", "WÄRMEQUELLENPUMPE"),
@@ -634,6 +659,14 @@ ROW_LABELS: dict[str, LabelMap] = {
         EN: ("PASSIVE COOLING VALVE, HEATING",),
         FR: ("BY-PASS FOID PASSIF CHFGE",),
         NL: ("PASSIEF KOELVENTIEL VERWARMEN",),
+    },
+    "dhw_mode": {
+        DE: ("WARMWASSERBETRIEB",),
+        NL: ("WARMWATERBEDRIJF",),
+    },
+    "dhw_valve": {
+        DE: ("WARMWASSERVENTIL",),
+        NL: ("WARMWATERVENTIEL",),
     },
 }
 

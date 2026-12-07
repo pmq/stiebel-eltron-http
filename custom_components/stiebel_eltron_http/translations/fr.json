@@ -395,6 +395,12 @@
             },
             "can_status": {
                 "name": "Bus CAN"
+            },
+            "dhw_mode": {
+                "name": "Production ECS"
+            },
+            "dhw_valve": {
+                "name": "Vanne ECS"
             }
         }
     }

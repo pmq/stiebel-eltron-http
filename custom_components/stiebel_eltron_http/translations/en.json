@@ -395,6 +395,12 @@
             },
             "can_status": {
                 "name": "CAN bus"
+            },
+            "dhw_mode": {
+                "name": "DHW heating"
+            },
+            "dhw_valve": {
+                "name": "DHW valve"
             }
         }
     }
