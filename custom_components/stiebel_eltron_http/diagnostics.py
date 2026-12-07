@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.diagnostics import async_redact_data
@@ -16,7 +17,30 @@ if TYPE_CHECKING:
 
     from .data import StiebelEltronHttpConfigEntry
 
-TO_REDACT = {CONF_HOST, MAC_ADDRESS_KEY}
+# The manufacturer can identify an installation by its MAC address or serial
+# number, so those never leave Home Assistant, wherever they appear.
+TO_REDACT = {CONF_HOST, MAC_ADDRESS_KEY, "serial", "serial_number", "unique_id"}
+_MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
+_SERIAL_LABEL_RE = re.compile(
+    r"SERIEN|SERIAL|NUMÉRO DE SÉRIE|SERIENUMMER", re.IGNORECASE
+)
+REDACTED = "**REDACTED**"
+
+
+def _scrub(value: Any) -> Any:
+    """Remove MAC addresses and serial-number rows from any nested value."""
+    if isinstance(value, dict):
+        return {
+            key: REDACTED
+            if isinstance(key, str) and _SERIAL_LABEL_RE.search(key)
+            else _scrub(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list | tuple):
+        return [_scrub(item) for item in value]
+    if isinstance(value, str):
+        return _MAC_RE.sub(REDACTED, value)
+    return value
 
 
 async def async_get_config_entry_diagnostics(
@@ -32,15 +56,17 @@ async def async_get_config_entry_diagnostics(
     runtime = entry.runtime_data
     client = runtime.client
     tables = client.last_tables
-    return {
-        "entry": async_redact_data(dict(entry.data), TO_REDACT),
-        "device": async_redact_data(
-            getattr(runtime.coordinator, "device_data", {}) or {}, TO_REDACT
-        ),
-        "isg_language": client.language,
-        "isg_language_supported": client.language in SUPPORTED_LANGUAGES,
-        "pages": client.pages,
-        "unknown_labels": unknown_labels(tables),
-        "tables": tables,
-        "data": runtime.coordinator.data,
-    }
+    return _scrub(
+        {
+            "entry": async_redact_data(dict(entry.data), TO_REDACT),
+            "device": async_redact_data(
+                getattr(runtime.coordinator, "device_data", {}) or {}, TO_REDACT
+            ),
+            "isg_language": client.language,
+            "isg_language_supported": client.language in SUPPORTED_LANGUAGES,
+            "pages": client.pages,
+            "unknown_labels": unknown_labels(tables),
+            "tables": tables,
+            "data": runtime.coordinator.data,
+        }
+    )

@@ -243,3 +243,26 @@ class TranslationAndLabelTests(TestCase):
         self.assertEqual(values["total_dhw_heating_energy"], 1500.0)
         values = extract_process_values(tables, "ITALIANO")
         self.assertEqual(values["total_dhw_heating_energy"], 1500.0)
+
+
+class DiagnosticsScrubTests(TestCase):
+    """Installation identifiers must never appear in diagnostics."""
+
+    def test_mac_and_serial_are_removed(self) -> None:
+        from custom_components.stiebel_eltron_http.diagnostics import (  # noqa: PLC0415
+            REDACTED,
+            _scrub,
+        )
+
+        data = {
+            "tables": {
+                "SYSTEM": {"SERIENNUMMER": "12345678", "MAC": "00:1A:2B:3C:4D:5E"}
+            },
+            "text": ["eth0 00-1a-2b-3c-4d-5e up"],
+            "value": 21.5,
+        }
+        scrubbed = _scrub(data)
+        self.assertEqual(scrubbed["tables"]["SYSTEM"]["SERIENNUMMER"], REDACTED)
+        self.assertEqual(scrubbed["tables"]["SYSTEM"]["MAC"], REDACTED)
+        self.assertEqual(scrubbed["text"], [f"eth0 {REDACTED} up"])
+        self.assertEqual(scrubbed["value"], 21.5)
