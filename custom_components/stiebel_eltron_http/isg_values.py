@@ -804,9 +804,11 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
         **_DIAG,
     ),
     _b(
+        # "PASSIVKÜHLVENTIL HEIZEN": the valve of the passive cooling stands
+        # in its heating position; it says nothing about an open valve
         "passive_cooling_valve",
         _HP_STATUS,
-        device_class=BinarySensorDeviceClass.OPENING,
+        device_class=None,
     ),
     # always shown once their page is read
     _b("sg_ready_input_1", _SYS, value_fn=_sg_ready_input(1), always_create=True),

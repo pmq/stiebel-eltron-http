@@ -385,7 +385,7 @@
                 "name": "Inverter power supply"
             },
             "passive_cooling_valve": {
-                "name": "Passive cooling valve"
+                "name": "Passive cooling valve in heating position"
             },
             "sg_ready_input_1": {
                 "name": "SG Ready input 1"

@@ -385,7 +385,7 @@
                 "name": "Netvoeding inverter"
             },
             "passive_cooling_valve": {
-                "name": "Passief koelventiel"
+                "name": "Passief koelventiel in stand verwarmen"
             },
             "sg_ready_input_1": {
                 "name": "SG Ready-ingang 1"
