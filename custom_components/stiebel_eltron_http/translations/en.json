@@ -4,23 +4,50 @@
             "user": {
                 "data": {
                     "host": "Host",
-                    "name": "Name"
+                    "name": "Name",
+                    "username": "User name",
+                    "password": "Password"
                 },
                 "data_description": {
                     "host": "The hostname or IP address of your Stiebel Eltron ISG device.",
-                    "name": "Optional name for this heat pump, e.g. the site. Used for the device and entity IDs."
+                    "name": "Optional name for this heat pump, e.g. the site. Used for the device and entity IDs.",
+                    "username": "Only if the ISG web interface is protected by a login.",
+                    "password": "Only if the ISG web interface is protected by a login."
+                }
+            },
+            "reauth_confirm": {
+                "title": "ISG login",
+                "description": "The ISG at {host} asks for a login. Enter its user name and password.",
+                "data": {
+                    "username": "User name",
+                    "password": "Password"
+                }
+            },
+            "reconfigure": {
+                "title": "Change ISG",
+                "description": "Change the address or the login of the ISG.",
+                "data": {
+                    "host": "Host",
+                    "username": "User name",
+                    "password": "Password"
+                },
+                "data_description": {
+                    "username": "Only if the ISG web interface is protected by a login."
                 }
             }
         },
         "error": {
-            "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-            "unknown": "[%key:common::config_flow::error::unknown%]",
-            "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]"
+            "cannot_connect": "Failed to connect",
+            "unknown": "Unexpected error",
+            "invalid_auth": "Invalid authentication"
         },
         "abort": {
-            "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
-            "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-            "unknown": "[%key:common::config_flow::error::unknown%]"
+            "already_configured": "Device is already configured",
+            "cannot_connect": "Failed to connect",
+            "unknown": "Unexpected error",
+            "reauth_successful": "Re-authentication was successful",
+            "reconfigure_successful": "Re-configuration was successful",
+            "wrong_device": "This address belongs to another ISG"
         }
     },
     "entity": {

@@ -9,9 +9,9 @@ from typing import Any
 
 import aiohttp
 import bs4
-from homeassistant.const import ATTR_SW_VERSION
 
 from .const import (
+    CONTROLLER_VERSION_KEY,
     DIAGNOSIS_SYSTEM_PATH,
     EXPECTED_HTML_TITLE,
     EXPECTED_TECALOR_HTML_TITLE,
@@ -20,12 +20,15 @@ from .const import (
     LOGGER,
     MAC_ADDRESS_KEY,
     PROFILE_NETWORK_PATH,
+    SW_VERSION_KEY,
 )
 from .isg_values import (
     DEFAULT_PAGES,
+    PAGE_DIAGNOSIS_SYSTEM,
     PAGE_INFO_SYSTEM,
     PageTables,
     discover_pages,
+    extract_controller_version,
     extract_values,
     extract_version,
     language_from_soup,
@@ -65,6 +68,15 @@ def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
 
 MAC_ADDRESS_PATTERN = re.compile(r"\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b")
 MAC_ADDRESS_PLAIN_PATTERN = re.compile(r"(?i)MAC.{0,40}?\b([0-9a-f]{12})\b")
+# The ISG answers every page with this login form while not logged in
+LOGIN_FORM_PATTERN = re.compile(
+    r'id="loginscreen"|<input[^>]+name="pass"', re.IGNORECASE
+)
+
+
+def is_login_page(page_content: str) -> bool:
+    """Return True if the ISG asks for a login instead of showing the page."""
+    return bool(LOGIN_FORM_PATTERN.search(page_content))
 
 
 class StiebelEltronScrapingClient:
@@ -74,10 +86,21 @@ class StiebelEltronScrapingClient:
         self,
         host: str,
         session: aiohttp.ClientSession,
+        username: str | None = None,
+        password: str | None = None,
     ) -> None:
-        """Stiebel Eltron scraping client."""
+        """
+        Stiebel Eltron scraping client.
+
+        If the ISG is protected by a login, the session must keep cookies of
+        IP hosts (``aiohttp.CookieJar(unsafe=True)``): the login is a PHP
+        session cookie.
+        """
         self._host = host
         self._session = session
+        self._username = username
+        self._password = password
+        self._login_lock = asyncio.Lock()
         self._pages: dict[str, str] | None = None
         # kept for diagnostics
         self.language: str | None = None
@@ -108,8 +131,11 @@ class StiebelEltronScrapingClient:
         return self._extract_profile_network(await self._get(PROFILE_NETWORK_PATH))
 
     async def async_get_versions(self) -> dict[str, Any]:
-        """Retrieve the ISG software version from the Diagnosis > System page."""
-        return self._extract_diagnosis_system(await self._get(DIAGNOSIS_SYSTEM_PATH))
+        """Retrieve ISG and heat pump manager software from Diagnosis > System."""
+        if self._pages is None:
+            await self.async_discover_pages()
+        path = (self._pages or {}).get(PAGE_DIAGNOSIS_SYSTEM, DIAGNOSIS_SYSTEM_PATH)
+        return self._extract_diagnosis_system(await self._get(path))
 
     async def async_discover_pages(self) -> dict[str, str]:
         """
@@ -145,6 +171,8 @@ class StiebelEltronScrapingClient:
         responses: dict[str, str] = {}
         errors: list[str] = []
         for page, path in pages.items():
+            if page == PAGE_DIAGNOSIS_SYSTEM:
+                continue  # versions only, read once at setup
             try:
                 responses[page] = await self._get(path)
             except StiebelEltronScrapingClientAuthenticationError:
@@ -174,8 +202,31 @@ class StiebelEltronScrapingClient:
         return result
 
     async def _get(self, path: str) -> str:
-        """Fetch one page of the ISG."""
-        return await self._api_wrapper(method="GET", url=f"http://{self._host}{path}")
+        """Fetch one page of the ISG, logging in first if it asks for it."""
+        url = f"http://{self._host}{path}"
+        response = await self._api_wrapper(method="GET", url=url)
+        if not is_login_page(response):
+            return response
+
+        await self._login(url)
+        response = await self._api_wrapper(method="GET", url=url)
+        if is_login_page(response):
+            msg = "Login to the ISG failed, check user name and password"
+            raise StiebelEltronScrapingClientAuthenticationError(msg)
+        return response
+
+    async def _login(self, url: str) -> None:
+        """Log in with the ISG login form (it posts to the page itself)."""
+        if not self._username or not self._password:
+            msg = "The ISG requires a login, but no user name and password are set"
+            raise StiebelEltronScrapingClientAuthenticationError(msg)
+        async with self._login_lock:
+            LOGGER.debug("Logging in to the ISG at %s", self._host)
+            await self._api_wrapper(
+                method="POST",
+                url=url,
+                form={"make": "send", "user": self._username, "pass": self._password},
+            )
 
     def _check_title(self, response: str) -> None:
         """Check if the title matches the expected."""
@@ -204,10 +255,15 @@ class StiebelEltronScrapingClient:
         return language
 
     def _extract_diagnosis_system(self, response: str) -> dict:
-        """Extract the ISG software version from the Diagnosis > System page."""
+        """Extract ISG and heat pump manager software from Diagnosis > System."""
         soup = bs4.BeautifulSoup(response, "html.parser")
-        version = extract_version(parse_tables(response), self._extract_language(soup))
-        return {ATTR_SW_VERSION: version} if version else {}
+        tables = parse_tables(response)
+        result = {}
+        if version := extract_version(tables, self._extract_language(soup)):
+            result[SW_VERSION_KEY] = version
+        if controller := extract_controller_version(tables):
+            result[CONTROLLER_VERSION_KEY] = controller
+        return result
 
     def _extract_profile_network(self, response: str) -> dict:
         """Extract the interesting values from the Profile > Network page."""
@@ -240,7 +296,7 @@ class StiebelEltronScrapingClient:
         self,
         method: str,
         url: str,
-        data: dict | None = None,
+        form: dict[str, str] | None = None,
     ) -> Any:
         """Get information from the API."""
         try:
@@ -251,7 +307,7 @@ class StiebelEltronScrapingClient:
                     method=method,
                     url=url,
                     headers=headers,
-                    json=data,
+                    data=form,
                 )
                 _verify_response_or_raise(response)
                 return await response.text(encoding="utf-8", errors="replace")

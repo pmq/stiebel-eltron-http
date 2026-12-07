@@ -4,11 +4,35 @@
             "user": {
                 "data": {
                     "host": "Host",
-                    "name": "Name"
+                    "name": "Name",
+                    "username": "Benutzername",
+                    "password": "Passwort"
                 },
                 "data_description": {
                     "host": "Hostname oder IP-Adresse deines Stiebel Eltron ISG.",
-                    "name": "Optionaler Name dieser Wärmepumpe, z. B. der Standort. Wird für Gerät und Entity-IDs verwendet."
+                    "name": "Optionaler Name dieser Wärmepumpe, z. B. der Standort. Wird für Gerät und Entity-IDs verwendet.",
+                    "username": "Nur nötig, wenn die ISG-Weboberfläche durch einen Login geschützt ist.",
+                    "password": "Nur nötig, wenn die ISG-Weboberfläche durch einen Login geschützt ist."
+                }
+            },
+            "reauth_confirm": {
+                "title": "ISG-Anmeldung",
+                "description": "Die ISG unter {host} verlangt eine Anmeldung. Gib Benutzername und Passwort ein.",
+                "data": {
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                }
+            },
+            "reconfigure": {
+                "title": "ISG ändern",
+                "description": "Adresse oder Anmeldung der ISG ändern.",
+                "data": {
+                    "host": "Host",
+                    "username": "Benutzername",
+                    "password": "Passwort"
+                },
+                "data_description": {
+                    "username": "Nur nötig, wenn die ISG-Weboberfläche durch einen Login geschützt ist."
                 }
             }
         },
@@ -20,7 +44,10 @@
         "abort": {
             "already_configured": "Gerät ist bereits eingerichtet",
             "cannot_connect": "Verbindung fehlgeschlagen",
-            "unknown": "Unerwarteter Fehler"
+            "unknown": "Unerwarteter Fehler",
+            "reauth_successful": "Erneute Anmeldung erfolgreich",
+            "reconfigure_successful": "Neukonfiguration erfolgreich",
+            "wrong_device": "Diese Adresse gehört zu einer anderen ISG"
         }
     },
     "entity": {

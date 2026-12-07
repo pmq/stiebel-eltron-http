@@ -1,6 +1,6 @@
 """Tests for the generic process data parsing across ISG generations."""
 
-# ruff: noqa: PT009, PT027, D102, D107, EM101, FBT003
+# ruff: noqa: PT009, PT027, D102, D107, EM101, FBT003, S106
 
 import asyncio
 from unittest import TestCase
@@ -45,7 +45,7 @@ class FakeClient(StiebelEltronScrapingClient):
         self.failing = failing or set()
         self.requested: list[str] = []
 
-    async def _api_wrapper(self, method: str, url: str, data=None):  # noqa: ANN001, ANN202, ARG002
+    async def _api_wrapper(self, method: str, url: str, form=None):  # noqa: ANN001, ANN202, ARG002
         path = url.split("isg.invalid", 1)[1]
         self.requested.append(path)
         if path in self.failing or "*" in self.failing:
@@ -67,6 +67,7 @@ class DiscoverPagesTests(TestCase):
                 PAGE_DIAGNOSIS_SYSTEM_STATUS: "/?s=2,0",
                 PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: "/?s=2,2",
                 PAGE_DIAGNOSIS_ANALYSIS: "/?s=2,4",
+                "diagnosis_system": "/?s=2,7",
             },
         )
 
@@ -421,3 +422,98 @@ class DutchTests(TestCase):
         device = DEVICES["wpm4_wpla05_isgconnect_fr"]
         result = asyncio.run(FakeClient(device).async_fetch_all())
         self.assertEqual(result["remaining_standstill"], 0.0)
+
+
+class LoginTests(TestCase):
+    """ISG protected by a login (PHP session after posting the login form)."""
+
+    LOGIN_PAGE = (
+        "<html><head><title>STIEBEL ELTRON Reglersteuerung</title></head><body>"
+        '<form id="werte" method="POST"><div id="loginscreen">'
+        '<input type="hidden" name="make" value="send">'
+        '<input type="text" name="user"><input type="password" name="pass">'
+        "</div></form></body></html>"
+    )
+
+    class _LoginClient(FakeClient):
+        def __init__(self, device: dict, **kwargs: str) -> None:
+            super().__init__(device)
+            self._username = kwargs.get("username")
+            self._password = kwargs.get("password")
+            self.logged_in = False
+            self.posts: list[dict] = []
+
+        async def _api_wrapper(self, method: str, url: str, form=None):  # noqa: ANN001, ANN202
+            if method == "POST":
+                self.posts.append(form)
+                self.logged_in = form == {"make": "send", "user": "u", "pass": "p"}
+                return LoginTests.LOGIN_PAGE
+            if not self.logged_in:
+                return LoginTests.LOGIN_PAGE
+            return await super()._api_wrapper(method, url, form)
+
+    def test_logs_in_once_and_reads_values(self) -> None:
+        client = self._LoginClient(
+            DEVICES["wpm4_wpe_i_isgweb"], username="u", password="p"
+        )
+        result = asyncio.run(client.async_fetch_all())
+        self.assertEqual(result["source_flow_temperature"], 15.1)
+        self.assertEqual(len(client.posts), 1)
+
+    def test_wrong_password(self) -> None:
+        from custom_components.stiebel_eltron_http.scrapper import (  # noqa: PLC0415
+            StiebelEltronScrapingClientAuthenticationError,
+        )
+
+        client = self._LoginClient(
+            DEVICES["wpm4_wpe_i_isgweb"], username="u", password="wrong"
+        )
+        with self.assertRaises(StiebelEltronScrapingClientAuthenticationError):
+            asyncio.run(client.async_fetch_all())
+
+    def test_no_credentials(self) -> None:
+        from custom_components.stiebel_eltron_http.scrapper import (  # noqa: PLC0415
+            StiebelEltronScrapingClientAuthenticationError,
+        )
+
+        client = self._LoginClient(DEVICES["wpm4_wpe_i_isgweb"])
+        with self.assertRaises(StiebelEltronScrapingClientAuthenticationError):
+            asyncio.run(client.async_fetch_all())
+        self.assertEqual(client.posts, [])
+
+
+class VersionTests(TestCase):
+    """ISG and heat pump manager software from Diagnosis > System."""
+
+    def test_versions(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
+        versions = asyncio.run(client.async_get_versions())
+        self.assertEqual(
+            versions, {"sw_version": "12.2.3", "controller_version": "449.11"}
+        )
+
+    def test_dutch_controller_version(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpl25_isgconnect_nl"])
+        versions = asyncio.run(client.async_get_versions())
+        self.assertEqual(versions["controller_version"], "449.11")
+        self.assertEqual(versions["sw_version"], "1.6.6")
+
+
+class BinaryStatusTests(TestCase):
+    """Status items: off when the page was read but the item is not listed."""
+
+    def test_off_and_unknown(self) -> None:
+        device = DEVICES["wpm4_wpe_i_isgweb"]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["compressor_status"], False)
+        self.assertIs(result["defrost_status"], False)
+        wpm3i = asyncio.run(FakeClient(DEVICES["wpm3i_isgweb"]).async_fetch_all())
+        self.assertNotIn("compressor_status", wpm3i)  # no heat pump status page
+
+
+class Wpm3iSystemPageTests(TestCase):
+    """WPM 3i has Diagnosis > System at ?s=2,1."""
+
+    def test_system_page(self) -> None:
+        pages = discover_pages(render_page(DEVICES["wpm3i_isgweb"], "?s=1,0"))
+        self.assertEqual(pages["diagnosis_system"], "/?s=2,1")

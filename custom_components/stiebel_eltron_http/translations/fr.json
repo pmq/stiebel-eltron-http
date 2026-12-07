@@ -4,11 +4,35 @@
             "user": {
                 "data": {
                     "host": "Hôte",
-                    "name": "Nom"
+                    "name": "Nom",
+                    "username": "Nom d'utilisateur",
+                    "password": "Mot de passe"
                 },
                 "data_description": {
                     "host": "Nom d'hôte ou adresse IP de votre ISG Stiebel Eltron.",
-                    "name": "Nom facultatif pour cette pompe à chaleur, p. ex. le site. Utilisé pour l'appareil et les ID d'entité."
+                    "name": "Nom facultatif pour cette pompe à chaleur, p. ex. le site. Utilisé pour l'appareil et les ID d'entité.",
+                    "username": "Uniquement si l'interface web de l'ISG est protégée par un identifiant.",
+                    "password": "Uniquement si l'interface web de l'ISG est protégée par un identifiant."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Connexion ISG",
+                "description": "L'ISG à {host} demande une connexion. Saisissez le nom d'utilisateur et le mot de passe.",
+                "data": {
+                    "username": "Nom d'utilisateur",
+                    "password": "Mot de passe"
+                }
+            },
+            "reconfigure": {
+                "title": "Modifier l'ISG",
+                "description": "Modifier l'adresse ou l'identifiant de l'ISG.",
+                "data": {
+                    "host": "Hôte",
+                    "username": "Nom d'utilisateur",
+                    "password": "Mot de passe"
+                },
+                "data_description": {
+                    "username": "Uniquement si l'interface web de l'ISG est protégée par un identifiant."
                 }
             }
         },
@@ -20,7 +44,10 @@
         "abort": {
             "already_configured": "L'appareil est déjà configuré",
             "cannot_connect": "Échec de la connexion",
-            "unknown": "Erreur inattendue"
+            "unknown": "Erreur inattendue",
+            "reauth_successful": "Réauthentification réussie",
+            "reconfigure_successful": "Reconfiguration réussie",
+            "wrong_device": "Cette adresse appartient à un autre ISG"
         }
     },
     "entity": {
