@@ -48,6 +48,7 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             self.config = {
                 CONF_HOST: user_input[CONF_HOST],
             }
+            _name = (user_input.get(CONF_NAME) or "").strip()
 
             try:
                 # try to connect and verify that it looks like a Stiebel Eltron ISG
@@ -63,9 +64,12 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 # set a unique ID based on the MAC address
                 await self._format_and_set_unique_id(self.config[CONF_DEVICE_ID])
 
+                data = {CONF_HOST: self.config[CONF_HOST]}
+                if _name:
+                    data[CONF_NAME] = _name
                 return self.async_create_entry(
-                    title=self.config[CONF_HOST],
-                    data=user_input,
+                    title=_name or self.config[CONF_HOST],
+                    data=data,
                 )
 
             except StiebelEltronScrapingClientAuthenticationError as exception:
@@ -85,6 +89,7 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_HOST, default=_default_host): str,
+                    vol.Optional(CONF_NAME, default=""): str,
                 },
             ),
             errors=_errors,

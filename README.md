@@ -14,12 +14,12 @@ It has also been reported to work with some Tecalor-branded ISG devices, like WP
 
 
 ## Installation
-<details><summary><b>Using HACS</b></summary>
+<details><summary><b>Using the Marketplace (formerly HACS)</b></summary>
 
-1. Go to the [HACS](https://hacs.xyz/) section
-2. Search and install **Stiebel Eltron** from the HACS store
+1. Open the **Marketplace** in Home Assistant (before Home Assistant 2026.11: the [HACS](https://hacs.xyz/) section)
+2. Search and install **Stiebel Eltron**
 3. After a few moments, your Stiebel Eltron ISG should be auto-detected, and you can set it up in **Settings / Devices & Services**
-4. Otherwise, set it up manually from the same menu, using your ISG IP address
+4. Otherwise, set it up manually from the same menu, using your ISG IP address. With several ISGs, give each a name (e.g. its site): it is used for the device and the entity IDs
 
 </details>
 <details><summary><b>Manually</b></summary>
