@@ -24,6 +24,63 @@
     },
     "entity": {
         "sensor": {
+            "room_temperature": {
+                "name": "Ruimtetemperatuur"
+            },
+            "room_relative_humidity": {
+                "name": "Relatieve luchtvochtigheid ruimte"
+            },
+            "outside_temperature": {
+                "name": "Buitentemperatuur"
+            },
+            "dhw_temperature": {
+                "name": "Tapwatertemperatuur"
+            },
+            "target_dhw_temperature": {
+                "name": "Gewenste tapwatertemperatuur"
+            },
+            "heating_energy": {
+                "name": "Warmtehoeveelheid verwarmen vandaag"
+            },
+            "total_heating_energy": {
+                "name": "Warmtehoeveelheid verwarmen totaal"
+            },
+            "power_consumption": {
+                "name": "Stroomverbruik verwarmen vandaag"
+            },
+            "power_consumption_dhw": {
+                "name": "Stroomverbruik tapwater vandaag"
+            },
+            "total_power_consumption": {
+                "name": "Stroomverbruik verwarmen totaal"
+            },
+            "total_power_consumption_dhw": {
+                "name": "Stroomverbruik tapwater totaal"
+            },
+            "flow_temperature": {
+                "name": "Werkelijke temperatuur verwarmingscircuit 1"
+            },
+            "target_flow_temperature": {
+                "name": "Gewenste temperatuur verwarmingscircuit 1"
+            },
+            "compressor_starts": {
+                "name": "Compressorstarts"
+            },
+            "compressor_status": {
+                "name": "Compressor"
+            },
+            "auxiliary_heater_status": {
+                "name": "Bijverwarming"
+            },
+            "booster_heater_1_status": {
+                "name": "Elektrische bijverwarming trap 1"
+            },
+            "booster_heater_2_status": {
+                "name": "Elektrische bijverwarming trap 2"
+            },
+            "defrost_status": {
+                "name": "Ontdooien"
+            },
             "compressor_speed_actual": {
                 "name": "Compressortoerental actueel"
             },

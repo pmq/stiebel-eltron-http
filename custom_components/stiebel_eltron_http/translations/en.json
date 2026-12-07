@@ -24,6 +24,63 @@
     },
     "entity": {
         "sensor": {
+            "room_temperature": {
+                "name": "Room temperature"
+            },
+            "room_relative_humidity": {
+                "name": "Room relative humidity"
+            },
+            "outside_temperature": {
+                "name": "Outside temperature"
+            },
+            "dhw_temperature": {
+                "name": "DHW temperature"
+            },
+            "target_dhw_temperature": {
+                "name": "Target DHW temperature"
+            },
+            "heating_energy": {
+                "name": "Heating"
+            },
+            "total_heating_energy": {
+                "name": "Total heating"
+            },
+            "power_consumption": {
+                "name": "Energy consumption"
+            },
+            "power_consumption_dhw": {
+                "name": "Energy consumption DHW"
+            },
+            "total_power_consumption": {
+                "name": "Total energy consumption"
+            },
+            "total_power_consumption_dhw": {
+                "name": "Total energy consumption DHW"
+            },
+            "flow_temperature": {
+                "name": "Flow temperature"
+            },
+            "target_flow_temperature": {
+                "name": "Target flow temperature"
+            },
+            "compressor_starts": {
+                "name": "Compressor starts"
+            },
+            "compressor_status": {
+                "name": "Compressor status"
+            },
+            "auxiliary_heater_status": {
+                "name": "Auxiliary heater status"
+            },
+            "booster_heater_1_status": {
+                "name": "Booster heater stage 1 status"
+            },
+            "booster_heater_2_status": {
+                "name": "Booster heater stage 2 status"
+            },
+            "defrost_status": {
+                "name": "Defrost status"
+            },
             "compressor_speed_actual": {
                 "name": "Compressor speed actual"
             },

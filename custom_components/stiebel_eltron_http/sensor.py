@@ -56,7 +56,7 @@ if TYPE_CHECKING:
 SENSOR_ENTITY_DESCRIPTIONS = (
     SensorEntityDescription(
         key=ROOM_TEMPERATURE_KEY,
-        name="Room temperature",
+        translation_key=ROOM_TEMPERATURE_KEY,
         icon="mdi:thermometer",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -64,7 +64,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=ROOM_HUMIDITY_KEY,
-        name="Room relative humidity",
+        translation_key=ROOM_HUMIDITY_KEY,
         icon="mdi:water-percent",
         native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.HUMIDITY,
@@ -72,7 +72,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=OUTSIDE_TEMPERATURE_KEY,
-        name="Outside temperature",
+        translation_key=OUTSIDE_TEMPERATURE_KEY,
         icon="mdi:thermometer",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -80,7 +80,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=DHW_TEMPERATURE_KEY,
-        name="DHW temperature",
+        translation_key=DHW_TEMPERATURE_KEY,
         icon="mdi:water-thermometer",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -88,7 +88,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=TARGET_DHW_TEMPERATURE_KEY,
-        name="Target DHW temperature",
+        translation_key=TARGET_DHW_TEMPERATURE_KEY,
         icon="mdi:water-thermometer",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -96,7 +96,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=HEATING_KEY,
-        name="Heating",
+        translation_key=HEATING_KEY,
         icon="mdi:radiator",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -104,7 +104,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=TOTAL_HEATING_KEY,
-        name="Total heating",
+        translation_key=TOTAL_HEATING_KEY,
         icon="mdi:radiator",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -112,7 +112,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=POWER_CONSUMPTION_KEY,
-        name="Energy consumption",
+        translation_key=POWER_CONSUMPTION_KEY,
         icon="mdi:lightning-bolt",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -120,7 +120,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=POWER_CONSUMPTION_DHW_KEY,
-        name="Energy consumption DHW",
+        translation_key=POWER_CONSUMPTION_DHW_KEY,
         icon="mdi:lightning-bolt",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -128,7 +128,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=TOTAL_POWER_CONSUMPTION_KEY,
-        name="Total energy consumption",
+        translation_key=TOTAL_POWER_CONSUMPTION_KEY,
         icon="mdi:lightning-bolt",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -136,7 +136,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=TOTAL_POWER_CONSUMPTION_DHW_KEY,
-        name="Total energy consumption DHW",
+        translation_key=TOTAL_POWER_CONSUMPTION_DHW_KEY,
         icon="mdi:lightning-bolt",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
@@ -144,7 +144,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=FLOW_TEMPERATURE_KEY,
-        name="Flow temperature",
+        translation_key=FLOW_TEMPERATURE_KEY,
         icon="mdi:water-thermometer",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -152,7 +152,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=TARGET_FLOW_TEMPERATURE_KEY,
-        name="Target flow temperature",
+        translation_key=TARGET_FLOW_TEMPERATURE_KEY,
         icon="mdi:water-thermometer",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -160,7 +160,7 @@ SENSOR_ENTITY_DESCRIPTIONS = (
     ),
     SensorEntityDescription(
         key=COMPRESSOR_STARTS_KEY,
-        name="Compressor starts",
+        translation_key=COMPRESSOR_STARTS_KEY,
         icon="mdi:heat-pump",
         native_unit_of_measurement=None,
         device_class=None,
@@ -171,31 +171,31 @@ SENSOR_ENTITY_DESCRIPTIONS = (
 BINARY_SENSOR_ENTITY_DESCRIPTIONS = (
     BinarySensorEntityDescription(
         key=COMPRESSOR_STATUS_KEY,
-        name="Compressor status",
+        translation_key=COMPRESSOR_STATUS_KEY,
         icon="mdi:heat-pump",
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
     BinarySensorEntityDescription(
         key=AUXILIARY_HEATER_STATUS_KEY,
-        name="Auxiliary heater status",
+        translation_key=AUXILIARY_HEATER_STATUS_KEY,
         icon="mdi:heating-coil",
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
     BinarySensorEntityDescription(
         key=BOOSTER_HEATER_1_STATUS_KEY,
-        name="Booster heater stage 1 status",
+        translation_key=BOOSTER_HEATER_1_STATUS_KEY,
         icon="mdi:heat-wave",
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
     BinarySensorEntityDescription(
         key=BOOSTER_HEATER_2_STATUS_KEY,
-        name="Booster heater stage 2 status",
+        translation_key=BOOSTER_HEATER_2_STATUS_KEY,
         icon="mdi:heat-wave",
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
     BinarySensorEntityDescription(
         key=DEFROST_STATUS_KEY,
-        name="Defrost status",
+        translation_key=DEFROST_STATUS_KEY,
         icon="mdi:snowflake-melt",
         device_class=BinarySensorDeviceClass.RUNNING,
     ),
@@ -208,24 +208,10 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-    async_add_entities(
-        StiebelEltronHttpSensor(
-            coordinator=entry.runtime_data.coordinator,
-            entity_description=entity_description,
-        )
-        for entity_description in SENSOR_ENTITY_DESCRIPTIONS
-    )
-    async_add_entities(
-        StiebelEltronHttpBinarySensor(
-            coordinator=entry.runtime_data.coordinator,
-            entity_description=entity_description,
-        )
-        for entity_description in BINARY_SENSOR_ENTITY_DESCRIPTIONS
-    )
-
-    # Process values depend on model, controller and operating state. Create an
-    # entity once a value has been seen (now, in an earlier run, or later on);
-    # while the ISG does not show the row, the entity reports "unknown".
+    # What an ISG shows depends on model, controller and operating state
+    # (e.g. no room sensor, no heat source pump). Create an entity once its
+    # value has been seen (now, in an earlier run, or later on); while the ISG
+    # does not show the row, the entity reports "unknown".
     coordinator = entry.runtime_data.coordinator
     registry = er.async_get(hass)
     known_unique_ids = {
@@ -233,28 +219,35 @@ async def async_setup_entry(
         for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     added_keys: set[str] = set()
+    candidates = [
+        *((d, StiebelEltronHttpSensor) for d in SENSOR_ENTITY_DESCRIPTIONS),
+        *(
+            (d, StiebelEltronHttpBinarySensor)
+            for d in BINARY_SENSOR_ENTITY_DESCRIPTIONS
+        ),
+        *((d, StiebelEltronHttpSensor) for d in PROCESS_VALUE_DESCRIPTIONS),
+    ]
 
     @callback
-    def _async_add_process_entities() -> None:
+    def _async_add_seen_entities() -> None:
         data = coordinator.data or {}
         new_entities = []
-        for description in PROCESS_VALUE_DESCRIPTIONS:
+        for description, entity_class in candidates:
             if description.key in added_keys:
                 continue
             unique_id = f"{entry.entry_id}_{description.key}"
-            if description.key in data or unique_id in known_unique_ids:
+            if data.get(description.key) is not None or unique_id in known_unique_ids:
                 added_keys.add(description.key)
                 new_entities.append(
-                    StiebelEltronHttpSensor(
-                        coordinator=coordinator,
-                        entity_description=description,
+                    entity_class(
+                        coordinator=coordinator, entity_description=description
                     )
                 )
         if new_entities:
             async_add_entities(new_entities)
 
-    _async_add_process_entities()
-    entry.async_on_unload(coordinator.async_add_listener(_async_add_process_entities))
+    _async_add_seen_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_seen_entities))
 
 
 class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):

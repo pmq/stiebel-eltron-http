@@ -300,3 +300,86 @@ class LanguageFallbackTests(TestCase):
         client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
         self.assertEqual(client._extract_language_from_page_content(html), "DEUTSCH")  # noqa: SLF001
         self.assertIsNone(detect_language("<html><body></body></html>"))
+
+
+class MacAddressTests(TestCase):
+    """The hidden session token of ISG connect must not become the MAC."""
+
+    def test_session_token_is_ignored(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
+        html = (
+            '<html><body><div class="sessionToken" id="sessionToken" '
+            'style="display:none">6b1697b44a53deadbeef</div>'
+            "<table><tr><td>MAC-address</td><td>00:1A:2B:3C:4D:5E</td></tr>"
+            "</table></body></html>"
+        )
+        result = client._extract_profile_network(html)  # noqa: SLF001
+        self.assertEqual(result["mac_address"], "00:1A:2B:3C:4D:5E")
+
+    def test_plain_mac_next_to_label(self) -> None:
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
+        html = "<html><body><p>MAC Adresse: 001a2b3c4d5e</p></body></html>"
+        result = client._extract_profile_network(html)  # noqa: SLF001
+        self.assertEqual(result["mac_address"], "001a2b3c4d5e")
+
+
+class OriginalSensorTranslationTests(TestCase):
+    """All entities, also the original ones, have translated names."""
+
+    def test_all_descriptions_translated(self) -> None:
+        import json  # noqa: PLC0415
+        from pathlib import Path  # noqa: PLC0415
+
+        from custom_components.stiebel_eltron_http.sensor import (  # noqa: PLC0415
+            BINARY_SENSOR_ENTITY_DESCRIPTIONS,
+            SENSOR_ENTITY_DESCRIPTIONS,
+        )
+
+        base = Path(__file__).parent.parent / "custom_components/stiebel_eltron_http"
+        for lang in ("en", "de", "nl", "fr"):
+            names = json.loads(
+                (base / "translations" / f"{lang}.json").read_text(encoding="utf-8")
+            )["entity"]["sensor"]
+            for d in (*SENSOR_ENTITY_DESCRIPTIONS, *BINARY_SENSOR_ENTITY_DESCRIPTIONS):
+                with self.subTest(lang=lang, key=d.key):
+                    self.assertIsNone(d.name if isinstance(d.name, str) else None)
+                    self.assertTrue(names[d.translation_key]["name"])
+
+
+class LanguageCaptureTests(TestCase):
+    """Real English (ISG web) and French (ISG connect) captures."""
+
+    def _values(self, name: str) -> tuple[dict, dict]:
+        device = DEVICES[name]
+        client = FakeClient(device)
+        result = asyncio.run(client.async_fetch_all())
+        pages = discover_pages(render_page(device, "?s=1,0"))
+        return result, pages
+
+    def test_english(self) -> None:
+        result, pages = self._values("wpm4_wpla07_isgweb_en")
+        self.assertEqual(pages[PAGE_DIAGNOSIS_ANALYSIS], "/?s=2,4")
+        self.assertEqual(result["compressor_speed_actual"], 50.0)
+        self.assertEqual(result["fan_power"], 62.0)
+        self.assertEqual(result["hp_return_temperature"], 26.5)
+        self.assertEqual(result["defrost_starts"], 3570.0)
+        self.assertEqual(result["superheat_actual"], 13.6)
+        self.assertEqual(result[HEATING_KEY], 34.66)
+
+    def test_french_fixes_issue_93(self) -> None:
+        result, pages = self._values("wpm4_wpla05_isgconnect_fr")
+        self.assertEqual(pages[PAGE_DIAGNOSIS_ANALYSIS], "/?s=2,4")
+        self.assertEqual(result["compressor_speed_target"], 27.0)
+        self.assertEqual(result["inverter_power"], 0.6)
+        self.assertEqual(result["runtime_heating"], 2700.0)
+        self.assertEqual(result["superheat_actual"], 8.8)
+        # power consumption counters were not found with the old FR labels
+        self.assertEqual(result[HEATING_KEY], 30.1)
+        self.assertEqual(result[TOTAL_HEATING_KEY], 11132.0)
+        from custom_components.stiebel_eltron_http.const import (  # noqa: PLC0415
+            POWER_CONSUMPTION_KEY,
+            TOTAL_POWER_CONSUMPTION_KEY,
+        )
+
+        self.assertEqual(result[POWER_CONSUMPTION_KEY], 6.166)
+        self.assertEqual(result[TOTAL_POWER_CONSUMPTION_KEY], 2115.0)
