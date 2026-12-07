@@ -543,3 +543,18 @@ class BootTests(TestCase):
 
         tables = {"ISG": {"HAUPTVERSIONSNUMMER": "12", "NEBENVERSIONSNUMMER": "2"}}
         self.assertIsNone(extract_version(tables, "DEUTSCH"))
+
+
+class EnglishBrineTests(TestCase):
+    """English labels of the rows only brine heat pumps show."""
+
+    def test_english_matches_german(self) -> None:
+        german = asyncio.run(FakeClient(DEVICES["wpm4_wpe_i_isgweb"]).async_fetch_all())
+        english = asyncio.run(
+            FakeClient(DEVICES["wpm4_wpe_i_isgweb_en"]).async_fetch_all()
+        )
+        self.assertEqual(set(english), set(german))
+        self.assertEqual(english["source_pump_power"], 31.0)
+        self.assertEqual(english["remaining_standstill"], 0.0)
+        self.assertEqual(english["heating_volume_flow"], 13.15)
+        self.assertEqual(english["dhw_temperature"], 44.9)
