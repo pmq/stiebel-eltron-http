@@ -87,8 +87,8 @@ PAGE_MESSAGES = "messages"
 SLOW_PAGES = frozenset({PAGE_DIAGNOSIS_SYSTEM, PAGE_ENERGY_BALANCE, PAGE_MESSAGES})
 # menu ids of pages that are only used if the menu lists them
 _OPTIONAL_PAGE_PATHS = {
-    PAGE_DIAGNOSIS_SYSTEM_STATUS: "/?s=2,0",
-    PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: "/?s=2,2",
+    PAGE_DIAGNOSIS_SYSTEM_STATUS: DIAGNOSIS_SYSTEM_STATUS_PATH,
+    PAGE_DIAGNOSIS_HEAT_PUMP_STATUS: DIAGNOSIS_HEAT_PUMP_STATUS_PATH,
     PAGE_ENERGY_BALANCE: "/?s=1,8",
     PAGE_MESSAGES: "/?s=2,9",
 }
@@ -104,6 +104,7 @@ DEFAULT_PAGES: dict[str, str] = {
 _SYSTEM_PAGE_LABELS = {"SYSTEM", "SYSTÈME", "SYSTEME", "SYSTEEM"}
 _PATH_RE = re.compile(r"^/?(\?s=\d+(?:,\d+)?)$")
 _DASHES_RE = re.compile("[\u2010-\u2015]")
+_SPACES_RE = re.compile(r"\s+")
 _NUMBER_RE = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)\s*(.*?)\s*$")
 
 PageTables = dict[str, dict[str, str | bool]]
@@ -196,6 +197,8 @@ def parse_tables(page_content: str) -> PageTables:
                 continue
             # English pages write "1\u201324 h" (en dash), German ones "1-24 h"
             label = _DASHES_RE.sub("-", cells[0].get_text(" ", strip=True).upper())
+            # some pages write "TEMPERATURE  CONSIGNE" with two spaces
+            label = _SPACES_RE.sub(" ", label)
             if not label:
                 continue
             icon = cells[1].find("img")

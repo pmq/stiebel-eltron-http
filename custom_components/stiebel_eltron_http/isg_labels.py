@@ -60,7 +60,7 @@ TABLE_LABELS: dict[str, LabelMap] = {
         FR: ("CHAUFFAGE",),
         NL: ("VERWARMING",),
     },
-    "source": {DE: ("QUELLE",), EN: ("SOURCE",), NL: ("BRON",)},
+    "source": {DE: ("QUELLE",), EN: ("SOURCE",), FR: ("SOURCE",), NL: ("BRON",)},
     "dhw": {
         DE: ("WARMWASSER",),
         EN: ("DHW",),
@@ -182,13 +182,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     "flow_temperature": {
         DE: ("ISTTEMPERATUR HK 1",),
         EN: ("ACTUAL TEMPERATURE HK 1",),
-        FR: ("TEMPERATURE REELLE CC 1",),
+        FR: ("TEMPERATURE REELLE CC 1", "TEMPERATURE REELLE HK 1"),
         NL: ("ACTUELE TEMPERATUUR HK 1", "ACTUELE TEMPERATUUR HK1"),
     },
     "target_flow_temperature": {
         DE: ("SOLLTEMPERATUR HK 1",),
         EN: ("SET TEMPERATURE HK 1",),
-        FR: ("CONSIGNE TEMP. CC1",),
+        FR: ("CONSIGNE TEMP. CC1", "TEMPERATURE CONS. HK 1"),
         NL: ("GEVRAAGDE TEMP. HK 1",),
     },
     "compressor_starts": {
@@ -258,6 +258,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "source_temperature": {
         DE: ("QUELLENTEMPERATUR",),
         EN: ("SOURCE TEMPERATURE",),
+        FR: ("TEMPERATURE SOURCE",),
         NL: ("BRONTEMPERATUUR",),
     },
     "hp_flow_temperature": {
@@ -453,7 +454,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "hp_flow_temperature_actual": {
         DE: ("VORLAUFISTTEMPERATUR WP",),
         EN: ("ACTUAL FLOW TEMPERATURE WP",),
-        FR: ("TEMP. DEPART REELLE PAC",),
+        FR: ("TEMP. DEPART REELLE PAC", "TEMP. DEPART REELLE WP"),
         NL: ("ACTUELE AANVOERTEMP. WP",),
     },
     "booster_flow_temperature_actual": {
@@ -465,7 +466,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "return_temperature_actual": {
         DE: ("RÜCKLAUFISTTEMPERATUR WP", "RÜCKLAUFISTTEMPERATUR"),
         EN: ("ACTUAL RETURN TEMPERATURE WP", "ACTUAL RETURN TEMPERATURE"),
-        FR: ("TEMP. REELLE RETOUR PAC",),
+        FR: ("TEMP. REELLE RETOUR PAC", "TEMP. REELLE RETOUR"),
         NL: ("ACTUELE RETOURTEMPERATUUR WP", "ACTUELE RETOURTEMPERATUUR"),
     },
     "buffer_temperature": {
@@ -477,7 +478,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "target_buffer_temperature": {
         DE: ("PUFFERSOLLTEMPERATUR",),
         EN: ("SET BUFFER TEMPERATURE",),
-        FR: ("CONSIGNE TEMP. TAMPON",),
+        FR: ("CONSIGNE TEMP. TAMPON", "TEMP. CONSIGNE TAMPON"),
         NL: ("GEVRAAGDE BUFFERTEMP",),
     },
     "heating_pressure": {
@@ -489,7 +490,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "heating_volume_flow": {
         DE: ("VOLUMENSTROM",),
         EN: ("FLOW RATE",),
-        FR: ("DÉBIT VOLUMIQUE",),
+        FR: ("DÉBIT VOLUMIQUE", "DEBIT VOLUMIQUE"),
         NL: ("DEBIET",),
     },
     "target_room_temperature": {
@@ -507,7 +508,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "remaining_standstill": {
         DE: ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND"),
         EN: ("REST IDLE TIME", "REMAINING IDLE TIME"),
-        FR: ("TEMPS D\u2019ARRÊT RESTANT",),
+        FR: ("TEMPS D\u2019ARRÊT RESTANT", "TEMPO. RESTANTE"),
         NL: ("RESTSTILSTANDTIJD", "RESTSTILSTAND"),
     },
     "superheat_target": {
@@ -691,13 +692,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     "heating_circuit_1_pump": {
         DE: ("HEIZKREIS 1 PUMPE", "HEIZKREISPUMPE", "HEIZKREISPUMPE 1"),
         EN: ("HEATING CIRCUIT 1 PUMP", "HEATING CIRCUIT PUMP 1"),
-        FR: ("CIRCULATEUR CHAUFF 1",),
+        FR: ("CIRCULATEUR CHAUFF 1", "CIRCULATEUR CIRC. CHAUFFAGE 1"),
         NL: ("VERWARMINGSCIRCUIT 1 POMP",),
     },
     "buffer_charging_pump_1": {
         DE: ("PUFFERLADEPUMPE 1", "PUFFERLADEPUMPE"),
         EN: ("BUFFER CHARGING PUMP 1", "BUFFER CHARGING PUMP"),
-        FR: ("CIRCULAT. PAC-TAMPON 1",),
+        FR: ("CIRCULAT. PAC-TAMPON 1", "CIRCULAT. PAC-TAMPON"),
         NL: ("BUFFERPOMP 1", "BUFFERPOMP"),
     },
     "source_pump": {
@@ -721,11 +722,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     "dhw_mode": {
         DE: ("WARMWASSERBETRIEB",),
         EN: ("DHW MODE",),
+        FR: ("MODE ECS",),
         NL: ("WARMWATERBEDRIJF",),
     },
     "dhw_valve": {
         DE: ("WARMWASSERVENTIL",),
         EN: ("DHW VALVE",),
+        FR: ("VANNE ECS",),
         NL: ("WARMWATERVENTIEL",),
     },
 }

@@ -13,7 +13,6 @@ import bs4
 
 from .const import (
     CONTROLLER_VERSION_KEY,
-    DIAGNOSIS_SYSTEM_PATH,
     EXPECTED_HTML_TITLE,
     EXPECTED_TECALOR_HTML_TITLE,
     HTTP_CONNECTION_TIMEOUT,
@@ -130,20 +129,9 @@ class StiebelEltronScrapingClient:
         )
         return response
 
-    async def async_get_device_info(self) -> dict[str, Any]:
-        """Retrieve MAC address and software version of the ISG."""
-        return {**await self.async_get_mac_address(), **await self.async_get_versions()}
-
     async def async_get_mac_address(self) -> dict[str, Any]:
         """Retrieve the MAC address from the Profile > Network page."""
         return self._extract_profile_network(await self._get(PROFILE_NETWORK_PATH))
-
-    async def async_get_versions(self) -> dict[str, Any]:
-        """Retrieve ISG and heat pump manager software from Diagnosis > System."""
-        if not self._pages_complete:
-            await self.async_discover_pages()
-        path = (self._pages or {}).get(PAGE_DIAGNOSIS_SYSTEM, DIAGNOSIS_SYSTEM_PATH)
-        return self._extract_diagnosis_system(await self._get(path))
 
     async def async_discover_pages(self) -> dict[str, str]:
         """
@@ -294,11 +282,6 @@ class StiebelEltronScrapingClient:
             LOGGER.warning("Could not detect the ISG language, defaulting to English")
             return "ENGLISH"
         return language
-
-    def _extract_diagnosis_system(self, response: str) -> dict[str, str]:
-        """Extract ISG and heat pump manager software from Diagnosis > System."""
-        self.language = self.language or self._language_of(response)
-        return self._versions_of(parse_tables(response))
 
     def _versions_of(self, tables: PageTables) -> dict[str, str]:
         result = {}
