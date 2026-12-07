@@ -2364,6 +2364,476 @@
       ]
      ]
     ]
+   ],
+   "?s=2,2": [
+    [
+     "ETAT POMPE A CHALEUR",
+     [
+      [
+       "TEMPS D’ARRÊT RESTANT",
+       "0min"
+      ],
+      [
+       "COMPRESSEUR",
+       "IMG:on"
+      ],
+      [
+       "ALIM. SECTEUR INVERTER",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "wpm4_wpl25_isgconnect_nl": {
+  "_device": "WPL 25 A, WPM4, ISG connect 1.6.06, UI NEDERLANDS - compressor in standstill",
+  "_language": "NEDERLANDS",
+  "nav": [
+   [
+    "NEDERLANDS",
+    "?s=5,4"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "WARMTEPOMP SYSTEEM",
+    "?s=1,0"
+   ],
+   [
+    "WARMTEPOMP",
+    "?s=1,1"
+   ],
+   [
+    "licence terms",
+    "?s=1,9"
+   ],
+   [
+    "GEBRUIKS- EN GEGEVENSBESCHERMINGSRICHTLIJN",
+    "?s=1,10"
+   ],
+   [
+    "MANUAL",
+    "?s=1,11"
+   ],
+   [
+    "STATUS INSTALLATIE",
+    "?s=2,0"
+   ],
+   [
+    "STATUS WARMTEPOMP",
+    "?s=2,2"
+   ],
+   [
+    "ANALYSE WARMTEPOMP",
+    "?s=2,4"
+   ],
+   [
+    "INTERNE BEREKENING",
+    "?s=2,6"
+   ],
+   [
+    "SYSTEEM",
+    "?s=2,7"
+   ],
+   [
+    "MELDINGENLIJST",
+    "?s=2,9"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "VERWARMING",
+     [
+      [
+       "BUITENTEMPERATUUR",
+       "5,2°C"
+      ],
+      [
+       "ACTUELE TEMPERATUUR HK 1",
+       "46,3°C"
+      ],
+      [
+       "GEVRAAGDE TEMP. HK 1",
+       "41,0°C"
+      ],
+      [
+       "VASTE-WAARDEWERKING",
+       "Uit"
+      ],
+      [
+       "ACTUELE BUFFERTEMPERATUUR",
+       "46,3°C"
+      ],
+      [
+       "GEVRAAGDE BUFFERTEMP",
+       "41,0°C"
+      ],
+      [
+       "VORSTBESCHERMING",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "WARM WATER",
+     [
+      [
+       "ACTUELE TEMPERATUUR",
+       "39,5°C"
+      ],
+      [
+       "NOMINALE TEMPERATUUR",
+       "44,1°C"
+      ]
+     ]
+    ],
+    [
+     "ELEKTRISCHE NAVERWARMING",
+     [
+      [
+       "BIVALENTIETEMPERATUUR HZG",
+       "-7,0°C"
+      ],
+      [
+       "OND WERKINGSGEBIED HZG",
+       "-20,0°C"
+      ],
+      [
+       "BIVALENTIETEMPERATUUR WW",
+       "-15,0°C"
+      ],
+      [
+       "OND WERKINGSGEBIED WW",
+       "-20,0°C"
+      ]
+     ]
+    ],
+    [
+     "ENERGIEMANAGEMENT",
+     [
+      [
+       "SG READY 1",
+       "0"
+      ],
+      [
+       "SG READY 2",
+       "0"
+      ],
+      [
+       "Gedeactiveerd",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,1": [
+    [
+     "PROCESGEGEVENS",
+     [
+      [
+       "RETOURTEMPERATUUR",
+       "47,5°C"
+      ],
+      [
+       "AANVOERTEMPERATUUR",
+       "49,1°C"
+      ],
+      [
+       "VORSTBESCHERMINGSTEMP",
+       "54,8°C"
+      ],
+      [
+       "BUITENTEMPERATUUR",
+       "4,8°C"
+      ],
+      [
+       "VERDAMPER UITLAATLUCHTTEMPERATUUR",
+       "0,2°C"
+      ],
+      [
+       "VERDAMPERTEMPERATUUR",
+       "19,8°C"
+      ],
+      [
+       "INGANGSTEMPERATUUR COMPRESSOR",
+       "23,2°C"
+      ],
+      [
+       "TUSSENINJECTIETEMPERATUUR",
+       "42,5°C"
+      ],
+      [
+       "PERSGASTEMPERATUUR",
+       "75,8°C"
+      ],
+      [
+       "CONDENSORTEMPERATUUR",
+       "46,3°C"
+      ],
+      [
+       "OLIECARTERTEMPERATUUR",
+       "42,8°C"
+      ],
+      [
+       "DRUK LAGEDRUK",
+       "8,08bar"
+      ],
+      [
+       "DRUK GEMIDDELDE DRUK",
+       "8,19bar"
+      ],
+      [
+       "DRUK HOGEDRUK",
+       "29,30bar"
+      ],
+      [
+       "WP WATERDEBIET",
+       "0,0l/min"
+      ],
+      [
+       "SPANNING INVERTER",
+       "431,0V"
+      ],
+      [
+       "ACTUEEL TOERENTAL COMP",
+       "0Hz"
+      ],
+      [
+       "GEVRAAGD TOERENTAL COMP.",
+       "0Hz"
+      ],
+      [
+       "VENTILATORVERM REL",
+       "30%"
+      ],
+      [
+       "INVERTER POWER",
+       "0,0kW"
+      ]
+     ]
+    ],
+    [
+     "WARMTEHOEVEELHEID",
+     [
+      [
+       "VD VERWARMEN DAG",
+       "44,052KWh"
+      ],
+      [
+       "VD VERWARMEN TOTAAL",
+       "86,129MWh"
+      ],
+      [
+       "VD WARM WATER DAG",
+       "0,000KWh"
+      ],
+      [
+       "VD WARM WATER TOTAAL",
+       "13,657MWh"
+      ],
+      [
+       "NHZ VERWARMEN TOTAAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ WARM WATER TOTAAL",
+       "0,011MWh"
+      ]
+     ]
+    ],
+    [
+     "VERBRUIK",
+     [
+      [
+       "VD VERWARMEN DAG",
+       "10,654KWh"
+      ],
+      [
+       "VD VERWARMEN TOTAAL",
+       "22,231MWh"
+      ],
+      [
+       "VD WARM WATER DAG",
+       "0,000KWh"
+      ],
+      [
+       "VD WARM WATER TOTAAL",
+       "3,439MWh"
+      ]
+     ]
+    ],
+    [
+     "LOOPTIJD",
+     [
+      [
+       "VD VERWARMEN",
+       "8343h"
+      ],
+      [
+       "VD WARM WATER",
+       "1236h"
+      ],
+      [
+       "VD ONTDOOIEN",
+       "106h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "0h"
+      ],
+      [
+       "TIJD ONTDOOIEN",
+       "7min"
+      ],
+      [
+       "BEGIN ONTDOOIEN",
+       "1811"
+      ]
+     ]
+    ],
+    [
+     "AANT. KEREN STARTEN",
+     [
+      [
+       "COMPRESSOR",
+       "13731"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,2": [
+    [
+     "STATUS WARMTEPOMP",
+     [
+      [
+       "RESTSTILSTANDTIJD",
+       "5min"
+      ],
+      [
+       "NETVOEDING INVERTER",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,4": [
+    [
+     "ANALYSE WARMTEPOMP",
+     [
+      [
+       "GEVRAAGDE OVERVERHITTING",
+       "6,4K"
+      ],
+      [
+       "ACT OVERVERHITTING V",
+       "21,3K"
+      ],
+      [
+       "REGELAFWIJKING",
+       "14,9K"
+      ],
+      [
+       "P-FACTOR",
+       "1,00"
+      ],
+      [
+       "I-FACTOR",
+       "1,00"
+      ],
+      [
+       "D-FACTOR",
+       "1,00"
+      ],
+      [
+       "CORR OPENINGSGRAAD EXV",
+       "0,0%"
+      ],
+      [
+       "OPENINGSGRAAD EXV",
+       "0,0%"
+      ],
+      [
+       "GEVR. OVERVERHIT SG V-ZE",
+       "8,0K"
+      ],
+      [
+       "ACT OVERVERHIT SG V-ZE",
+       "42,6K"
+      ],
+      [
+       "P-FAKT ZE",
+       "1,61"
+      ],
+      [
+       "I-FAKT ZE",
+       "1,00"
+      ],
+      [
+       "D-FAKT ZE",
+       "1,00"
+      ],
+      [
+       "V OPENINGSGRAAD EXV ZE",
+       "7,0%"
+      ],
+      [
+       "OPENINGSGRAAD EXV ZE",
+       "0,0%"
+      ],
+      [
+       "ACT ONDERKOELING CONDENS",
+       "2,3K"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,7": [
+    [
+     "REGELAAR",
+     [
+      [
+       "SOFTWARE",
+       "449"
+      ],
+      [
+       "Softwarestand",
+       "11"
+      ]
+     ]
+    ],
+    [
+     "ISG",
+     [
+      [
+       "Major version",
+       "1"
+      ],
+      [
+       "Minor version",
+       "6"
+      ],
+      [
+       "Revision",
+       "6"
+      ],
+      [
+       "Build",
+       "0"
+      ]
+     ]
+    ]
    ]
   }
  }

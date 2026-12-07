@@ -383,3 +383,38 @@ class LanguageCaptureTests(TestCase):
 
         self.assertEqual(result[POWER_CONSUMPTION_KEY], 6.166)
         self.assertEqual(result[TOTAL_POWER_CONSUMPTION_KEY], 2115.0)
+
+
+class DutchTests(TestCase):
+    """Dutch ISG connect: process values, original sensors and version."""
+
+    def test_dutch(self) -> None:
+        from custom_components.stiebel_eltron_http.const import (  # noqa: PLC0415
+            DHW_TEMPERATURE_KEY,
+            OUTSIDE_TEMPERATURE_KEY,
+            TOTAL_POWER_CONSUMPTION_KEY,
+        )
+
+        device = DEVICES["wpm4_wpl25_isgconnect_nl"]
+        client = FakeClient(device)
+        result = asyncio.run(client.async_fetch_all())
+        self.assertEqual(result["medium_pressure"], 8.19)
+        self.assertEqual(result["hot_gas_temperature"], 75.8)
+        self.assertEqual(result["defrost_starts"], 1811.0)
+        self.assertEqual(result["remaining_standstill"], 5.0)
+        self.assertEqual(result["total_dhw_heating_energy"], 13657.0)
+        self.assertEqual(result["subcooling_condenser"], 2.3)
+        self.assertEqual(result[OUTSIDE_TEMPERATURE_KEY], 5.2)
+        self.assertEqual(result[DHW_TEMPERATURE_KEY], 39.5)
+        self.assertEqual(result[TOTAL_POWER_CONSUMPTION_KEY], 22231.0)
+        # ISG connect prints the versions in English whatever the UI language
+        page = render_page(device, "?s=2,7")
+        self.assertEqual(
+            client._extract_diagnosis_system(page)["sw_version"],  # noqa: SLF001
+            "1.6.6",
+        )
+
+    def test_french_status_page(self) -> None:
+        device = DEVICES["wpm4_wpla05_isgconnect_fr"]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertEqual(result["remaining_standstill"], 0.0)

@@ -173,18 +173,33 @@ def _to_kwh(value: float, unit: str) -> float | None:
     return None if factor is None else round(value * factor, 3)
 
 
-def detect_language(page_content: str) -> str | None:
-    """Return the ISG UI language as shown in its header (e.g. "DEUTSCH")."""
-    soup = bs4.BeautifulSoup(page_content, "html.parser")
+HTML_LANG_TO_LANGUAGE = {
+    "de": "DEUTSCH",
+    "en": "ENGLISH",
+    "fr": "FRANÇAIS",
+    "nl": "NEDERLANDS",
+}
+
+
+def language_from_soup(soup: bs4.BeautifulSoup) -> str | None:
+    """
+    Return the ISG UI language as shown in its header (e.g. "DEUTSCH").
+
+    Firmware without a language selector (v4.0.0) only sets ``<html lang>``.
+    The header wins: ISG connect keeps ``lang="de"`` in every language.
+    """
     div = soup.find("div", class_=LANGUAGE_DIV_CLASS)
     text = div.get_text(strip=True).upper() if div else ""
     if text:
         return text
     html = soup.find("html")
     lang_attr = str(html.get("lang", "")) if html else ""
-    return {"de": "DEUTSCH", "en": "ENGLISH", "fr": "FRANÇAIS", "nl": "NEDERLANDS"}.get(
-        lang_attr[:2].lower()
-    )
+    return HTML_LANG_TO_LANGUAGE.get(lang_attr[:2].lower())
+
+
+def detect_language(page_content: str) -> str | None:
+    """Return the ISG UI language of a page, see :func:`language_from_soup`."""
+    return language_from_soup(bs4.BeautifulSoup(page_content, "html.parser"))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -265,14 +280,13 @@ _HOURS = {
     "device_class": SensorDeviceClass.DURATION,
     "state_class": SensorStateClass.TOTAL_INCREASING,
 }
-_ENERGY_DAY = {
+_ENERGY = {
     "native_unit_of_measurement": UnitOfEnergy.KILO_WATT_HOUR,
     "device_class": SensorDeviceClass.ENERGY,
     "state_class": SensorStateClass.TOTAL_INCREASING,
     "energy": True,
     "table": "amount_of_heat",
 }
-_ENERGY_TOTAL = {**_ENERGY_DAY, "state_class": SensorStateClass.TOTAL_INCREASING}
 _KELVIN_DIFF = {
     "native_unit_of_measurement": UnitOfTemperature.KELVIN,
     "state_class": SensorStateClass.MEASUREMENT,
@@ -330,10 +344,10 @@ PROCESS_VALUE_DESCRIPTIONS: tuple[IsgValueDescription, ...] = (
     _d("evaporator_inlet_temperature", _INFO, **_TEMP),
     _d("expansion_valve_inlet_temperature", _INFO, **_TEMP, **_DIAG),
     # --- INFO > HEAT PUMP > AMOUNT OF HEAT / RUNTIME ------------------------
-    _d("dhw_heating_energy", _INFO, **_ENERGY_DAY),
-    _d("total_dhw_heating_energy", _INFO, **_ENERGY_TOTAL),
-    _d("total_booster_heating_energy", _INFO, **_ENERGY_TOTAL),
-    _d("total_booster_dhw_energy", _INFO, **_ENERGY_TOTAL),
+    _d("dhw_heating_energy", _INFO, **_ENERGY),
+    _d("total_dhw_heating_energy", _INFO, **_ENERGY),
+    _d("total_booster_heating_energy", _INFO, **_ENERGY),
+    _d("total_booster_dhw_energy", _INFO, **_ENERGY),
     _d("runtime_heating", _INFO, table="runtime", **_HOURS),
     _d("runtime_dhw", _INFO, table="runtime", **_HOURS),
     _d("runtime_defrost", _INFO, table="runtime", **_HOURS),

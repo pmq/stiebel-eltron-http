@@ -202,6 +202,10 @@ BINARY_SENSOR_ENTITY_DESCRIPTIONS = (
 )
 
 
+# All entities are updated by one coordinator, the platform itself does no I/O
+PARALLEL_UPDATES = 0
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: StiebelEltronHttpConfigEntry,
