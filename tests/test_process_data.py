@@ -299,7 +299,7 @@ class LanguageFallbackTests(TestCase):
         html = '<html lang="de"><body><table class="info"></table></body></html>'
         self.assertEqual(detect_language(html), "DEUTSCH")
         client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
-        self.assertEqual(client._extract_language_from_page_content(html), "DEUTSCH")  # noqa: SLF001
+        self.assertEqual(client._language_of(html), "DEUTSCH")  # noqa: SLF001
         self.assertIsNone(detect_language("<html><body></body></html>"))
 
 
@@ -517,3 +517,29 @@ class Wpm3iSystemPageTests(TestCase):
     def test_system_page(self) -> None:
         pages = discover_pages(render_page(DEVICES["wpm3i_isgweb"], "?s=1,0"))
         self.assertEqual(pages["diagnosis_system"], "/?s=2,1")
+
+
+class BootTests(TestCase):
+    """A booting ISG or heat pump manager shows incomplete pages."""
+
+    def test_menu_read_again_until_complete(self) -> None:
+        # WPM 3i: menu not readable at first, the WPM4 defaults are used
+        client = FakeClient(DEVICES["wpm3i_isgweb"], failing={"/?s=1,0"})
+        asyncio.run(client.async_fetch_all())
+        self.assertEqual(client.pages[PAGE_INFO_HEATPUMP], "/?s=1,1")
+        # menu readable again: the real page ids are used from now on
+        client.failing = set()
+        result = asyncio.run(client.async_fetch_all())
+        self.assertEqual(client.pages[PAGE_INFO_HEATPUMP], "/?s=1,2")
+        self.assertTrue(result)
+        client.requested.clear()
+        asyncio.run(client.async_fetch_all())
+        self.assertEqual(client.requested.count("/?s=1,0"), 1)  # no extra read
+
+    def test_incomplete_isg_version_is_unknown(self) -> None:
+        from custom_components.stiebel_eltron_http.isg_values import (  # noqa: PLC0415
+            extract_version,
+        )
+
+        tables = {"ISG": {"HAUPTVERSIONSNUMMER": "12", "NEBENVERSIONSNUMMER": "2"}}
+        self.assertIsNone(extract_version(tables, "DEUTSCH"))
