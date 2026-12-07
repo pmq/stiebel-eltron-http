@@ -60,7 +60,7 @@ TABLE_LABELS: dict[str, LabelMap] = {
         FR: ("CHAUFFAGE",),
         NL: ("VERWARMING",),
     },
-    "source": {DE: ("QUELLE",), NL: ("BRON",)},
+    "source": {DE: ("QUELLE",), EN: ("SOURCE",), NL: ("BRON",)},
     "dhw": {
         DE: ("WARMWASSER",),
         EN: ("DHW",),
@@ -85,7 +85,10 @@ TABLE_LABELS: dict[str, LabelMap] = {
         FR: ("ETAT POMPE A CHALEUR",),
         NL: ("STATUS WARMTEPOMP",),
     },
-    "operating_status": {DE: ("BETRIEBSSTATUS",), EN: ("OPERATING MODE",)},
+    "operating_status": {
+        DE: ("BETRIEBSSTATUS",),
+        EN: ("OPERATING MODE", "OPERATING STATUS"),
+    },
     "energy_management": {
         DE: ("ENERGIEMANAGEMENT",),
         EN: ("ENERGIEMANAGEMENT",),
@@ -98,11 +101,13 @@ TABLE_LABELS: dict[str, LabelMap] = {
         DE: ("STROMVERBRAUCH",),
         EN: ("POWER CONSUMPTION",),
         FR: ("CONSOMMATION D\u2019ÉLECTRICITÉ", "CONSOMMATION D'ÉLECTRICITÉ"),
+        NL: ("STROOMVERBRUIK",),
     },
     "balance_efficiency": {
         DE: ("EFFIZIENZ",),
         EN: ("EFFICIENCY",),
         FR: ("EFFICACITÉ",),
+        NL: ("EFFICIËNTIE",),
     },
 }
 
@@ -165,13 +170,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     "power_consumption_dhw": {
         DE: ("VD WARMWASSER TAG",),
         EN: ("VD DHW DAY",),
-        FR: ("COMP. ECS JOUR",),
+        FR: ("COMP. ECS JOUR", "COMP. CH. EAU JOUR"),
         NL: ("VD WARM WATER DAG",),
     },
     "total_power_consumption_dhw": {
         DE: ("VD WARMWASSER SUMME",),
         EN: ("VD DHW TOTAL",),
-        FR: ("COMP. ECS TOTAL",),
+        FR: ("COMP. ECS TOTAL", "COMP. CH. EAU TOTAL"),
         NL: ("VD WARM WATER TOTAAL",),
     },
     "flow_temperature": {
@@ -246,12 +251,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "source_pressure": {
         DE: ("WÄRMEQUELLENDRUCK", "QUELLENDRUCK"),
-        EN: ("HEAT SOURCE PRESSURE",),
+        EN: ("HEAT SOURCE PRESSURE", "SOURCE PRESSURE"),
         FR: ("PRESSION SOURCE",),
         NL: ("DRUK BRON", "BRONDRUK"),
     },
     "source_temperature": {
         DE: ("QUELLENTEMPERATUR",),
+        EN: ("SOURCE TEMPERATURE",),
         NL: ("BRONTEMPERATUUR",),
     },
     "hp_flow_temperature": {
@@ -275,6 +281,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "evaporator_exhaust_air_temperature": {
         DE: ("VERDAMPFER FORTLUFTTEMPERATUR",),
         EN: ("EVAPORATOR EXHAUST AIR TEMPERATURE",),
+        FR: ("ÉVAPORATEUR TEMPÉRATURE DE L\u2019AIR REJ.",),
         NL: ("VERDAMPER UITLAATLUCHTTEMPERATUUR",),
     },
     "compressor_inlet_temperature": {
@@ -286,6 +293,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "intermediate_injection_temperature": {
         DE: ("ZWISCHENEINSPRITZUNGSTEMP",),
         EN: ("INTERMEDIATE INJ TEMP",),
+        FR: ("TEMPERATURE INJECT. INTER",),
         NL: ("TUSSENINJECTIETEMPERATUUR",),
     },
     "hot_gas_temperature": {
@@ -315,6 +323,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "medium_pressure": {
         DE: ("DRUCK MITTELDRUCK",),
         EN: ("MEAN PRESSURE",),
+        FR: ("PRESSION MOY. PRESSION",),
         NL: ("DRUK GEMIDDELDE DRUK",),
     },
     "high_pressure": {
@@ -366,13 +375,13 @@ ROW_LABELS: dict[str, LabelMap] = {
     "dhw_heating_energy": {
         DE: ("VD WARMWASSER TAG",),
         EN: ("VD DHW DAY",),
-        FR: ("COMP. ECS JOUR",),
+        FR: ("COMP. ECS JOUR", "COMP. CH. EAU JOUR"),
         NL: ("VD WARM WATER DAG",),
     },
     "total_dhw_heating_energy": {
         DE: ("VD WARMWASSER SUMME",),
         EN: ("VD DHW TOTAL",),
-        FR: ("COMP. ECS TOTAL",),
+        FR: ("COMP. ECS TOTAL", "COMP. CH. EAU TOTAL"),
         NL: ("VD WARM WATER TOTAAL",),
     },
     "total_booster_heating_energy": {
@@ -384,7 +393,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "total_booster_dhw_energy": {
         DE: ("NHZ WARMWASSER SUMME",),
         EN: ("NHZ DHW TOTAL",),
-        FR: ("NHZ ECS TOTAL",),
+        FR: ("NHZ ECS TOTAL", "EL. CH. EAU N. TOTAL"),
         NL: ("NHZ WARM WATER TOTAAL",),
     },
     "runtime_heating": {
@@ -455,7 +464,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "return_temperature_actual": {
         DE: ("RÜCKLAUFISTTEMPERATUR WP", "RÜCKLAUFISTTEMPERATUR"),
-        EN: ("ACTUAL RETURN TEMPERATURE WP",),
+        EN: ("ACTUAL RETURN TEMPERATURE WP", "ACTUAL RETURN TEMPERATURE"),
         FR: ("TEMP. REELLE RETOUR PAC",),
         NL: ("ACTUELE RETOURTEMPERATUUR WP", "ACTUELE RETOURTEMPERATUUR"),
     },
@@ -497,7 +506,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "remaining_standstill": {
         DE: ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND"),
-        EN: ("REST IDLE TIME",),
+        EN: ("REST IDLE TIME", "REMAINING IDLE TIME"),
         FR: ("TEMPS D\u2019ARRÊT RESTANT",),
         NL: ("RESTSTILSTANDTIJD", "RESTSTILSTAND"),
     },
@@ -552,107 +561,128 @@ ROW_LABELS: dict[str, LabelMap] = {
     "superheat_ze_target": {
         DE: ("SOLL-ÜBERHITZUNG SG V-ZE",),
         EN: ("SET SUPERHTG SG V ZE",),
+        FR: ("CONS SURCH ASP C-INJ INT",),
         NL: ("GEVR. OVERVERHIT SG V-ZE",),
     },
     "superheat_ze_actual": {
         DE: ("IST-ÜBERHITZUNG SG V-ZE",),
         EN: ("ACTUAL SUPERHTG SG V ZE",),
+        FR: ("SURCH REEL ASP. C-INJ INT",),
         NL: ("ACT OVERVERHIT SG V-ZE",),
     },
     "exv_ze_opening": {
         DE: ("ÖFFUNGSGRAD EXV ZE",),
         EN: ("OPENING EXV ZE",),
+        FR: ("DEG. OUV. DET. INJ. INTER",),
         NL: ("OPENINGSGRAAD EXV ZE",),
     },
     "heat_heating_24h": {
         DE: ("HEIZEN 1-24 H",),
         EN: ("HEATING 1-24 H",),
         FR: ("CHAUFFAGE 1-24 H",),
+        NL: ("VERWARMEN 1-24 H",),
     },
     "heat_heating_12m": {
         DE: ("HEIZEN 1-12 M",),
         EN: ("HEATING 1-12 M",),
         FR: ("CHAUFFAGE 1-12 M",),
+        NL: ("VERWARMEN 1-12 M",),
     },
     "heat_heating_prev_12m": {
         DE: ("HEIZEN 13-24 M",),
         EN: ("HEATING 13-24 M",),
         FR: ("CHAUFFAGE 13-24 M",),
+        NL: ("VERWARMEN 13-24 M",),
     },
     "heat_dhw_24h": {
         DE: ("WARMWASSER 1-24 H",),
         EN: ("DHW 1-24 H",),
         FR: ("EAU CHAUDE SANITAIRE 1-24 H",),
+        NL: ("WARM WATER 1-24 H",),
     },
     "heat_dhw_12m": {
         DE: ("WARMWASSER 1-12 M",),
         EN: ("DHW 1-12 M",),
         FR: ("EAU CHAUDE SANITAIRE 1-12 M",),
+        NL: ("WARM WATER 1-12 M",),
     },
     "heat_dhw_prev_12m": {
         DE: ("WARMWASSER 13-24 M",),
         EN: ("DHW 13-24 M",),
         FR: ("EAU CHAUDE SANITAIRE 13-24 M",),
+        NL: ("WARM WATER 13-24 M",),
     },
     "consumption_heating_24h": {
         DE: ("HEIZEN 1-24 H",),
         EN: ("HEATING 1-24 H",),
         FR: ("CHAUFFAGE 1-24 H",),
+        NL: ("VERWARMEN 1-24 H",),
     },
     "consumption_heating_12m": {
         DE: ("HEIZEN 1-12 M",),
         EN: ("HEATING 1-12 M",),
         FR: ("CHAUFFAGE 1-12 M",),
+        NL: ("VERWARMEN 1-12 M",),
     },
     "consumption_heating_prev_12m": {
         DE: ("HEIZEN 13-24 M",),
         EN: ("HEATING 13-24 M",),
         FR: ("CHAUFFAGE 13-24 M",),
+        NL: ("VERWARMEN 13-24 M",),
     },
     "consumption_dhw_24h": {
         DE: ("WARMWASSER 1-24 H",),
         EN: ("DHW 1-24 H",),
         FR: ("EAU CHAUDE SANITAIRE 1-24 H",),
+        NL: ("WARM WATER 1-24 H",),
     },
     "consumption_dhw_12m": {
         DE: ("WARMWASSER 1-12 M",),
         EN: ("DHW 1-12 M",),
         FR: ("EAU CHAUDE SANITAIRE 1-12 M",),
+        NL: ("WARM WATER 1-12 M",),
     },
     "consumption_dhw_prev_12m": {
         DE: ("WARMWASSER 13-24 M",),
         EN: ("DHW 13-24 M",),
         FR: ("EAU CHAUDE SANITAIRE 13-24 M",),
+        NL: ("WARM WATER 13-24 M",),
     },
     "efficiency_heating_24h": {
         DE: ("HEIZEN 1-24 H",),
         EN: ("HEATING 1-24 H",),
         FR: ("CHAUFFAGE 1-24 H",),
+        NL: ("VERWARMEN 1-24 H",),
     },
     "efficiency_heating_12m": {
         DE: ("HEIZEN 1-12 M",),
         EN: ("HEATING 1-12 M",),
         FR: ("CHAUFFAGE 1-12 M",),
+        NL: ("VERWARMEN 1-12 M",),
     },
     "efficiency_heating_prev_12m": {
         DE: ("HEIZEN 13-24 M",),
         EN: ("HEATING 13-24 M",),
         FR: ("CHAUFFAGE 13-24 M",),
+        NL: ("VERWARMEN 13-24 M",),
     },
     "efficiency_dhw_24h": {
         DE: ("WARMWASSER 1-24 H",),
         EN: ("DHW 1-24 H",),
         FR: ("EAU CHAUDE SANITAIRE 1-24 H",),
+        NL: ("WARM WATER 1-24 H",),
     },
     "efficiency_dhw_12m": {
         DE: ("WARMWASSER 1-12 M",),
         EN: ("DHW 1-12 M",),
         FR: ("EAU CHAUDE SANITAIRE 1-12 M",),
+        NL: ("WARM WATER 1-12 M",),
     },
     "efficiency_dhw_prev_12m": {
         DE: ("WARMWASSER 13-24 M",),
         EN: ("DHW 13-24 M",),
         FR: ("EAU CHAUDE SANITAIRE 13-24 M",),
+        NL: ("WARM WATER 13-24 M",),
     },
     "heating_mode": {
         DE: ("HEIZEN",),
@@ -666,7 +696,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "buffer_charging_pump_1": {
         DE: ("PUFFERLADEPUMPE 1", "PUFFERLADEPUMPE"),
-        EN: ("BUFFER CHARGING PUMP 1",),
+        EN: ("BUFFER CHARGING PUMP 1", "BUFFER CHARGING PUMP"),
         FR: ("CIRCULAT. PAC-TAMPON 1",),
         NL: ("BUFFERPOMP 1", "BUFFERPOMP"),
     },
@@ -690,10 +720,12 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "dhw_mode": {
         DE: ("WARMWASSERBETRIEB",),
+        EN: ("DHW MODE",),
         NL: ("WARMWATERBEDRIJF",),
     },
     "dhw_valve": {
         DE: ("WARMWASSERVENTIL",),
+        EN: ("DHW VALVE",),
         NL: ("WARMWATERVENTIEL",),
     },
 }

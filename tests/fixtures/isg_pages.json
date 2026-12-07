@@ -5544,5 +5544,339 @@
    ]
   },
   "_language": "NEDERLANDS"
+ },
+ "wpm3i_isgweb_en": {
+  "_device": "WPF 16 (brine/water), WPM 3i, ISG web, v12.2.3 - English",
+  "nav": [
+   [
+    "ENGLISH",
+    "?s=5,4"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "ANLAGE",
+    "?s=1,0"
+   ],
+   [
+    "WÄRMEPUMPE",
+    "?s=1,2"
+   ],
+   [
+    "LIZENZBESTIMMUNGEN",
+    "?s=1,4"
+   ],
+   [
+    "NUTZUNGS- UND DATENSCHUTZRICHTLINIE",
+    "?s=1,5"
+   ],
+   [
+    "BEDIENUNG UND INSTALLATION",
+    "?s=1,6"
+   ],
+   [
+    "ANLAGE",
+    "?s=2,0"
+   ],
+   [
+    "SYSTEM",
+    "?s=2,1"
+   ],
+   [
+    "EREIGNISLISTE",
+    "?s=2,3"
+   ],
+   [
+    "HEIZPROGRAMM",
+    "?s=3,0"
+   ],
+   [
+    "HEIZEN",
+    "?s=4,0"
+   ],
+   [
+    "Netzwerk",
+    "?s=5,0"
+   ],
+   [
+    "SPRACHE",
+    "?s=5,4"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "HEATING",
+     [
+      [
+       "OUTSIDE TEMPERATURE",
+       "5,9°C"
+      ],
+      [
+       "ACTUAL TEMPERATURE HK 1",
+       "39,4°C"
+      ],
+      [
+       "SET TEMPERATURE HK 1",
+       "45,2°C"
+      ],
+      [
+       "ACTUAL FLOW TEMPERATURE WP",
+       "48,6°C"
+      ],
+      [
+       "ACTUAL FLOW TEMPERATURE NHZ",
+       "48,8°C"
+      ],
+      [
+       "ACTUAL RETURN TEMPERATURE",
+       "43,2°C"
+      ],
+      [
+       "ACTUAL BUFFER TEMPERATURE",
+       "39,4°C"
+      ],
+      [
+       "SET BUFFER TEMPERATURE",
+       "45,2°C"
+      ],
+      [
+       "HEATING PRESSURE",
+       "1,74bar"
+      ],
+      [
+       "FLOW RATE",
+       "50,52l/min"
+      ],
+      [
+       "SYSTEM FROST PROTECTION",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "DHW",
+     [
+      [
+       "ACTUAL TEMPERATURE",
+       "44,7°C"
+      ],
+      [
+       "SET TEMPERATURE",
+       "46,4°C"
+      ],
+      [
+       "FLOW RATE",
+       "50,52l/min"
+      ]
+     ]
+    ],
+    [
+     "ENERGY MANAGEMENT",
+     [
+      [
+       "Disabled",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "SOURCE",
+     [
+      [
+       "SOURCE TEMPERATURE",
+       "7,5°C"
+      ],
+      [
+       "SOURCE PRESSURE",
+       "1,17bar"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,2": [
+    [
+     "AMOUNT OF HEAT",
+     [
+      [
+       "VD HEATING DAY",
+       "169,832kWh"
+      ],
+      [
+       "VD HEATING TOTAL",
+       "196,819MWh"
+      ],
+      [
+       "VD DHW DAY",
+       "19,200kWh"
+      ],
+      [
+       "VD DHW TOTAL",
+       "65,165MWh"
+      ],
+      [
+       "NHZ HEATING TOTAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ DHW TOTAL",
+       "0,000MWh"
+      ]
+     ]
+    ],
+    [
+     "POWER CONSUMPTION",
+     [
+      [
+       "VD HEATING DAY",
+       "52,849kWh"
+      ],
+      [
+       "VD HEATING TOTAL",
+       "51,859MWh"
+      ],
+      [
+       "VD DHW DAY",
+       "6,517kWh"
+      ],
+      [
+       "VD DHW TOTAL",
+       "18,809MWh"
+      ]
+     ]
+    ],
+    [
+     "RUNTIME",
+     [
+      [
+       "VD HEATING",
+       "9494h"
+      ],
+      [
+       "VD DHW",
+       "3127h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "69h"
+      ]
+     ]
+    ],
+    [
+     "STARTS",
+     [
+      [
+       "COMPRESSOR",
+       "46899"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,0": [
+    [
+     "OPERATING STATUS",
+     [
+      [
+       "HEATING CIRCUIT 1 PUMP",
+       "IMG:on"
+      ],
+      [
+       "DHW MODE",
+       "IMG:on"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "STATUS",
+     [
+      [
+       "SOURCE PUMP",
+       "IMG:on"
+      ],
+      [
+       "BUFFER CHARGING PUMP",
+       "IMG:on"
+      ],
+      [
+       "DHW VALVE",
+       "IMG:on"
+      ],
+      [
+       "VERDICHTERSCHUETZ",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "REMAINING IDLE TIME",
+     [
+      [
+       "REMAINING IDLE TIME",
+       "0min"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,1": [
+    [
+     "CONTROLLER",
+     [
+      [
+       "WPM 3i",
+       "IMG:on"
+      ],
+      [
+       "SOFTWARE",
+       "6"
+      ]
+     ]
+    ],
+    [
+     "ISG",
+     [
+      [
+       "MAJOR",
+       "12"
+      ],
+      [
+       "MINOR",
+       "2"
+      ],
+      [
+       "REVISION",
+       "3"
+      ],
+      [
+       "BUILDNUMMER",
+       "260"
+      ]
+     ]
+    ],
+    [
+     "CAN-STATUS",
+     [
+      [
+       "OK",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ]
+  },
+  "_language": "ENGLISH"
  }
 }
