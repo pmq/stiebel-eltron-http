@@ -15,9 +15,6 @@ Contributing a language: download the diagnostics of the integration
 "unknown_labels" lists every label the integration did not recognise. Add the
 matching entries below, together with a fixture in tests/fixtures.
 
-Labels of the original sensors come from the former FIELDS_I18N table; the
-FRANÇAIS status labels there were placeholders and are left out.
-
 Status: DEUTSCH verified on WPM4 (ISG web v12.2.3, ISG connect) and WPM 3i.
 ENGLISH (ISG web) and FRANÇAIS (ISG connect 1.6.06) verified on WPL-A heat pumps,
 NEDERLANDS on a WPL 25 A (ISG connect); DHW labels in EN/FR still need captures.

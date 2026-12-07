@@ -10,8 +10,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONTROLLER_VERSION_KEY, MAC_ADDRESS_KEY, SW_VERSION_KEY
-from .coordinator import StiebelEltronHttpDataUpdateCoordinator
+from .const import MAC_ADDRESS_KEY, SW_VERSION_KEY
+from .coordinator import StiebelEltronHttpDataUpdateCoordinator, controller_label
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -51,13 +51,9 @@ class StiebelEltronHttpEntity(
             # A user-given name (e.g. the site) keeps several ISGs apart and
             # yields readable entity IDs; default unchanged for existing setups
             name=entry.data.get(CONF_NAME) or "Stiebel Eltron ISG",
-            sw_version=coordinator.device_data.get(SW_VERSION_KEY, "-"),
+            sw_version=coordinator.device_data.get(SW_VERSION_KEY),
             # software of the heat pump manager (WPM), e.g. "WPM 449.11"
-            hw_version=(
-                f"WPM {coordinator.device_data[CONTROLLER_VERSION_KEY]}"
-                if CONTROLLER_VERSION_KEY in coordinator.device_data
-                else None
-            ),
+            hw_version=controller_label(coordinator.device_data),
         )
 
     @property

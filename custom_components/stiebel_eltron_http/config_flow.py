@@ -7,21 +7,15 @@ from urllib.parse import urlsplit
 
 import aiohttp
 import voluptuous as vol
-from homeassistant import config_entries
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PASSWORD, CONF_USERNAME
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
-
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-
-    from homeassistant.config_entries import ConfigFlowResult
-
-from homeassistant.helpers.aiohttp_client import async_create_clientsession
-from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.ssdp import (
     ATTR_UPNP_FRIENDLY_NAME,
     ATTR_UPNP_PRESENTATION_URL,
@@ -31,6 +25,9 @@ from homeassistant.helpers.service_info.ssdp import (
 from slugify import slugify
 
 from .const import DOMAIN, LOGGER, MAC_ADDRESS_KEY
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 from .scrapper import (
     StiebelEltronScrapingClient,
     StiebelEltronScrapingClientAuthenticationError,
@@ -39,7 +36,7 @@ from .scrapper import (
 )
 
 
-class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
     """Config flow for Stiebel Eltron ISG without Modbus."""
 
     VERSION = 1
@@ -51,7 +48,7 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self,
         user_input: dict | None = None,
-    ) -> config_entries.ConfigFlowResult:
+    ) -> ConfigFlowResult:
         """Handle a flow initialized by the user."""
         errors: dict[str, str] = {}
 
@@ -79,16 +76,7 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(
-                    {
-                        vol.Required(CONF_HOST): str,
-                        vol.Optional(CONF_NAME): str,
-                        vol.Optional(CONF_USERNAME): str,
-                        vol.Optional(CONF_PASSWORD): TextSelector(
-                            TextSelectorConfig(type=TextSelectorType.PASSWORD)
-                        ),
-                    },
-                ),
+                _host_schema(with_name=True),
                 {**self.config, **(user_input or {})},
             ),
             errors=errors,
@@ -96,14 +84,14 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
-    ) -> config_entries.ConfigFlowResult:
+    ) -> ConfigFlowResult:
         """Start a reauthentication: the ISG asks for (new) credentials."""
         self.config[CONF_HOST] = entry_data[CONF_HOST]
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self, user_input: dict | None = None
-    ) -> config_entries.ConfigFlowResult:
+    ) -> ConfigFlowResult:
         """Ask for the ISG user name and password."""
         errors: dict[str, str] = {}
         entry = self._get_reauth_entry()
@@ -124,7 +112,7 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reconfigure(
         self, user_input: dict | None = None
-    ) -> config_entries.ConfigFlowResult:
+    ) -> ConfigFlowResult:
         """Change host or login of an existing ISG."""
         errors: dict[str, str] = {}
         entry = self._get_reconfigure_entry()
@@ -149,15 +137,7 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(
-                    {
-                        vol.Required(CONF_HOST): str,
-                        vol.Optional(CONF_USERNAME): str,
-                        vol.Optional(CONF_PASSWORD): TextSelector(
-                            TextSelectorConfig(type=TextSelectorType.PASSWORD)
-                        ),
-                    }
-                ),
+                _host_schema(with_name=False),
                 {
                     CONF_HOST: entry.data[CONF_HOST],
                     CONF_USERNAME: entry.data.get(CONF_USERNAME),
@@ -170,11 +150,13 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         self, host: str, credentials: dict[str, str]
     ) -> tuple[dict[str, str], str]:
         """Connect, log in if needed and read the MAC address."""
+        # a session of its own for this check, with the login cookie
+        session = async_create_clientsession(
+            self.hass, auto_cleanup=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+        )
         client = StiebelEltronScrapingClient(
             host=host,
-            session=async_create_clientsession(
-                self.hass, cookie_jar=aiohttp.CookieJar(unsafe=True)
-            ),
+            session=session,
             username=credentials.get(CONF_USERNAME),
             password=credentials.get(CONF_PASSWORD),
         )
@@ -191,6 +173,8 @@ class StiebelEltronIsgHttpFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         except StiebelEltronScrapingClientError as exception:
             LOGGER.exception(exception)
             return {"base": "unknown"}, ""
+        finally:
+            await session.close()
         if not mac_address:
             LOGGER.error("Could not retrieve the MAC address of the ISG")
             return {"base": "unknown"}, ""
@@ -247,3 +231,15 @@ def _credentials_schema(username: str | None) -> vol.Schema:
             ),
         }
     )
+
+
+def _host_schema(*, with_name: bool) -> vol.Schema:
+    """Form for the address (and name) of the ISG and its optional login."""
+    fields: dict[Any, Any] = {vol.Required(CONF_HOST): str}
+    if with_name:
+        fields[vol.Optional(CONF_NAME)] = str
+    fields[vol.Optional(CONF_USERNAME)] = str
+    fields[vol.Optional(CONF_PASSWORD)] = TextSelector(
+        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+    )
+    return vol.Schema(fields)

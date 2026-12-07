@@ -82,12 +82,23 @@ value has been shown by the ISG; while the ISG hides the row (component off
 or not present), the entity reports *unknown*. Expert values from
 *Heat pump analysis* are diagnostic entities and disabled by default.
 
+After a power cut the ISG fills its pages step by step while the heat pump
+manager boots; values come back one after another within a few minutes. The
+device page shows the ISG software as *Firmware* and the heat pump manager
+software as *Hardware* (e.g. `WPM 449.11`); both are read again every few
+hours.
+
 ### ISG languages
 
 Entity names are translated (EN, DE, NL, FR). The labels of the ISG web UI
 are mapped per language in `isg_labels.py`. If your ISG runs in a language
 whose labels are still missing, download the diagnostics of the device: the
 section `unknown_labels` lists the labels to add. Contributions welcome.
+
+German is verified on all supported models. English, French and Dutch are
+verified on air source heat pumps (WPL-A, WPL 25 A); the rows only brine
+heat pumps show (heat source, heating pressure, dew point, ...) still need
+captures in these languages.
 
 ## Screenshots
 ![All sensors](./screenshots/device.png)

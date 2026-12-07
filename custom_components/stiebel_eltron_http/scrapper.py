@@ -25,23 +25,20 @@ from .const import (
 from .isg_values import (
     DEFAULT_PAGES,
     PAGE_DIAGNOSIS_SYSTEM,
+    PAGE_INFO_HEATPUMP,
     PAGE_INFO_SYSTEM,
     PageTables,
+    detect_language,
     discover_pages,
     extract_controller_version,
     extract_values,
     extract_version,
-    language_from_soup,
     parse_tables,
 )
 
 
 class StiebelEltronScrapingClientError(Exception):
     """Exception to indicate a general scraping error."""
-
-    def __init__(self, message: str) -> None:
-        """Initialize with an explanation message."""
-        super().__init__(message)
 
 
 class StiebelEltronScrapingClientCommunicationError(
@@ -100,8 +97,9 @@ class StiebelEltronScrapingClient:
         self._session = session
         self._username = username
         self._password = password
-        self._login_lock = asyncio.Lock()
         self._pages: dict[str, str] | None = None
+        # None: menu not read yet, False: read while incomplete (booting ISG)
+        self._pages_complete: bool | None = None
         # kept for diagnostics
         self.language: str | None = None
         self.last_tables: dict[str, PageTables] = {}
@@ -118,7 +116,7 @@ class StiebelEltronScrapingClient:
         LOGGER.debug(
             "Connection test to %s successful, found language '%s'",
             self._host,
-            self._extract_language_from_page_content(response),
+            self._language_of(response),
         )
         return response
 
@@ -132,7 +130,7 @@ class StiebelEltronScrapingClient:
 
     async def async_get_versions(self) -> dict[str, Any]:
         """Retrieve ISG and heat pump manager software from Diagnosis > System."""
-        if self._pages is None:
+        if not self._pages_complete:
             await self.async_discover_pages()
         path = (self._pages or {}).get(PAGE_DIAGNOSIS_SYSTEM, DIAGNOSIS_SYSTEM_PATH)
         return self._extract_diagnosis_system(await self._get(path))
@@ -143,17 +141,25 @@ class StiebelEltronScrapingClient:
 
         Menu ids differ between controller generations (WPM4 vs. WPM 3i), see
         :func:`discover_pages`. Falls back to the WPM4 defaults on errors.
+        While the ISG or the heat pump manager is still booting the menu can be
+        incomplete; the menu is then read again on the next update.
         """
         try:
-            self._pages = discover_pages(await self._get(INFO_SYSTEM_PATH))
+            pages = discover_pages(await self._get(INFO_SYSTEM_PATH))
         except StiebelEltronScrapingClientAuthenticationError:
             raise
         except StiebelEltronScrapingClientError as exception:
-            LOGGER.warning(
+            LOGGER.debug(
                 "Could not read ISG menu, using default page ids: %s", exception
             )
-            self._pages = dict(DEFAULT_PAGES)
+            pages = {}
 
+        self._pages_complete = PAGE_INFO_HEATPUMP in pages
+        if self._pages_complete:
+            self._pages = pages
+        else:
+            LOGGER.debug("ISG menu incomplete, reading it again on next update")
+            self._pages = self._pages or {**DEFAULT_PAGES, **pages}
         LOGGER.debug("Using ISG pages: %s", self._pages)
         return self._pages
 
@@ -164,7 +170,7 @@ class StiebelEltronScrapingClient:
         Every page is fetched once. A page that fails to load or parse only
         drops its own values; the update fails only if no page could be read.
         """
-        if self._pages is None:
+        if not self._pages_complete:
             await self.async_discover_pages()
         pages = self._pages or DEFAULT_PAGES
 
@@ -194,7 +200,7 @@ class StiebelEltronScrapingClient:
                 LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
 
         first_page = responses.get(PAGE_INFO_SYSTEM) or next(iter(responses.values()))
-        self.language = self._extract_language_from_page_content(first_page)
+        self.language = self._language_of(first_page)
         self.last_tables = tables
 
         result = extract_values(tables, self.language)
@@ -220,13 +226,12 @@ class StiebelEltronScrapingClient:
         if not self._username or not self._password:
             msg = "The ISG requires a login, but no user name and password are set"
             raise StiebelEltronScrapingClientAuthenticationError(msg)
-        async with self._login_lock:
-            LOGGER.debug("Logging in to the ISG at %s", self._host)
-            await self._api_wrapper(
-                method="POST",
-                url=url,
-                form={"make": "send", "user": self._username, "pass": self._password},
-            )
+        LOGGER.debug("Logging in to the ISG at %s", self._host)
+        await self._api_wrapper(
+            method="POST",
+            url=url,
+            form={"make": "send", "user": self._username, "pass": self._password},
+        )
 
     def _check_title(self, response: str) -> None:
         """Check if the title matches the expected."""
@@ -241,31 +246,26 @@ class StiebelEltronScrapingClient:
         if not (EXPECTED_HTML_TITLE in title or EXPECTED_TECALOR_HTML_TITLE in title):
             raise StiebelEltronScrapingClientError(title)
 
-    def _extract_language_from_page_content(self, page_content: str) -> str:
-        """Extract the language from the HTML response."""
-        soup = bs4.BeautifulSoup(page_content, "html.parser")
-        return self._extract_language(soup)
-
-    def _extract_language(self, soup: bs4.BeautifulSoup) -> str:
-        """Extract the ISG UI language, defaulting to English."""
-        language = language_from_soup(soup)
+    @staticmethod
+    def _language_of(page_content: str) -> str:
+        """Return the ISG UI language of a page, defaulting to English."""
+        language = detect_language(page_content)
         if language is None:
             LOGGER.warning("Could not detect the ISG language, defaulting to English")
             return "ENGLISH"
         return language
 
-    def _extract_diagnosis_system(self, response: str) -> dict:
+    def _extract_diagnosis_system(self, response: str) -> dict[str, str]:
         """Extract ISG and heat pump manager software from Diagnosis > System."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
         tables = parse_tables(response)
         result = {}
-        if version := extract_version(tables, self._extract_language(soup)):
+        if version := extract_version(tables, self._language_of(response)):
             result[SW_VERSION_KEY] = version
         if controller := extract_controller_version(tables):
             result[CONTROLLER_VERSION_KEY] = controller
         return result
 
-    def _extract_profile_network(self, response: str) -> dict:
+    def _extract_profile_network(self, response: str) -> dict[str, str]:
         """Extract the interesting values from the Profile > Network page."""
         soup = bs4.BeautifulSoup(response, "html.parser")
         result = {}
@@ -297,18 +297,21 @@ class StiebelEltronScrapingClient:
         method: str,
         url: str,
         form: dict[str, str] | None = None,
-    ) -> Any:
-        """Get information from the API."""
+    ) -> str:
+        """Request a page of the ISG and return its HTML."""
         try:
             headers = {"User-Agent": "StiebelEltronScrapingClient/1.0"}
 
-            async with asyncio.timeout(HTTP_CONNECTION_TIMEOUT):
-                response = await self._session.request(
+            async with (
+                asyncio.timeout(HTTP_CONNECTION_TIMEOUT),
+                # context manager: the connection is released on errors too
+                self._session.request(
                     method=method,
                     url=url,
                     headers=headers,
                     data=form,
-                )
+                ) as response,
+            ):
                 _verify_response_or_raise(response)
                 return await response.text(encoding="utf-8", errors="replace")
 

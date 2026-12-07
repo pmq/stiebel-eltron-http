@@ -209,13 +209,14 @@ HTML_LANG_TO_LANGUAGE = {
 }
 
 
-def language_from_soup(soup: bs4.BeautifulSoup) -> str | None:
+def detect_language(page_content: str) -> str | None:
     """
     Return the ISG UI language as shown in its header (e.g. "DEUTSCH").
 
     Firmware without a language selector (v4.0.0) only sets ``<html lang>``.
     The header wins: ISG connect keeps ``lang="de"`` in every language.
     """
+    soup = bs4.BeautifulSoup(page_content, "html.parser")
     div = soup.find("div", class_=LANGUAGE_DIV_CLASS)
     text = div.get_text(strip=True).upper() if div else ""
     if text:
@@ -223,11 +224,6 @@ def language_from_soup(soup: bs4.BeautifulSoup) -> str | None:
     html = soup.find("html")
     lang_attr = str(html.get("lang", "")) if html else ""
     return HTML_LANG_TO_LANGUAGE.get(lang_attr[:2].lower())
-
-
-def detect_language(page_content: str) -> str | None:
-    """Return the ISG UI language of a page, see :func:`language_from_soup`."""
-    return language_from_soup(bs4.BeautifulSoup(page_content, "html.parser"))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -566,7 +562,9 @@ def extract_version(tables: PageTables, language: str | None) -> str | None:
     for part in ("major", "minor", "revision"):
         labels = candidates(VERSION_LABELS[part], language)
         value = next((rows[lbl.upper()] for lbl in labels if lbl.upper() in rows), None)
-        parts.append(str(value) if value is not None else "None")
+        if value is None:
+            return None  # e.g. ISG still booting; read again later
+        parts.append(str(value))
     return ".".join(parts)
 
 
