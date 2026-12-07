@@ -3,10 +3,12 @@
         "step": {
             "user": {
                 "data": {
-                    "host": "Host"
+                    "host": "Host",
+                    "name": "Name"
                 },
                 "data_description": {
-                    "host": "The hostname or IP address of your Stiebel Eltron ISG device."
+                    "host": "The hostname or IP address of your Stiebel Eltron ISG device.",
+                    "name": "Optional name for this heat pump, e.g. the site. Used for the device and entity IDs."
                 }
             }
         },

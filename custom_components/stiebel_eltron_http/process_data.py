@@ -178,7 +178,13 @@ def detect_language(page_content: str) -> str | None:
     soup = bs4.BeautifulSoup(page_content, "html.parser")
     div = soup.find("div", class_=LANGUAGE_DIV_CLASS)
     text = div.get_text(strip=True).upper() if div else ""
-    return text or None
+    if text:
+        return text
+    html = soup.find("html")
+    lang_attr = str(html.get("lang", "")) if html else ""
+    return {"de": "DEUTSCH", "en": "ENGLISH", "fr": "FRANÇAIS", "nl": "NEDERLANDS"}.get(
+        lang_attr[:2].lower()
+    )
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -89,6 +89,14 @@ def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
     response.raise_for_status()
 
 
+HTML_LANG_TO_LANGUAGE = {
+    "de": "DEUTSCH",
+    "en": "ENGLISH",
+    "fr": "FRANÇAIS",
+    "nl": "NEDERLANDS",
+}
+
+
 def _get_field_i18n(field_key: str, language: str) -> str:
     """Get the internationalized field name for a given key and language."""
     lang_dict = FIELDS_I18N.get(language)
@@ -436,6 +444,14 @@ class StiebelEltronScrapingClient:
         lang_divs = soup.find_all("div", class_=LANGUAGE_DIV_CLASS)
 
         if not lang_divs or not lang_divs[0].get_text(strip=True):
+            # Older firmware (e.g. v4.0.0) has no language selector, but sets
+            # the language on the <html> element (issue #70)
+            html = soup.find("html")
+            lang_attr = str(html.get("lang", "")) if html else ""
+            language = HTML_LANG_TO_LANGUAGE.get(lang_attr[:2].lower())
+            if language:
+                LOGGER.debug("No language div found, using html lang %s", lang_attr)
+                return language
             LOGGER.warning(
                 "No language div found, defaulting to English",
             )

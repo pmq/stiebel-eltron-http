@@ -285,3 +285,18 @@ class WplATests(TestCase):
                 self.assertIn("evaporator_inlet_temperature", values)
                 self.assertIn("expansion_valve_inlet_temperature", values)
                 self.assertNotIn("dhw_heating_energy", values)
+
+
+class LanguageFallbackTests(TestCase):
+    """Firmware without language selector (issue #70) sets <html lang>."""
+
+    def test_html_lang_attribute(self) -> None:
+        from custom_components.stiebel_eltron_http.process_data import (  # noqa: PLC0415
+            detect_language,
+        )
+
+        html = '<html lang="de"><body><table class="info"></table></body></html>'
+        self.assertEqual(detect_language(html), "DEUTSCH")
+        client = FakeClient(DEVICES["wpm4_wpe_i_isgweb"])
+        self.assertEqual(client._extract_language_from_page_content(html), "DEUTSCH")  # noqa: SLF001
+        self.assertIsNone(detect_language("<html><body></body></html>"))

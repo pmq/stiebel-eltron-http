@@ -3,10 +3,12 @@
         "step": {
             "user": {
                 "data": {
-                    "host": "Host"
+                    "host": "Host",
+                    "name": "Name"
                 },
                 "data_description": {
-                    "host": "Hostname oder IP-Adresse deines Stiebel Eltron ISG."
+                    "host": "Hostname oder IP-Adresse deines Stiebel Eltron ISG.",
+                    "name": "Optionaler Name dieser Wärmepumpe, z. B. der Standort. Wird für Gerät und Entity-IDs verwendet."
                 }
             }
         },

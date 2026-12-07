@@ -3,10 +3,12 @@
         "step": {
             "user": {
                 "data": {
-                    "host": "Hôte"
+                    "host": "Hôte",
+                    "name": "Nom"
                 },
                 "data_description": {
-                    "host": "Nom d'hôte ou adresse IP de votre ISG Stiebel Eltron."
+                    "host": "Nom d'hôte ou adresse IP de votre ISG Stiebel Eltron.",
+                    "name": "Nom facultatif pour cette pompe à chaleur, p. ex. le site. Utilisé pour l'appareil et les ID d'entité."
                 }
             }
         },

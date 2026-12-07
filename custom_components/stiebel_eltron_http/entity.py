@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.const import ATTR_SW_VERSION, CONF_HOST
+from homeassistant.const import ATTR_SW_VERSION, CONF_HOST, CONF_NAME
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity import Entity, EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -45,6 +45,8 @@ class StiebelEltronHttpEntity(
             },
             manufacturer="Stiebel Eltron",
             model="Internet Service Gateway (ISG)",
-            name="Stiebel Eltron ISG",
+            # A user-given name (e.g. the site) keeps several ISGs apart and
+            # yields readable entity IDs; default unchanged for existing setups
+            name=coordinator.config_entry.data.get(CONF_NAME) or "Stiebel Eltron ISG",
             sw_version=coordinator.device_data.get(ATTR_SW_VERSION, "-"),
         )
