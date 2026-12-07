@@ -647,3 +647,25 @@ class RunningAndSlowPageTests(TestCase):
         client.requested.clear()
         asyncio.run(client.async_fetch_all())
         self.assertIn("/?s=2,7", client.requested)
+
+
+class CanFaultTests(TestCase):
+    """A CAN fault keeps the "on" icon, only the label says so."""
+
+    def test_fault_is_detected(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+        device["pages"]["?s=2,7"][-1] = ["CAN Status", [["STÖRUNG", "IMG:on"]]]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["can_status"], False)
+
+    def test_french_heating_circuit_pump(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpla05_isgconnect_fr"])
+        device["pages"]["?s=2,0"] = [
+            ["ETAT INSTALLATION", [["CIRCULATEUR CHAUFF 1", "IMG:on"]]]
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["heating_circuit_1_pump"], True)

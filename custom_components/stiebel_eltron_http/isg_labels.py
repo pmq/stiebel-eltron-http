@@ -609,6 +609,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "heating_circuit_1_pump": {
         DE: ("HEIZKREIS 1 PUMPE", "HEIZKREISPUMPE"),
         EN: ("HEATING CIRCUIT 1 PUMP", "HEATING CIRCUIT PUMP 1"),
+        FR: ("CIRCULATEUR CHAUFF 1",),
     },
     "buffer_charging_pump_1": {
         DE: ("PUFFERLADEPUMPE 1",),
