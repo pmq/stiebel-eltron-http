@@ -69,7 +69,9 @@ ROW_LABELS: dict[str, LabelMap] = {
     "inverter_current": {DE: ("STROM INVERTER",)},
     "inverter_voltage": {DE: ("SPANNUNG INVERTER",)},
     "inverter_power": {DE: ("INVERTER AUFNAHMELEISTUNG",)},
-    "fan_power": {DE: ("LÜFTERLEISTUNG RELATIV",)},
+    "fan_power": {DE: ("LÜFTERLEISTUNG RELATIV", "LÜFTERLEISTUNG REL")},
+    "evaporator_inlet_temperature": {DE: ("VERDAMPFEREINTRITTSTEMPERATUR",)},
+    "expansion_valve_inlet_temperature": {DE: ("EXPANSIONSVENTILEINTRITTSTEMPERATUR",)},
     # INFO > HEAT PUMP > AMOUNT OF HEAT / RUNTIME
     "dhw_heating_energy": {
         DE: ("VD WARMWASSER TAG",),
@@ -91,6 +93,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "runtime_booster_1_2": {DE: ("NHZ 1/2",)},
     "runtime_passive_cooling": {DE: ("PASSIVKÜHLUNG",)},
     "defrost_starts": {DE: ("STARTS ABTAUEN",)},
+    "defrost_duration": {DE: ("ZEIT ABTAUEN",)},
     # INFO > SYSTEM
     "hp_flow_temperature_actual": {DE: ("VORLAUFISTTEMPERATUR WP",)},
     "booster_flow_temperature_actual": {DE: ("VORLAUFISTTEMPERATUR NHZ",)},

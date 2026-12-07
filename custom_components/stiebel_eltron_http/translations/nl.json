@@ -183,6 +183,15 @@
             },
             "compressor_speed_limit": {
                 "name": "Toerentalgrens compressor"
+            },
+            "evaporator_inlet_temperature": {
+                "name": "Verdamperinlaattemperatuur"
+            },
+            "expansion_valve_inlet_temperature": {
+                "name": "Inlaattemperatuur expansieventiel"
+            },
+            "defrost_duration": {
+                "name": "Ontdooitijd"
             }
         }
     }

@@ -183,6 +183,15 @@
             },
             "compressor_speed_limit": {
                 "name": "Compressor speed limit"
+            },
+            "evaporator_inlet_temperature": {
+                "name": "Evaporator inlet temperature"
+            },
+            "expansion_valve_inlet_temperature": {
+                "name": "Expansion valve inlet temperature"
+            },
+            "defrost_duration": {
+                "name": "Last defrost duration"
             }
         }
     }

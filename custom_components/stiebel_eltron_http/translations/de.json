@@ -183,6 +183,15 @@
             },
             "compressor_speed_limit": {
                 "name": "Verdichterdrehzahlgrenze"
+            },
+            "evaporator_inlet_temperature": {
+                "name": "Verdampfereintrittstemperatur"
+            },
+            "expansion_valve_inlet_temperature": {
+                "name": "Expansionsventil-Eintrittstemperatur"
+            },
+            "defrost_duration": {
+                "name": "Zeit Abtauen"
             }
         }
     }

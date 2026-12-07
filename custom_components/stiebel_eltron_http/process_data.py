@@ -321,6 +321,8 @@ PROCESS_VALUE_DESCRIPTIONS: tuple[IsgValueDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
     ),
     _d("fan_power", _INFO, **_PCT),
+    _d("evaporator_inlet_temperature", _INFO, **_TEMP),
+    _d("expansion_valve_inlet_temperature", _INFO, **_TEMP, **_DIAG),
     # --- INFO > HEAT PUMP > AMOUNT OF HEAT / RUNTIME ------------------------
     _d("dhw_heating_energy", _INFO, **_ENERGY_DAY),
     _d("total_dhw_heating_energy", _INFO, **_ENERGY_TOTAL),
@@ -338,6 +340,15 @@ PROCESS_VALUE_DESCRIPTIONS: tuple[IsgValueDescription, ...] = (
         _INFO,
         table="runtime",
         state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    _d(
+        "defrost_duration",
+        _INFO,
+        table="runtime",
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        **_DIAG,
     ),
     # --- INFO > SYSTEM ------------------------------------------------------
     _d("hp_flow_temperature_actual", _SYS, **_TEMP),

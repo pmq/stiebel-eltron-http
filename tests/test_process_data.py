@@ -266,3 +266,22 @@ class DiagnosticsScrubTests(TestCase):
         self.assertEqual(scrubbed["tables"]["SYSTEM"]["MAC"], REDACTED)
         self.assertEqual(scrubbed["text"], [f"eth0 {REDACTED} up"])
         self.assertEqual(scrubbed["value"], 21.5)
+
+
+class WplATests(TestCase):
+    """WPL-A on ISG web and ISG connect label the fan differently."""
+
+    def test_fan_label_variants_and_new_values(self) -> None:
+        for name, fan in (
+            ("wpm4_wpla07_isgweb", 61.0),
+            ("wpm4_wpla05_isgconnect", 53.0),
+        ):
+            device = DEVICES[name]
+            tables = {PAGE_INFO_HEATPUMP: parse_tables(render_page(device, "?s=1,1"))}
+            values = extract_process_values(tables, "DEUTSCH")
+            with self.subTest(name):
+                self.assertEqual(values["fan_power"], fan)
+                self.assertEqual(values["defrost_duration"], 4.0)
+                self.assertIn("evaporator_inlet_temperature", values)
+                self.assertIn("expansion_valve_inlet_temperature", values)
+                self.assertNotIn("dhw_heating_energy", values)
