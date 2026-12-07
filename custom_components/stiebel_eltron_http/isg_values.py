@@ -541,14 +541,17 @@ def _version_of(component: str) -> ValueFn:
 
 
 def _can_status(data: dict[str, PageTables], _language: str | None) -> bool | None:
-    """CAN bus to the heat pump manager: the only on/off icon of its page."""
-    states = [
-        value
-        for rows in data.get(PAGE_DIAGNOSIS_SYSTEM, {}).values()
-        for value in rows.values()
-        if isinstance(value, bool)
-    ]
-    return any(states) if states else None
+    """
+    CAN bus to the heat pump manager.
+
+    Its table has one row whose label is the state ("OK", "STÖRUNG", ...);
+    the icon next to it is the same in both cases, so only "OK" counts.
+    """
+    for rows in data.get(PAGE_DIAGNOSIS_SYSTEM, {}).values():
+        for label, value in rows.items():
+            if isinstance(value, bool):
+                return label == "OK"
+    return None
 
 
 def _message(field: str, *, number: bool = False) -> ValueFn:
