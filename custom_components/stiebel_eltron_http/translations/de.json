@@ -395,6 +395,12 @@
             },
             "can_status": {
                 "name": "CAN-Bus"
+            },
+            "dhw_mode": {
+                "name": "Warmwasserbetrieb"
+            },
+            "dhw_valve": {
+                "name": "Warmwasserventil"
             }
         }
     }

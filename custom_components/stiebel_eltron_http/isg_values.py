@@ -103,6 +103,7 @@ DEFAULT_PAGES: dict[str, str] = {
 
 _SYSTEM_PAGE_LABELS = {"SYSTEM", "SYSTÈME", "SYSTEME", "SYSTEEM"}
 _PATH_RE = re.compile(r"^/?(\?s=\d+(?:,\d+)?)$")
+_DASHES_RE = re.compile("[\u2010-\u2015]")
 _NUMBER_RE = re.compile(r"^\s*(-?\d+(?:[.,]\d+)?)\s*(.*?)\s*$")
 
 PageTables = dict[str, dict[str, str | bool]]
@@ -188,7 +189,8 @@ def parse_tables(page_content: str) -> PageTables:
             cells = row.find_all("td", recursive=False)
             if len(cells) < 2:  # noqa: PLR2004
                 continue
-            label = cells[0].get_text(" ", strip=True).upper()
+            # English pages write "1\u201324 h" (en dash), German ones "1-24 h"
+            label = _DASHES_RE.sub("-", cells[0].get_text(" ", strip=True).upper())
             if not label:
                 continue
             icon = cells[1].find("img")
@@ -544,10 +546,13 @@ def _can_status(data: dict[str, PageTables], _language: str | None) -> bool | No
     """
     CAN bus to the heat pump manager.
 
-    Its table has one row whose label is the state ("OK", "STÖRUNG", ...);
-    the icon next to it is the same in both cases, so only "OK" counts.
+    Its table ("CAN Status", "CAN-Status") has one row whose label is the
+    state ("OK", "STÖRUNG", ...); the icon next to it is the same in both
+    cases, so only "OK" counts.
     """
-    for rows in data.get(PAGE_DIAGNOSIS_SYSTEM, {}).values():
+    for heading, rows in data.get(PAGE_DIAGNOSIS_SYSTEM, {}).items():
+        if "CAN" not in heading:
+            continue
         for label, value in rows.items():
             if isinstance(value, bool):
                 return label == "OK"
@@ -729,7 +734,8 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
 )
 
 BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
-    _b(COMPRESSOR_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
+    # WPM 3i lists it on the system status page only
+    _b(COMPRESSOR_STATUS_KEY, _STATUS_PAGES),
     _b(AUXILIARY_HEATER_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     _b(BOOSTER_HEATER_1_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     _b(BOOSTER_HEATER_2_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
@@ -742,6 +748,13 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     _b("heating_mode", (PAGE_DIAGNOSIS_SYSTEM_STATUS,), table="operating_status"),
     _b("heating_circuit_1_pump", _STATUS_PAGES),
     _b("buffer_charging_pump_1", _STATUS_PAGES),
+    _b("dhw_mode", _STATUS_PAGES),
+    _b(
+        "dhw_valve",
+        _STATUS_PAGES,
+        device_class=BinarySensorDeviceClass.OPENING,
+        **_DIAG,
+    ),
     _b("source_pump", _STATUS_PAGES),
     _b(
         "inverter_power_supply",

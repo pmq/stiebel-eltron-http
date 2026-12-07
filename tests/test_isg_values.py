@@ -512,7 +512,8 @@ class BinaryStatusTests(TestCase):
         self.assertIs(result["compressor_status"], False)
         self.assertIs(result["defrost_status"], False)
         wpm3i = asyncio.run(FakeClient(DEVICES["wpm3i_isgweb"]).async_fetch_all())
-        self.assertNotIn("compressor_status", wpm3i)  # no heat pump status page
+        # WPM 3i: no heat pump status page, the system status page lists it
+        self.assertIs(wpm3i["compressor_status"], False)
 
 
 class Wpm3iSystemPageTests(TestCase):
@@ -669,3 +670,56 @@ class CanFaultTests(TestCase):
         ]
         result = asyncio.run(FakeClient(device).async_fetch_all())
         self.assertIs(result["heating_circuit_1_pump"], True)
+
+
+class Wpm3iDhwTests(TestCase):
+    """WPM 3i status items while heating DHW (labels from a WPF 16)."""
+
+    def test_dhw_mode(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm3i_isgweb"])
+        on = "IMG:on"
+        device["pages"]["?s=2,0"] = [
+            ["BETRIEBSSTATUS", [["HEIZKREIS 1 PUMPE", on], ["WARMWASSERBETRIEB", on]]],
+            [
+                "STATUS",
+                [
+                    ["VERDICHTER", on],
+                    ["QUELLENPUMPE", on],
+                    ["PUFFERLADEPUMPE", on],
+                    ["WARMWASSERVENTIL", on],
+                ],
+            ],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        for key in (
+            "dhw_mode",
+            "dhw_valve",
+            "compressor_status",
+            "source_pump",
+            "buffer_charging_pump_1",
+            "heating_circuit_1_pump",
+        ):
+            self.assertIs(result[key], True, key)
+        self.assertIs(result["heating_mode"], False)
+
+
+class EnglishEnergyBalanceTests(TestCase):
+    """The English energy balance writes its periods with an en dash."""
+
+    def test_english(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+        device["_language"] = "ENGLISH"
+        dash = "\u2013"
+        device["pages"]["?s=1,8"] = [
+            ["AMOUNT OF HEAT", [[f"HEATING 1{dash}12 M", "4,669MWh"]]],
+            ["POWER CONSUMPTION", [[f"HEATING 1{dash}12 M", "0,463MWh"]]],
+            ["EFFICIENCY", [[f"DHW 1{dash}24 h", "0,00"]]],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertEqual(result["heat_heating_12m"], 4669.0)
+        self.assertEqual(result["consumption_heating_12m"], 463.0)
+        self.assertEqual(result["efficiency_dhw_24h"], 0.0)
