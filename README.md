@@ -95,10 +95,8 @@ are mapped per language in `isg_labels.py`. If your ISG runs in a language
 whose labels are still missing, download the diagnostics of the device: the
 section `unknown_labels` lists the labels to add. Contributions welcome.
 
-German, English and French are verified on air source and brine heat
-pumps. Dutch is verified on an air source heat pump (WPL 25 A); the rows only
-brine heat pumps show (heat source, heating pressure, dew point, ...) still
-need a capture in Dutch.
+All four languages are verified on air source and brine heat pumps (ISG web
+and ISG connect).
 
 ## Screenshots
 ![All sensors](./screenshots/device.png)

@@ -3963,5 +3963,538 @@
     ]
    ]
   }
+ },
+ "wpm4_wpe_i_isgweb_nl": {
+  "_comment": "WPE-I 06 brine heat pump, WPM4, ISG web 12.2.3, UI language NEDERLANDS (values only)",
+  "_language": "NEDERLANDS",
+  "nav": [
+   [
+    "DEUTSCH",
+    "?s=5,3"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "ANLAGE",
+    "?s=1,0"
+   ],
+   [
+    "WÄRMEPUMPE",
+    "?s=1,1"
+   ],
+   [
+    "ENERGIEBILANZ",
+    "?s=1,8"
+   ],
+   [
+    "Lizenzbestimmungen",
+    "?s=1,9"
+   ],
+   [
+    "NUTZUNGS- UND DATENSCHUTZRICHTLINIE",
+    "?s=1,10"
+   ],
+   [
+    "HANDBUCH",
+    "?s=1,11"
+   ],
+   [
+    "STATUS ANLAGE",
+    "?s=2,0"
+   ],
+   [
+    "STATUS WÄRMEPUMPE",
+    "?s=2,2"
+   ],
+   [
+    "ANALYSE WÄRMEPUMPE",
+    "?s=2,4"
+   ],
+   [
+    "INTERNE BERECHNUNG",
+    "?s=2,6"
+   ],
+   [
+    "SYSTEM",
+    "?s=2,7"
+   ],
+   [
+    "MELDUNGSLISTE",
+    "?s=2,9"
+   ],
+   [
+    "HEIZPROGRAMM",
+    "?s=3,0"
+   ],
+   [
+    "ZEIT / DATUM",
+    "?s=4,0"
+   ],
+   [
+    "Netzwerk",
+    "?s=5,0"
+   ],
+   [
+    "SPRACHE",
+    "?s=5,3"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "KAMERTEMP",
+     [
+      [
+       "ACTUELE TEMPERATUUR 1",
+       "20,8°C"
+      ],
+      [
+       "GEVRAAGDE TEMP. 1",
+       "20,0°C"
+      ],
+      [
+       "REL LUCHTVOCHTIGHEID 1",
+       "50,7%"
+      ],
+      [
+       "DAUWPUNTTEMPERATUUR 1",
+       "10,2°C"
+      ]
+     ]
+    ],
+    [
+     "VERWARMING",
+     [
+      [
+       "BUITENTEMPERATUUR",
+       "4,4°C"
+      ],
+      [
+       "ACTUELE TEMPERATUUR HK 1",
+       "24,0°C"
+      ],
+      [
+       "GEVRAAGDE TEMP. HK 1",
+       "23,0°C"
+      ],
+      [
+       "ACTUELE AANVOERTEMP. WP",
+       "25,1°C"
+      ],
+      [
+       "ACTUELE AANVOERTEMP. NHZ",
+       "25,1°C"
+      ],
+      [
+       "ACTUELE RETOURTEMPERATUUR WP",
+       "22,9°C"
+      ],
+      [
+       "VASTE-WAARDEWERKING",
+       "Uit"
+      ],
+      [
+       "VERWARMINGSDRUK",
+       "1,48bar"
+      ],
+      [
+       "DEBIET",
+       "13,15l/min"
+      ],
+      [
+       "VORSTBESCHERMING",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "WARM WATER",
+     [
+      [
+       "ACTUELE TEMPERATUUR",
+       "44,6°C"
+      ],
+      [
+       "NOMINALE TEMPERATUUR",
+       "46,0°C"
+      ],
+      [
+       "DEBIET",
+       "13,15l/min"
+      ]
+     ]
+    ],
+    [
+     "KOELEN",
+     [
+      [
+       "ACTUELE TEMPERATUUR",
+       "25,1°C"
+      ],
+      [
+       "NOMINALE TEMPERATUUR",
+       "33,4°C"
+      ],
+      [
+       "ACTUELE TEMPERATUUR CC 1",
+       "25,1°C"
+      ],
+      [
+       "GEVRAAGDE TEMP. CC 1",
+       "33,4°C"
+      ]
+     ]
+    ],
+    [
+     "ELEKTRISCHE NAVERWARMING",
+     [
+      [
+       "BIVALENTIETEMPERATUUR HZG",
+       "-20,0°C"
+      ],
+      [
+       "OND WERKINGSGEBIED HZG",
+       "Uit"
+      ],
+      [
+       "BIVALENTIETEMPERATUUR WW",
+       "-20,0°C"
+      ],
+      [
+       "OND WERKINGSGEBIED WW",
+       "Uit"
+      ]
+     ]
+    ],
+    [
+     "ENERGIEMANAGEMENT",
+     [
+      [
+       "SG READY 1",
+       "0"
+      ],
+      [
+       "SG READY 2",
+       "0"
+      ],
+      [
+       "Gedeactiveerd",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,1": [
+    [
+     "PROCESGEGEVENS",
+     [
+      [
+       "RETOURTEMPERATUUR",
+       "22,8°C"
+      ],
+      [
+       "AANVOERTEMPERATUUR",
+       "24,7°C"
+      ],
+      [
+       "VERDAMPERTEMPERATUUR",
+       "6,8°C"
+      ],
+      [
+       "INGANGSTEMPERATUUR COMPRESSOR",
+       "18,5°C"
+      ],
+      [
+       "PERSGASTEMPERATUUR",
+       "46,4°C"
+      ],
+      [
+       "CONDENSORTEMPERATUUR",
+       "23,1°C"
+      ],
+      [
+       "OLIECARTERTEMPERATUUR",
+       "41,2°C"
+      ],
+      [
+       "DRUK LAGEDRUK",
+       "5,47bar"
+      ],
+      [
+       "DRUK HOGEDRUK",
+       "11,39bar"
+      ],
+      [
+       "WP WATERDEBIET",
+       "13,3l/min"
+      ],
+      [
+       "STROOM INVERTER",
+       "1,4A"
+      ],
+      [
+       "SPANNING INVERTER",
+       "212,1V"
+      ],
+      [
+       "ACTUEEL TOERENTAL COMP",
+       "29Hz"
+      ],
+      [
+       "GEVRAAGD TOERENTAL COMP.",
+       "29Hz"
+      ],
+      [
+       "RETOURTEMPERATUUR BRON",
+       "4,9°C"
+      ],
+      [
+       "AANVOERTEMPERATUUR BRON",
+       "7,7°C"
+      ],
+      [
+       "DRUK BRON",
+       "2,0bar"
+      ],
+      [
+       "VERMOGEN BRONPOMP",
+       "27,0%"
+      ],
+      [
+       "INVERTER POWER",
+       "0,2kW"
+      ]
+     ]
+    ],
+    [
+     "WARMTEHOEVEELHEID",
+     [
+      [
+       "VD VERWARMEN DAG",
+       "26,036KWh"
+      ],
+      [
+       "VD VERWARMEN TOTAAL",
+       "12,445MWh"
+      ],
+      [
+       "VD WARM WATER DAG",
+       "6,140KWh"
+      ],
+      [
+       "VD WARM WATER TOTAAL",
+       "6,203MWh"
+      ],
+      [
+       "NHZ VERWARMEN TOTAAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ WARM WATER TOTAAL",
+       "0,007MWh"
+      ]
+     ]
+    ],
+    [
+     "VERBRUIK",
+     [
+      [
+       "VD VERWARMEN DAG",
+       "2,089KWh"
+      ],
+      [
+       "VD VERWARMEN TOTAAL",
+       "1,299MWh"
+      ],
+      [
+       "VD WARM WATER DAG",
+       "1,346KWh"
+      ],
+      [
+       "VD WARM WATER TOTAAL",
+       "1,329MWh"
+      ]
+     ]
+    ],
+    [
+     "LOOPTIJD",
+     [
+      [
+       "VD VERWARMEN",
+       "7589h"
+      ],
+      [
+       "VD WARM WATER",
+       "1353h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "26h"
+      ],
+      [
+       "PASSIEVE KOELING",
+       "5489h"
+      ]
+     ]
+    ],
+    [
+     "AANT. KEREN STARTEN",
+     [
+      [
+       "COMPRESSOR",
+       "3391"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,0": [
+    [
+     "OPERATING MODE",
+     [
+      [
+       "HEATING CIRCUIT 1 PUMP",
+       "IMG:on"
+      ],
+      [
+       "HEATING",
+       "IMG:on"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "STATUS INSTALLATIE",
+     [
+      [
+       "BUFFERPOMP 1",
+       "IMG:on"
+      ],
+      [
+       "BRONPOMP",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,2": [
+    [
+     "STATUS WARMTEPOMP",
+     [
+      [
+       "RESTSTILSTANDTIJD",
+       "0min"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ],
+      [
+       "NETVOEDING INVERTER",
+       "IMG:on"
+      ],
+      [
+       "BRONPOMP",
+       "IMG:on"
+      ],
+      [
+       "PASSIEF KOELVENTIEL VERWARMEN",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,4": [
+    [
+     "ANALYSE WARMTEPOMP",
+     [
+      [
+       "GEVRAAGDE OVERVERHITTING",
+       "0,9°C"
+      ],
+      [
+       "ACT OVERVERHITTING V",
+       "1,3°C"
+      ],
+      [
+       "REGELAFWIJKING",
+       "1,0K"
+      ],
+      [
+       "P-FACTOR",
+       "1,01"
+      ],
+      [
+       "I-FACTOR",
+       "0,92"
+      ],
+      [
+       "D-FACTOR",
+       "1,00"
+      ],
+      [
+       "CORR OPENINGSGRAAD EXV",
+       "31,7%"
+      ],
+      [
+       "OPENINGSGRAAD EXV",
+       "29,9%"
+      ],
+      [
+       "ONDERKOELING CONDENSOR",
+       "0,2°C"
+      ],
+      [
+       "OMGEVINGSTEMP. INVERTER",
+       "27,7°C"
+      ],
+      [
+       "TEMP. INV-COMPRESSOR",
+       "25,4°C"
+      ],
+      [
+       "STROOM MOTOR",
+       "2,0A"
+      ],
+      [
+       "AANPASSING OVERVERHITTING",
+       "1,0K"
+      ],
+      [
+       "BEDRIJFSMODUS KOELCIRCUITREGELAAR",
+       "0,3"
+      ],
+      [
+       "BEDRIJFSMODUS PASSIEVE KOELING",
+       "0,0"
+      ],
+      [
+       "NOMINALE OVERVERHITTING ZUIGGAS COMPRESS.",
+       "9,7K"
+      ],
+      [
+       "ACTUELE OVERVERHITTING ZUIGGAS COMPRESSO.",
+       "12,7K"
+      ],
+      [
+       "TOERENTALGRENS COMPRESSOR",
+       "102,8"
+      ]
+     ]
+    ]
+   ]
+  }
  }
 }
