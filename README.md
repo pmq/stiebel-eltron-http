@@ -98,6 +98,18 @@ section `unknown_labels` lists the labels to add. Contributions welcome.
 All four languages are verified on air source and brine heat pumps (ISG web
 and ISG connect).
 
+### Adding a heat pump model or language
+
+Tested on WPE-I, WPF, WPL-A and WPL 25 A heat pumps with WPM4 and WPM 3i.
+Other models (e.g. the LWZ ventilation units) show other or additional rows.
+To get them supported, open an issue with the template *New heat pump model
+or ISG language* and attach the diagnostics download of your ISG. It
+contains the tables the integration read and the labels it did not
+recognise, with MAC address and serial number removed. If a whole page is
+missing (e.g. ventilation), copy its value tables from the ISG into the
+issue; please never share the pages *Profile > Network* or *Diagnosis >
+System* unredacted.
+
 ## Screenshots
 ![All sensors](./screenshots/device.png)
 ![Individual tracking](./screenshots/individual-device-tracking.png)
