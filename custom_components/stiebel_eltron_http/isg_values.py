@@ -524,12 +524,22 @@ def _energy_management_rows(data: dict[str, PageTables], language: str | None) -
     return {}
 
 
-def _sg_ready_state(data: dict[str, PageTables], language: str | None) -> str | None:
-    """Return the SG Ready operating state as shown, e.g. "Deaktiviert"."""
-    for label, value in _energy_management_rows(data, language).items():
-        if value is True:
-            return label.capitalize()
-    return None
+# what the energy management table shows while SG Ready is switched off
+_SG_READY_OFF = {"DEAKTIVIERT", "DISABLED", "DÉSACTIVÉ", "DESACTIVE", "GEDEACTIVEERD"}
+
+
+def _sg_ready(data: dict[str, PageTables], language: str | None) -> bool | None:
+    """
+    SG Ready switched on.
+
+    The energy management table marks its state with an "on" icon next to
+    a label, "Deaktiviert" while SG Ready is off.
+    """
+    rows = _energy_management_rows(data, language)
+    states = [label for label, value in rows.items() if value is True]
+    if not states:
+        return None
+    return all(label.upper() not in _SG_READY_OFF for label in states)
 
 
 def _sg_ready_input(number: int) -> ValueFn:
@@ -757,7 +767,6 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
     ),
     # --- STATUS, ENERGY MANAGEMENT ------------------------------------------
     _s("active_status", _STATUS_PAGES, value_fn=_active_status),
-    _s("sg_ready_state", _SYS, value_fn=_sg_ready_state),
     # --- DIAGNOSIS > SYSTEM, MESSAGE LIST (read every few minutes) ----------
     _s("firmware_heat_pump", _VER, value_fn=_version_of("heat_pump"), **_DIAG),
     _s("firmware_fes", _VER, value_fn=_version_of("fes"), **_DIAG),
@@ -811,6 +820,14 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
         device_class=None,
     ),
     # always shown once their page is read
+    # key of the former text sensor, so that its entity is migrated
+    _b(
+        "sg_ready_state",
+        _SYS,
+        value_fn=_sg_ready,
+        device_class=None,
+        always_create=True,
+    ),
     _b("sg_ready_input_1", _SYS, value_fn=_sg_ready_input(1), always_create=True),
     _b("sg_ready_input_2", _SYS, value_fn=_sg_ready_input(2), always_create=True),
     _b(

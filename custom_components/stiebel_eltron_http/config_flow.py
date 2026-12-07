@@ -152,7 +152,7 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
         """Connect, log in if needed and read the MAC address."""
         # a session of its own for this check, with the login cookie
         session = async_create_clientsession(
-            self.hass, auto_cleanup=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+            self.hass, cookie_jar=aiohttp.CookieJar(unsafe=True)
         )
         client = StiebelEltronScrapingClient(
             host=host,
@@ -173,8 +173,6 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
         except StiebelEltronScrapingClientError as exception:
             LOGGER.exception(exception)
             return {"base": "unknown"}, ""
-        finally:
-            await session.close()
         if not mac_address:
             LOGGER.error("Could not retrieve the MAC address of the ISG")
             return {"base": "unknown"}, ""

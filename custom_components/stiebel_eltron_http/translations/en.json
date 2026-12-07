@@ -331,9 +331,6 @@
             "active_status": {
                 "name": "Active status"
             },
-            "sg_ready_state": {
-                "name": "SG Ready state"
-            },
             "firmware_heat_pump": {
                 "name": "Heat pump software"
             },
@@ -401,6 +398,9 @@
             },
             "dhw_valve": {
                 "name": "DHW valve"
+            },
+            "sg_ready_state": {
+                "name": "SG Ready"
             }
         }
     }

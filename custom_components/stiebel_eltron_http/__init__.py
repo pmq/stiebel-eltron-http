@@ -46,11 +46,11 @@ async def async_setup_entry(
     )
 
     # own session and cookie jar: the ISG login is a session cookie of an IP
-    # host; closed on unload so that reloads do not leave sessions behind
+    # host. Home Assistant closes the session when it stops; closing it on
+    # unload is reported as closing the Home Assistant session.
     session = async_create_clientsession(
-        hass, auto_cleanup=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
+        hass, cookie_jar=aiohttp.CookieJar(unsafe=True)
     )
-    entry.async_on_unload(session.close)
 
     entry.runtime_data = StiebelEltronHttpData(
         client=StiebelEltronScrapingClient(

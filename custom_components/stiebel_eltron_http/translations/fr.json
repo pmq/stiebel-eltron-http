@@ -331,9 +331,6 @@
             "active_status": {
                 "name": "État actif"
             },
-            "sg_ready_state": {
-                "name": "État SG Ready"
-            },
             "firmware_heat_pump": {
                 "name": "Logiciel pompe à chaleur"
             },
@@ -401,6 +398,9 @@
             },
             "dhw_valve": {
                 "name": "Vanne ECS"
+            },
+            "sg_ready_state": {
+                "name": "SG Ready"
             }
         }
     }

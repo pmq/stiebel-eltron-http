@@ -331,9 +331,6 @@
             "active_status": {
                 "name": "Actieve status"
             },
-            "sg_ready_state": {
-                "name": "SG Ready-status"
-            },
             "firmware_heat_pump": {
                 "name": "Software warmtepomp"
             },
@@ -401,6 +398,9 @@
             },
             "dhw_valve": {
                 "name": "Warmwaterventiel"
+            },
+            "sg_ready_state": {
+                "name": "SG Ready"
             }
         }
     }

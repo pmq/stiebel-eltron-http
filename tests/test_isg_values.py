@@ -613,7 +613,7 @@ class RunningAndSlowPageTests(TestCase):
         ):
             self.assertIs(result[key], True, key)
         self.assertIs(result["sg_ready_input_1"], False)
-        self.assertEqual(result["sg_ready_state"], "Deaktiviert")
+        self.assertIs(result["sg_ready_state"], False)
         self.assertEqual(
             result["active_status"],
             "Heizkreis 1 Pumpe, Heizen, Verdichter, Pufferladepumpe 1, "
@@ -732,21 +732,17 @@ class Wpm3iTranslatedTests(TestCase):
             flow=39.6,
             ret=44.7,
             dhw=44.1,
-            sg_ready="Gedeactiveerd",
+            sg_ready=False,
         )
 
     def test_english(self) -> None:
-        self._check(
-            "wpm3i_isgweb_en", flow=39.4, ret=43.2, dhw=44.7, sg_ready="Disabled"
-        )
+        self._check("wpm3i_isgweb_en", flow=39.4, ret=43.2, dhw=44.7, sg_ready=False)
 
     def test_french(self) -> None:
-        self._check(
-            "wpm3i_isgweb_fr", flow=40.0, ret=45.4, dhw=44.2, sg_ready="Désactivé"
-        )
+        self._check("wpm3i_isgweb_fr", flow=40.0, ret=45.4, dhw=44.2, sg_ready=False)
 
     def _check(
-        self, name: str, flow: float, ret: float, dhw: float, sg_ready: str
+        self, name: str, flow: float, ret: float, dhw: float, *, sg_ready: bool
     ) -> None:
         result = asyncio.run(FakeClient(DEVICES[name]).async_fetch_all())
         expected = {
@@ -758,11 +754,11 @@ class Wpm3iTranslatedTests(TestCase):
             "source_temperature": 7.5,
             "source_pressure": 1.17,
             "remaining_standstill": 0.0,
-            "sg_ready_state": sg_ready,
             "compressor_starts": 46899.0,
         }
         for key, value in expected.items():
             self.assertEqual(result.get(key), value, key)
+        self.assertIs(result["sg_ready_state"], sg_ready)
         for key in (
             "compressor_status",
             "dhw_mode",
@@ -850,3 +846,18 @@ class DeferredSlowPageTests(TestCase):
         client.defer_slow_pages(0)
         second = asyncio.run(client.async_fetch_all())
         self.assertIn("heat_heating_12m", second)
+
+
+class SgReadyTests(TestCase):
+    """SG Ready: off while the energy management table shows "Deaktiviert"."""
+
+    def test_on(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm3i_isgweb"])
+        page = device["pages"]["?s=1,0"]
+        for table in page:
+            if table[0] == "ENERGIEMANAGEMENT":
+                table[1] = [["Betriebszustand 3", "IMG:on"]]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["sg_ready_state"], True)
