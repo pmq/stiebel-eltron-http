@@ -2897,5 +2897,538 @@
     ]
    ]
   }
+ },
+ "wpm4_wpe_i_isgweb_en": {
+  "_comment": "WPE-I 06 brine heat pump, WPM4, ISG web 12.2.3, UI language ENGLISH (values only)",
+  "_language": "ENGLISH",
+  "nav": [
+   [
+    "DEUTSCH",
+    "?s=5,3"
+   ],
+   [
+    "START",
+    "?s=0"
+   ],
+   [
+    "ANLAGE",
+    "?s=1,0"
+   ],
+   [
+    "WÄRMEPUMPE",
+    "?s=1,1"
+   ],
+   [
+    "ENERGIEBILANZ",
+    "?s=1,8"
+   ],
+   [
+    "Lizenzbestimmungen",
+    "?s=1,9"
+   ],
+   [
+    "NUTZUNGS- UND DATENSCHUTZRICHTLINIE",
+    "?s=1,10"
+   ],
+   [
+    "HANDBUCH",
+    "?s=1,11"
+   ],
+   [
+    "STATUS ANLAGE",
+    "?s=2,0"
+   ],
+   [
+    "STATUS WÄRMEPUMPE",
+    "?s=2,2"
+   ],
+   [
+    "ANALYSE WÄRMEPUMPE",
+    "?s=2,4"
+   ],
+   [
+    "INTERNE BERECHNUNG",
+    "?s=2,6"
+   ],
+   [
+    "SYSTEM",
+    "?s=2,7"
+   ],
+   [
+    "MELDUNGSLISTE",
+    "?s=2,9"
+   ],
+   [
+    "HEIZPROGRAMM",
+    "?s=3,0"
+   ],
+   [
+    "ZEIT / DATUM",
+    "?s=4,0"
+   ],
+   [
+    "Netzwerk",
+    "?s=5,0"
+   ],
+   [
+    "SPRACHE",
+    "?s=5,3"
+   ]
+  ],
+  "pages": {
+   "?s=1,0": [
+    [
+     "ROOM TEMPERATURE",
+     [
+      [
+       "ACTUAL TEMPERATURE 1",
+       "20,8°C"
+      ],
+      [
+       "SET TEMPERATURE 1",
+       "20,0°C"
+      ],
+      [
+       "RELATIVE HUMIDITY 1",
+       "50,7%"
+      ],
+      [
+       "DEW POINT TEMPERATURE 1",
+       "10,2°C"
+      ]
+     ]
+    ],
+    [
+     "HEATING",
+     [
+      [
+       "OUTSIDE TEMPERATURE",
+       "4,4°C"
+      ],
+      [
+       "ACTUAL TEMPERATURE HK 1",
+       "24,1°C"
+      ],
+      [
+       "SET TEMPERATURE HK 1",
+       "23,0°C"
+      ],
+      [
+       "ACTUAL FLOW TEMPERATURE WP",
+       "25,4°C"
+      ],
+      [
+       "ACTUAL FLOW TEMPERATURE NHZ",
+       "25,4°C"
+      ],
+      [
+       "ACTUAL RETURN TEMPERATURE WP",
+       "22,8°C"
+      ],
+      [
+       "FIXED VALUE OPERATION",
+       "Off"
+      ],
+      [
+       "HEATING PRESSURE",
+       "1,48bar"
+      ],
+      [
+       "FLOW RATE",
+       "13,15l/min"
+      ],
+      [
+       "FROST PROTECTION",
+       "4,0°C"
+      ]
+     ]
+    ],
+    [
+     "DHW",
+     [
+      [
+       "ACTUAL TEMPERATURE",
+       "44,9°C"
+      ],
+      [
+       "SET TEMPERATURE",
+       "46,0°C"
+      ],
+      [
+       "FLOW RATE",
+       "13,15l/min"
+      ]
+     ]
+    ],
+    [
+     "COOLING",
+     [
+      [
+       "ACTUAL TEMPERATURE",
+       "25,4°C"
+      ],
+      [
+       "SET TEMPERATURE",
+       "33,4°C"
+      ],
+      [
+       "ACTUAL TEMPERATURE CC 1",
+       "25,4°C"
+      ],
+      [
+       "SET TEMPERATURE CC 1",
+       "33,4°C"
+      ]
+     ]
+    ],
+    [
+     "ELECTRIC BOOSTER HEATER",
+     [
+      [
+       "DUAL MODE TEMP HZG",
+       "-20,0°C"
+      ],
+      [
+       "LOWER APP LIMIT HZG",
+       "Off"
+      ],
+      [
+       "DUAL MODE TEMP WW",
+       "-20,0°C"
+      ],
+      [
+       "LOWER APP LIMIT WW",
+       "Off"
+      ]
+     ]
+    ],
+    [
+     "ENERGIEMANAGEMENT",
+     [
+      [
+       "SG READY 1",
+       "0"
+      ],
+      [
+       "SG READY 2",
+       "0"
+      ],
+      [
+       "Disabled",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=1,1": [
+    [
+     "PROCESS DATA",
+     [
+      [
+       "RETURN TEMPERATURE",
+       "22,9°C"
+      ],
+      [
+       "FLOW TEMPERATURE",
+       "25,0°C"
+      ],
+      [
+       "EVAPORATOR TEMPERATURE",
+       "6,7°C"
+      ],
+      [
+       "COMPRESSOR INLET TEMPERATURE",
+       "15,6°C"
+      ],
+      [
+       "HOT GAS TEMPERATURE",
+       "46,3°C"
+      ],
+      [
+       "CONDENSER TEMPERATURE",
+       "23,1°C"
+      ],
+      [
+       "OIL SUMP TEMPERATURE",
+       "42,5°C"
+      ],
+      [
+       "LOW PRESSURE",
+       "5,48bar"
+      ],
+      [
+       "HIGH PRESSURE",
+       "11,40bar"
+      ],
+      [
+       "WP WATER FLOW RATE",
+       "13,3l/min"
+      ],
+      [
+       "INVERTER CURRENT",
+       "1,6A"
+      ],
+      [
+       "INVERTER VOLTAGE",
+       "212,5V"
+      ],
+      [
+       "ACTUAL COMPRESSOR SPEED",
+       "33Hz"
+      ],
+      [
+       "SET COMPRESSOR SPEED",
+       "33Hz"
+      ],
+      [
+       "HEAT SOURCE RETURN TEMPERATURE",
+       "4,6°C"
+      ],
+      [
+       "HEAT SOURCE FLOW TEMPERATURE",
+       "7,7°C"
+      ],
+      [
+       "HEAT SOURCE PRESSURE",
+       "2,0bar"
+      ],
+      [
+       "HEAT SOURCE PUMP RATE",
+       "31,0%"
+      ],
+      [
+       "INVERTER POWER",
+       "0,2kW"
+      ]
+     ]
+    ],
+    [
+     "AMOUNT OF HEAT",
+     [
+      [
+       "VD HEATING DAY",
+       "25,429KWh"
+      ],
+      [
+       "VD HEATING TOTAL",
+       "12,445MWh"
+      ],
+      [
+       "VD DHW DAY",
+       "6,140KWh"
+      ],
+      [
+       "VD DHW TOTAL",
+       "6,203MWh"
+      ],
+      [
+       "NHZ HEATING TOTAL",
+       "0,000MWh"
+      ],
+      [
+       "NHZ DHW TOTAL",
+       "0,007MWh"
+      ]
+     ]
+    ],
+    [
+     "POWER CONSUMPTION",
+     [
+      [
+       "VD HEATING DAY",
+       "2,025KWh"
+      ],
+      [
+       "VD HEATING TOTAL",
+       "1,299MWh"
+      ],
+      [
+       "VD DHW DAY",
+       "1,346KWh"
+      ],
+      [
+       "VD DHW TOTAL",
+       "1,329MWh"
+      ]
+     ]
+    ],
+    [
+     "RUNTIME",
+     [
+      [
+       "VD HEATING",
+       "7588h"
+      ],
+      [
+       "VD DHW",
+       "1353h"
+      ],
+      [
+       "NHZ 1",
+       "0h"
+      ],
+      [
+       "NHZ 2",
+       "0h"
+      ],
+      [
+       "NHZ 1/2",
+       "26h"
+      ],
+      [
+       "PASSIVE COOLING",
+       "5489h"
+      ]
+     ]
+    ],
+    [
+     "STARTS",
+     [
+      [
+       "COMPRESSOR",
+       "3391"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,0": [
+    [
+     "OPERATING MODE",
+     [
+      [
+       "HEATING CIRCUIT 1 PUMP",
+       "IMG:on"
+      ],
+      [
+       "HEATING",
+       "IMG:on"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ]
+     ]
+    ],
+    [
+     "SYSTEM STATUS",
+     [
+      [
+       "BUFFER CHARGING PUMP 1",
+       "IMG:on"
+      ],
+      [
+       "SOURCE PUMP",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,2": [
+    [
+     "HEAT PUMP STATUS",
+     [
+      [
+       "REST IDLE TIME",
+       "0min"
+      ],
+      [
+       "COMPRESSOR",
+       "IMG:on"
+      ],
+      [
+       "INVERTER POWER SUPPLY",
+       "IMG:on"
+      ],
+      [
+       "HEAT SOURCE PUMP",
+       "IMG:on"
+      ],
+      [
+       "PASSIVE COOLING VALVE, HEATING",
+       "IMG:on"
+      ]
+     ]
+    ]
+   ],
+   "?s=2,4": [
+    [
+     "HEAT PUMP ANALYSIS",
+     [
+      [
+       "SET SUPERHEATING",
+       "1,1°C"
+      ],
+      [
+       "ACTUAL SUPERHEATING V",
+       "1,0°C"
+      ],
+      [
+       "CONTROL DEVIATION",
+       "0,0K"
+      ],
+      [
+       "P FACTOR",
+       "0,99"
+      ],
+      [
+       "I FACTOR",
+       "0,90"
+      ],
+      [
+       "D FACTOR",
+       "1,00"
+      ],
+      [
+       "PRE-CTRL OPENING EXV",
+       "36,5%"
+      ],
+      [
+       "OPENING EXV",
+       "33,3%"
+      ],
+      [
+       "SUPERCOOLING COND",
+       "0,2°C"
+      ],
+      [
+       "AMBIENT TEMP. INVERTER",
+       "27,7°C"
+      ],
+      [
+       "TEMP. INV. COMPRESSOR",
+       "25,5°C"
+      ],
+      [
+       "MOTOR CURRENT",
+       "2,0A"
+      ],
+      [
+       "SUPERHEATING ADAPTATION",
+       "1,2K"
+      ],
+      [
+       "OPERATING MODE REFRIGERANT CIRCUIT CONTR.",
+       "0,3"
+      ],
+      [
+       "OPERATING MODE PASSIVE COOLING",
+       "0,0"
+      ],
+      [
+       "SET SUPERHEATING, SUCTION GAS, COMPRESSO.",
+       "9,7K"
+      ],
+      [
+       "ACTUAL SUPERHEATING, SUCTION GAS, COMPRE.",
+       "10,0K"
+      ],
+      [
+       "COMPRESSOR SPEED LIMIT",
+       "102,8"
+      ]
+     ]
+    ]
+   ]
+  }
  }
 }
