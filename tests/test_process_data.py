@@ -9,15 +9,15 @@ from custom_components.stiebel_eltron_http.const import (
     HEATING_KEY,
     TOTAL_HEATING_KEY,
 )
-from custom_components.stiebel_eltron_http.process_data import (
+from custom_components.stiebel_eltron_http.isg_values import (
     PAGE_DIAGNOSIS_ANALYSIS,
     PAGE_DIAGNOSIS_HEAT_PUMP_STATUS,
     PAGE_DIAGNOSIS_SYSTEM_STATUS,
     PAGE_INFO_HEATPUMP,
     PAGE_INFO_SYSTEM,
-    PROCESS_VALUE_DESCRIPTIONS,
+    SENSOR_DESCRIPTIONS,
     discover_pages,
-    extract_process_values,
+    extract_values,
     parse_number,
     parse_tables,
 )
@@ -103,7 +103,7 @@ class ParseTests(TestCase):
         self.assertEqual(tables["RESTSTILLSTAND"]["RESTSTILLSTAND"], "11min")
 
     def test_labels_are_unique_per_page_and_table(self) -> None:
-        keys = [d.key for d in PROCESS_VALUE_DESCRIPTIONS]
+        keys = [d.key for d in SENSOR_DESCRIPTIONS]
         self.assertEqual(len(keys), len(set(keys)))
 
 
@@ -113,7 +113,7 @@ class ProcessValueTests(TestCase):
     def test_wpe_i_brine_heat_pump_idle(self) -> None:
         device = DEVICES["wpm4_wpe_i_isgweb"]
         pages = discover_pages(render_page(device, "?s=1,0"))
-        values = extract_process_values(_tables(device, pages))
+        values = extract_values(_tables(device, pages))
 
         self.assertEqual(values["compressor_speed_actual"], 0.0)
         self.assertEqual(values["compressor_speed_target"], 0.0)
@@ -138,7 +138,7 @@ class ProcessValueTests(TestCase):
     def test_wpl_air_heat_pump_running(self) -> None:
         device = DEVICES["wpm4_wpl25_isgconnect"]
         pages = discover_pages(render_page(device, "?s=1,0"))
-        values = extract_process_values(_tables(device, pages))
+        values = extract_values(_tables(device, pages))
 
         self.assertEqual(values["compressor_speed_actual"], 50.0)
         self.assertEqual(values["fan_power"], 40.0)
@@ -154,7 +154,7 @@ class ProcessValueTests(TestCase):
     def test_wpm3i(self) -> None:
         device = DEVICES["wpm3i_isgweb"]
         pages = discover_pages(render_page(device, "?s=1,0"))
-        values = extract_process_values(_tables(device, pages))
+        values = extract_values(_tables(device, pages))
 
         self.assertEqual(values["source_temperature"], 13.7)
         self.assertEqual(values["source_pressure"], 1.16)
@@ -207,7 +207,7 @@ class TranslationAndLabelTests(TestCase):
         )
 
         base = Path(__file__).parent.parent / "custom_components/stiebel_eltron_http"
-        for description in PROCESS_VALUE_DESCRIPTIONS:
+        for description in SENSOR_DESCRIPTIONS:
             self.assertIn(description.key, ROW_LABELS)
             if description.table:
                 self.assertIn(description.table, TABLE_LABELS)
@@ -217,12 +217,12 @@ class TranslationAndLabelTests(TestCase):
             names = json.loads(
                 (base / "translations" / f"{lang}.json").read_text(encoding="utf-8")
             )["entity"]["sensor"]
-            for description in PROCESS_VALUE_DESCRIPTIONS:
+            for description in SENSOR_DESCRIPTIONS:
                 with self.subTest(lang=lang, key=description.key):
                     self.assertTrue(names[description.translation_key]["name"])
 
     def test_detect_language_and_unknown_labels(self) -> None:
-        from custom_components.stiebel_eltron_http.process_data import (  # noqa: PLC0415
+        from custom_components.stiebel_eltron_http.isg_values import (  # noqa: PLC0415
             detect_language,
             unknown_labels,
         )
@@ -239,9 +239,9 @@ class TranslationAndLabelTests(TestCase):
 
     def test_other_language_labels_are_used_as_fallback(self) -> None:
         tables = {PAGE_INFO_HEATPUMP: {"AMOUNT OF HEAT": {"VD DHW TOTAL": "1,5MWh"}}}
-        values = extract_process_values(tables, "ENGLISH")
+        values = extract_values(tables, "ENGLISH")
         self.assertEqual(values["total_dhw_heating_energy"], 1500.0)
-        values = extract_process_values(tables, "ITALIANO")
+        values = extract_values(tables, "ITALIANO")
         self.assertEqual(values["total_dhw_heating_energy"], 1500.0)
 
 
@@ -278,7 +278,7 @@ class WplATests(TestCase):
         ):
             device = DEVICES[name]
             tables = {PAGE_INFO_HEATPUMP: parse_tables(render_page(device, "?s=1,1"))}
-            values = extract_process_values(tables, "DEUTSCH")
+            values = extract_values(tables, "DEUTSCH")
             with self.subTest(name):
                 self.assertEqual(values["fan_power"], fan)
                 self.assertEqual(values["defrost_duration"], 4.0)
@@ -291,7 +291,7 @@ class LanguageFallbackTests(TestCase):
     """Firmware without language selector (issue #70) sets <html lang>."""
 
     def test_html_lang_attribute(self) -> None:
-        from custom_components.stiebel_eltron_http.process_data import (  # noqa: PLC0415
+        from custom_components.stiebel_eltron_http.isg_values import (  # noqa: PLC0415
             detect_language,
         )
 
@@ -330,20 +330,23 @@ class OriginalSensorTranslationTests(TestCase):
         import json  # noqa: PLC0415
         from pathlib import Path  # noqa: PLC0415
 
-        from custom_components.stiebel_eltron_http.sensor import (  # noqa: PLC0415
-            BINARY_SENSOR_ENTITY_DESCRIPTIONS,
-            SENSOR_ENTITY_DESCRIPTIONS,
+        from custom_components.stiebel_eltron_http.isg_values import (  # noqa: PLC0415
+            BINARY_SENSOR_DESCRIPTIONS,
         )
 
         base = Path(__file__).parent.parent / "custom_components/stiebel_eltron_http"
         for lang in ("en", "de", "nl", "fr"):
-            names = json.loads(
+            entity = json.loads(
                 (base / "translations" / f"{lang}.json").read_text(encoding="utf-8")
-            )["entity"]["sensor"]
-            for d in (*SENSOR_ENTITY_DESCRIPTIONS, *BINARY_SENSOR_ENTITY_DESCRIPTIONS):
-                with self.subTest(lang=lang, key=d.key):
-                    self.assertIsNone(d.name if isinstance(d.name, str) else None)
-                    self.assertTrue(names[d.translation_key]["name"])
+            )["entity"]
+            for platform, descriptions in (
+                ("sensor", SENSOR_DESCRIPTIONS),
+                ("binary_sensor", BINARY_SENSOR_DESCRIPTIONS),
+            ):
+                for d in descriptions:
+                    with self.subTest(lang=lang, key=d.key):
+                        self.assertNotIsInstance(d.name, str)
+                        self.assertTrue(entity[platform][d.translation_key]["name"])
 
 
 class LanguageCaptureTests(TestCase):

@@ -15,6 +15,9 @@ Contributing a language: download the diagnostics of the integration
 "unknown_labels" lists every label the integration did not recognise. Add the
 matching entries below, together with a fixture in tests/fixtures.
 
+Labels of the original sensors come from the former FIELDS_I18N table; the
+FRANÇAIS status labels there were placeholders and are left out.
+
 Status: DEUTSCH verified on WPM4 (ISG web v12.2.3, ISG connect) and WPM 3i.
 ENGLISH (ISG web) and FRANÇAIS (ISG connect 1.6.06) verified on WPL-A heat pumps,
 NEDERLANDS on a WPL 25 A (ISG connect); DHW labels in EN/FR still need captures.
@@ -58,10 +61,127 @@ TABLE_LABELS: dict[str, LabelMap] = {
         NL: ("VERWARMING",),
     },
     "source": {DE: ("QUELLE",)},
+    "dhw": {
+        DE: ("WARMWASSER",),
+        EN: ("DHW",),
+        FR: ("EAU CHAUDE SANITAIRE",),
+        NL: ("WARM WATER",),
+    },
+    "power_consumption": {
+        DE: ("LEISTUNGSAUFNAHME",),
+        EN: ("POWER CONSUMPTION",),
+        FR: ("PUISSANCE ABSORBEE",),
+        NL: ("VERBRUIK",),
+    },
+    "starts": {
+        DE: ("STARTS",),
+        EN: ("STARTS",),
+        FR: ("DÉMARRAGES",),
+        NL: ("AANT. KEREN STARTEN",),
+    },
+    "heat_pump_status": {
+        DE: ("STATUS WÄRMEPUMPE",),
+        EN: ("HEAT PUMP STATUS",),
+        FR: ("ETAT POMPE A CHALEUR",),
+        NL: ("STATUS WARMTEPOMP",),
+    },
+    "operating_status": {DE: ("BETRIEBSSTATUS",), EN: ("OPERATING MODE",)},
 }
 
-# Row labels (left cell of a key/value row), keyed by the sensor key
+# Row labels (left cell of a key/value row), keyed by the entity key
 ROW_LABELS: dict[str, LabelMap] = {
+    "room_temperature": {
+        DE: ("ISTTEMPERATUR 1",),
+        EN: ("ACTUAL TEMPERATURE 1",),
+        FR: ("TEMPERATURE REELLE 1",),
+    },
+    "room_relative_humidity": {
+        DE: ("RAUMFEUCHTE 1",),
+        EN: ("RELATIVE HUMIDITY 1",),
+        FR: ("HYGROMÉTRIE AMBIANTE 1",),
+    },
+    "outside_temperature": {
+        DE: ("AUSSENTEMPERATUR",),
+        EN: ("OUTSIDE TEMPERATURE",),
+        FR: ("TEMPERATURE EXTERIEURE",),
+        NL: ("BUITENTEMPERATUUR",),
+    },
+    "dhw_temperature": {
+        DE: ("ISTTEMPERATUR",),
+        EN: ("ACTUAL TEMPERATURE",),
+        FR: ("TEMPERATURE REELLE",),
+        NL: ("ACTUELE TEMPERATUUR",),
+    },
+    "target_dhw_temperature": {
+        DE: ("SOLLTEMPERATUR",),
+        EN: ("SET TEMPERATURE",),
+        FR: ("TEMPERATURE CONSIGNE",),
+        NL: ("NOMINALE TEMPERATUUR",),
+    },
+    "heating_energy": {
+        DE: ("VD HEIZEN TAG",),
+        EN: ("VD HEATING DAY",),
+        FR: ("COMP. CHAUFF. JOUR",),
+        NL: ("VD VERWARMEN DAG",),
+    },
+    "total_heating_energy": {
+        DE: ("VD HEIZEN SUMME",),
+        EN: ("VD HEATING TOTAL",),
+        FR: ("COMP. CHAUFF. TOTAL",),
+        NL: ("VD VERWARMEN TOTAAL",),
+    },
+    "power_consumption": {
+        DE: ("VD HEIZEN TAG",),
+        EN: ("VD HEATING DAY",),
+        FR: ("COMP. CHAUFF. JOUR",),
+        NL: ("VD VERWARMEN DAG",),
+    },
+    "total_power_consumption": {
+        DE: ("VD HEIZEN SUMME",),
+        EN: ("VD HEATING TOTAL",),
+        FR: ("COMP. CHAUFF. TOTAL",),
+        NL: ("VD VERWARMEN TOTAAL",),
+    },
+    "power_consumption_dhw": {
+        DE: ("VD WARMWASSER TAG",),
+        EN: ("VD DHW DAY",),
+        FR: ("COMP. ECS JOUR",),
+        NL: ("VD WARM WATER DAG",),
+    },
+    "total_power_consumption_dhw": {
+        DE: ("VD WARMWASSER SUMME",),
+        EN: ("VD DHW TOTAL",),
+        FR: ("COMP. ECS TOTAL",),
+        NL: ("VD WARM WATER TOTAAL",),
+    },
+    "flow_temperature": {
+        DE: ("ISTTEMPERATUR HK 1",),
+        EN: ("ACTUAL TEMPERATURE HK 1",),
+        FR: ("TEMPERATURE REELLE CC 1",),
+        NL: ("ACTUELE TEMPERATUUR HK 1",),
+    },
+    "target_flow_temperature": {
+        DE: ("SOLLTEMPERATUR HK 1",),
+        EN: ("SET TEMPERATURE HK 1",),
+        FR: ("CONSIGNE TEMP. CC1",),
+        NL: ("GEVRAAGDE TEMP. HK 1",),
+    },
+    "compressor_starts": {
+        DE: ("VERDICHTER",),
+        EN: ("COMPRESSOR",),
+        FR: ("COMPRESSEUR",),
+        NL: ("COMPRESSOR",),
+    },
+    "compressor_status": {
+        DE: ("VERDICHTER",),
+        EN: ("COMPRESSOR",),
+        FR: ("COMPRESSEUR",),
+        NL: ("COMPRESSOR",),
+    },
+    "auxiliary_heater_status": {DE: ("BEGLEITHEIZUNG",), EN: ("AUXILIARY HEATER",)},
+    "booster_heater_1_status": {DE: ("NHZ STUFE 1",), EN: ("BOOSTER HEATER STAGE 1",)},
+    "booster_heater_2_status": {DE: ("NHZ STUFE 2",), EN: ("BOOSTER HEATER STAGE 2",)},
+    "defrost_status": {DE: ("ABTAUEN",), EN: ("DEFROST",)},
     "compressor_speed_actual": {
         DE: ("ISTDREHZAHL VERDICHTER",),
         EN: ("ACTUAL COMPRESSOR SPEED",),
@@ -77,7 +197,12 @@ ROW_LABELS: dict[str, LabelMap] = {
     "source_flow_temperature": {DE: ("VORLAUFTEMPERATUR WÄRMEQUELLE",)},
     "source_return_temperature": {DE: ("RÜCKLAUFTEMPERATUR WÄRMEQUELLE",)},
     "source_pump_power": {DE: ("LEISTUNG WÄRMEQUELLENPUMPE",)},
-    "source_pressure": {DE: ("WÄRMEQUELLENDRUCK", "QUELLENDRUCK")},
+    "source_pressure": {
+        DE: (
+            "WÄRMEQUELLENDRUCK",
+            "QUELLENDRUCK",
+        )
+    },
     "source_temperature": {DE: ("QUELLENTEMPERATUR",)},
     "hp_flow_temperature": {
         DE: ("VORLAUFTEMPERATUR",),
@@ -166,7 +291,10 @@ ROW_LABELS: dict[str, LabelMap] = {
         NL: ("INVERTER POWER",),
     },
     "fan_power": {
-        DE: ("LÜFTERLEISTUNG RELATIV", "LÜFTERLEISTUNG REL"),
+        DE: (
+            "LÜFTERLEISTUNG RELATIV",
+            "LÜFTERLEISTUNG REL",
+        ),
         EN: ("REL FAN RATE",),
         FR: ("PUISS. DE VENT. RELATIVE",),
         NL: ("VENTILATORVERM REL",),
@@ -250,7 +378,10 @@ ROW_LABELS: dict[str, LabelMap] = {
     "hp_flow_temperature_actual": {DE: ("VORLAUFISTTEMPERATUR WP",)},
     "booster_flow_temperature_actual": {DE: ("VORLAUFISTTEMPERATUR NHZ",)},
     "return_temperature_actual": {
-        DE: ("RÜCKLAUFISTTEMPERATUR WP", "RÜCKLAUFISTTEMPERATUR")
+        DE: (
+            "RÜCKLAUFISTTEMPERATUR WP",
+            "RÜCKLAUFISTTEMPERATUR",
+        )
     },
     "buffer_temperature": {
         DE: ("PUFFERISTTEMPERATUR",),
@@ -269,7 +400,10 @@ ROW_LABELS: dict[str, LabelMap] = {
     "target_room_temperature": {DE: ("SOLLTEMPERATUR 1",)},
     "dew_point_temperature": {DE: ("TAUPUNKTTEMPERATUR 1",)},
     "remaining_standstill": {
-        DE: ("RESTSTILLSTANDSZEIT", "RESTSTILLSTAND"),
+        DE: (
+            "RESTSTILLSTANDSZEIT",
+            "RESTSTILLSTAND",
+        ),
         FR: ("TEMPS D\u2019ARRÊT RESTANT",),
         NL: ("RESTSTILSTANDTIJD",),
     },
@@ -315,6 +449,21 @@ ROW_LABELS: dict[str, LabelMap] = {
         EN: ("COMPRESSOR SPEED LIMIT",),
         FR: ("LIMITE VITESSE COMP.",),
     },
+}
+
+# Rows of the ISG table on Diagnosis > System (ISG connect: always English)
+VERSION_LABELS: dict[str, LabelMap] = {
+    "major": {
+        DE: ("Hauptversionsnummer",),
+        EN: ("Major version",),
+        FR: ("NUMERO VERSION PRINCIPALE",),
+    },
+    "minor": {
+        DE: ("Nebenversionsnummer",),
+        EN: ("Minor version",),
+        FR: ("NUMERO VERSION AUXILIAIRE",),
+    },
+    "revision": {DE: ("Revisionsnummer",), EN: ("Revision",), FR: ("NUMERO REVISION",)},
 }
 
 

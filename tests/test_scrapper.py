@@ -2,7 +2,7 @@
 
 # This project uses unittest discovery; the parser methods are intentionally
 # exercised directly so the fixtures stay independent of Home Assistant I/O.
-# ruff: noqa: PT009, SLF001
+# ruff: noqa: PT009
 
 from pathlib import Path
 from unittest import TestCase
@@ -11,10 +11,13 @@ from custom_components.stiebel_eltron_http.const import (
     DHW_TEMPERATURE_KEY,
     TARGET_DHW_TEMPERATURE_KEY,
 )
-from custom_components.stiebel_eltron_http.scrapper import (
-    StiebelEltronScrapingClient,
+from custom_components.stiebel_eltron_http.isg_values import (
+    PAGE_INFO_SYSTEM,
+    SENSOR_DESCRIPTIONS,
+    detect_language,
+    extract_values,
+    parse_tables,
 )
-from custom_components.stiebel_eltron_http.sensor import SENSOR_ENTITY_DESCRIPTIONS
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 
@@ -22,12 +25,11 @@ FIXTURE_DIR = Path(__file__).parent / "fixtures"
 class InfoSystemParserTests(TestCase):
     """Test model-independent values from the Info > System page."""
 
-    def setUp(self) -> None:
-        """Create a parser without making network requests."""
-        self.client = StiebelEltronScrapingClient(
-            host="example.invalid",
-            session=None,  # type: ignore[arg-type]
-        )
+    @staticmethod
+    def _extract(response: str) -> dict:
+        """Extract the values of an Info > System page."""
+        tables = {PAGE_INFO_SYSTEM: parse_tables(response)}
+        return extract_values(tables, detect_language(response))
 
     def test_extracts_dhw_temperatures_in_supported_languages(self) -> None:
         """DHW values are parsed from the localized DHW table."""
@@ -41,7 +43,7 @@ class InfoSystemParserTests(TestCase):
             with self.subTest(fixture=fixture_name):
                 response = (FIXTURE_DIR / fixture_name).read_text(encoding="utf-8")
 
-                result = self.client._extract_info_system(response)
+                result = self._extract(response)
 
                 self.assertEqual(result[DHW_TEMPERATURE_KEY], actual_temperature)
                 self.assertEqual(result[TARGET_DHW_TEMPERATURE_KEY], target_temperature)
@@ -50,7 +52,7 @@ class InfoSystemParserTests(TestCase):
         """Nested generic rows in a layout table do not override DHW readings."""
         response = (FIXTURE_DIR / "info_system_en.html").read_text(encoding="utf-8")
 
-        result = self.client._extract_info_system(response)
+        result = self._extract(response)
 
         self.assertEqual(result[DHW_TEMPERATURE_KEY], 44.0)
         self.assertEqual(result[TARGET_DHW_TEMPERATURE_KEY], 43.0)
@@ -67,7 +69,7 @@ class InfoSystemParserTests(TestCase):
             </html>
         """
 
-        result = self.client._extract_info_system(response)
+        result = self._extract(response)
 
         self.assertNotIn(DHW_TEMPERATURE_KEY, result)
         self.assertNotIn(TARGET_DHW_TEMPERATURE_KEY, result)
@@ -78,7 +80,7 @@ class SensorDescriptionTests(TestCase):
 
     def test_registers_both_dhw_temperature_sensors(self) -> None:
         """Actual and target DHW temperatures have entity descriptions."""
-        sensor_keys = {description.key for description in SENSOR_ENTITY_DESCRIPTIONS}
+        sensor_keys = {description.key for description in SENSOR_DESCRIPTIONS}
 
         self.assertTrue(
             {DHW_TEMPERATURE_KEY, TARGET_DHW_TEMPERATURE_KEY} <= sensor_keys

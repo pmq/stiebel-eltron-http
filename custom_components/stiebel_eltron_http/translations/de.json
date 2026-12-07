@@ -67,21 +67,6 @@
             "compressor_starts": {
                 "name": "Verdichterstarts"
             },
-            "compressor_status": {
-                "name": "Verdichter"
-            },
-            "auxiliary_heater_status": {
-                "name": "Begleitheizung"
-            },
-            "booster_heater_1_status": {
-                "name": "NHZ Stufe 1"
-            },
-            "booster_heater_2_status": {
-                "name": "NHZ Stufe 2"
-            },
-            "defrost_status": {
-                "name": "Abtauen"
-            },
             "compressor_speed_actual": {
                 "name": "Verdichterdrehzahl Ist"
             },
@@ -252,6 +237,23 @@
             },
             "defrost_duration": {
                 "name": "Zeit Abtauen"
+            }
+        },
+        "binary_sensor": {
+            "compressor_status": {
+                "name": "Verdichter"
+            },
+            "auxiliary_heater_status": {
+                "name": "Begleitheizung"
+            },
+            "booster_heater_1_status": {
+                "name": "NHZ Stufe 1"
+            },
+            "booster_heater_2_status": {
+                "name": "NHZ Stufe 2"
+            },
+            "defrost_status": {
+                "name": "Abtauen"
             }
         }
     }

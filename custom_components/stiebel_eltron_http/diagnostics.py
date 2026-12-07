@@ -10,7 +10,7 @@ from homeassistant.const import CONF_HOST
 
 from .const import MAC_ADDRESS_KEY
 from .isg_labels import SUPPORTED_LANGUAGES
-from .process_data import unknown_labels
+from .isg_values import unknown_labels
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
