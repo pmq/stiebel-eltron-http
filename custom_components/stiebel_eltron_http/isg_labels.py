@@ -364,7 +364,7 @@ ROW_LABELS: dict[str, LabelMap] = {
     "fan_power": {
         DE: ("LÜFTERLEISTUNG RELATIV", "LÜFTERLEISTUNG REL"),
         EN: ("REL FAN RATE", "RELATIVE FAN SPEED"),
-        FR: ("PUISS. DE VENT. RELATIVE",),
+        FR: ("PUISS. DE VENT. RELATIVE", "PUISS. REEL. VENTILATEUR"),
         NL: ("VENTILATORVERM REL",),
     },
     "evaporator_inlet_temperature": {
