@@ -931,3 +931,22 @@ class OvernightStatusTests(TestCase):
         self.assertIs(result["heating_circuit_1_pump"], True)
         self.assertIs(result["source_pump"], True)
         self.assertIs(result["dhw_mode"], False)
+
+
+class Wpm4EnglishDhwTests(TestCase):
+    """WPM 4 (WPE-I) while heating DHW, English pages."""
+
+    def test_dhw(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_en"])
+        device["pages"]["?s=2,0"] = [
+            [
+                "OPERATING STATUS",
+                [["HEATING CIRCUIT 1 PUMP", "IMG:on"], ["DHW HEATING", "IMG:on"]],
+            ],
+            ["STATUS", [["DHW CHARGING PUMP", "IMG:on"]]],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["dhw_mode"], True)
+        self.assertIs(result["dhw_charging_pump"], True)
