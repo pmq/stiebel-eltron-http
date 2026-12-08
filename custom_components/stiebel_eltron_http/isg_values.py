@@ -789,11 +789,9 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     _b(AUXILIARY_HEATER_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     _b(BOOSTER_HEATER_1_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     _b(BOOSTER_HEATER_2_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
-    _b(
-        DEFROST_STATUS_KEY,
-        (PAGE_DIAGNOSIS_SYSTEM_STATUS,),
-        table="operating_status",
-    ),
+    # operating status ("ABTAUEN") and heat pump status ("DEGIVRAGE",
+    # "ONTDOOIEN" on French and Dutch ISG connect pages)
+    _b(DEFROST_STATUS_KEY, _STATUS_PAGES),
     # status page items, created once seen on (like the ones above)
     _b("heating_mode", (PAGE_DIAGNOSIS_SYSTEM_STATUS,), table="operating_status"),
     _b("heating_circuit_1_pump", _STATUS_PAGES),
@@ -807,6 +805,8 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
         **_DIAG,
     ),
     _b("source_pump", _STATUS_PAGES),
+    _b("oil_sump_heater", _HP_STATUS, **_DIAG),
+    _b("reversing_valve", _HP_STATUS, device_class=None, **_DIAG),
     _b(
         "inverter_power_supply",
         _HP_STATUS,

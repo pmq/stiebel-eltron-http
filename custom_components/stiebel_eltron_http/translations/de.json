@@ -404,6 +404,12 @@
             },
             "dhw_charging_pump": {
                 "name": "Warmwasserladepumpe"
+            },
+            "oil_sump_heater": {
+                "name": "Ölsumpfheizung"
+            },
+            "reversing_valve": {
+                "name": "Kältekreisumkehrventil"
             }
         }
     }

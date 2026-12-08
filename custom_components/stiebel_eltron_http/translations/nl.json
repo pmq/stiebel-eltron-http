@@ -404,6 +404,12 @@
             },
             "dhw_charging_pump": {
                 "name": "Laadpomp warm water"
+            },
+            "oil_sump_heater": {
+                "name": "Oliecarterverwarming"
+            },
+            "reversing_valve": {
+                "name": "Omkeerventiel koelcircuit"
             }
         }
     }

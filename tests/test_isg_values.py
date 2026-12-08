@@ -880,3 +880,54 @@ class Wpm4DhwTests(TestCase):
         result = asyncio.run(FakeClient(device).async_fetch_all())
         self.assertIs(result["dhw_mode"], True)
         self.assertIs(result["dhw_charging_pump"], True)
+
+
+class OvernightStatusTests(TestCase):
+    """Status items seen during a night on four heat pumps."""
+
+    def test_defrost_french_isg_connect(self) -> None:
+        import copy  # noqa: PLC0415
+
+        on = "IMG:on"
+        device = copy.deepcopy(DEVICES["wpm4_wpla05_isgconnect_fr"])
+        device["pages"]["?s=2,0"] = [
+            ["BETRIEBSSTATUS", [["HEIZKREIS 1 PUMPE", on], ["HEIZEN", on]]],
+        ]
+        device["pages"]["?s=2,2"] = [
+            [
+                "ÉTAT PAC",
+                [
+                    ["CIRCULATEUR CHAUFF 1", on],
+                    ["DEGIVRAGE", on],
+                    ["COMPRESSEUR", on],
+                    ["VANNE INVERS. CIRC. FRIGO", on],
+                ],
+            ],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        for key in (
+            "defrost_status",
+            "heating_mode",
+            "compressor_status",
+            "reversing_valve",
+            "heating_circuit_1_pump",
+        ):
+            self.assertIs(result.get(key), True, key)
+
+    def test_wpm3i_french_heating(self) -> None:
+        import copy  # noqa: PLC0415
+
+        on = "IMG:on"
+        device = copy.deepcopy(DEVICES["wpm3i_isgweb_fr"])
+        device["pages"]["?s=2,0"] = [
+            [
+                "ÉTAT DE FONCTIONNEMENT",
+                [["CIRCULATEUR CIRC. CHAUFFAGE 1", on], ["CHAUFFAGE", on]],
+            ],
+            ["ÉTAT", [["CIRCULATEUR CHAUFF", on], ["CIRCULATEUR SOURCE", on]]],
+        ]
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertIs(result["heating_mode"], True)
+        self.assertIs(result["heating_circuit_1_pump"], True)
+        self.assertIs(result["source_pump"], True)
+        self.assertIs(result["dhw_mode"], False)

@@ -88,6 +88,8 @@ TABLE_LABELS: dict[str, LabelMap] = {
     "operating_status": {
         DE: ("BETRIEBSSTATUS",),
         EN: ("OPERATING MODE", "OPERATING STATUS"),
+        FR: ("ÉTAT DE FONCTIONNEMENT",),
+        NL: ("BEDRIJFSSTATUS",),
     },
     "energy_management": {
         DE: ("ENERGIEMANAGEMENT",),
@@ -218,6 +220,8 @@ ROW_LABELS: dict[str, LabelMap] = {
     "defrost_status": {
         DE: ("ABTAUEN",),
         EN: ("DEFROST",),
+        FR: ("DEGIVRAGE",),
+        NL: ("ONTDOOIEN",),
     },
     "compressor_speed_actual": {
         DE: ("ISTDREHZAHL VERDICHTER",),
@@ -690,12 +694,17 @@ ROW_LABELS: dict[str, LabelMap] = {
     "heating_mode": {
         DE: ("HEIZEN",),
         EN: ("HEATING",),
+        FR: ("CHAUFFAGE",),
     },
     "heating_circuit_1_pump": {
         DE: ("HEIZKREIS 1 PUMPE", "HEIZKREISPUMPE", "HEIZKREISPUMPE 1"),
         EN: ("HEATING CIRCUIT 1 PUMP", "HEATING CIRCUIT PUMP 1"),
-        FR: ("CIRCULATEUR CHAUFF 1", "CIRCULATEUR CIRC. CHAUFFAGE 1"),
-        NL: ("VERWARMINGSCIRCUIT 1 POMP",),
+        FR: (
+            "CIRCULATEUR CHAUFF 1",
+            "CIRCULATEUR CIRC. CHAUFFAGE 1",
+            "CIRCULATEUR CHAUFF",
+        ),
+        NL: ("VERWARMINGSCIRCUIT 1 POMP", "VERW-CIRCULATIE-POMP 1"),
     },
     "buffer_charging_pump_1": {
         DE: ("PUFFERLADEPUMPE 1", "PUFFERLADEPUMPE"),
@@ -735,6 +744,14 @@ ROW_LABELS: dict[str, LabelMap] = {
     },
     "dhw_charging_pump": {
         DE: ("WARMWASSERLADEPUMPE",),
+    },
+    "oil_sump_heater": {
+        DE: ("ÖLSUMPFHEIZUNG",),
+    },
+    "reversing_valve": {
+        DE: ("KÄLTEKREISUMKEHRVENTIL",),
+        FR: ("VANNE INVERS. CIRC. FRIGO",),
+        NL: ("OMKEERVENTIEL KOELCIRCUIT",),
     },
 }
 
