@@ -404,6 +404,12 @@
             },
             "dhw_charging_pump": {
                 "name": "Circulateur charge ECS"
+            },
+            "oil_sump_heater": {
+                "name": "Chauffage carter d'huile"
+            },
+            "reversing_valve": {
+                "name": "Vanne d'inversion circuit frigorifique"
             }
         }
     }

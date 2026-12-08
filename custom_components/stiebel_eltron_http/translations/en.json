@@ -404,6 +404,12 @@
             },
             "dhw_charging_pump": {
                 "name": "DHW charging pump"
+            },
+            "oil_sump_heater": {
+                "name": "Oil sump heater"
+            },
+            "reversing_valve": {
+                "name": "Refrigerant reversing valve"
             }
         }
     }
