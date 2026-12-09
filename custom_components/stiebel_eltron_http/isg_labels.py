@@ -755,7 +755,10 @@ ROW_LABELS: dict[str, LabelMap] = {
         NL: ("OMKEERVENTIEL KOELCIRCUIT",),
     },
     "fault": {
+        DE: ("STÖRUNG",),
+        EN: ("FAULT",),
         FR: ("DEFAUT",),
+        NL: ("STORING",),
     },
 }
 
