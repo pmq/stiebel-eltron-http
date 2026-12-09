@@ -331,15 +331,6 @@
             "active_status": {
                 "name": "État actif"
             },
-            "firmware_heat_pump": {
-                "name": "Logiciel pompe à chaleur"
-            },
-            "firmware_fes": {
-                "name": "Logiciel FES"
-            },
-            "firmware_fet": {
-                "name": "Logiciel FET"
-            },
             "last_message": {
                 "name": "Dernier message"
             },
@@ -410,6 +401,9 @@
             },
             "reversing_valve": {
                 "name": "Vanne d'inversion circuit frigorifique"
+            },
+            "fault": {
+                "name": "Défaut"
             }
         }
     }

@@ -331,15 +331,6 @@
             "active_status": {
                 "name": "Actieve status"
             },
-            "firmware_heat_pump": {
-                "name": "Software warmtepomp"
-            },
-            "firmware_fes": {
-                "name": "Software FES"
-            },
-            "firmware_fet": {
-                "name": "Software FET"
-            },
             "last_message": {
                 "name": "Laatste melding"
             },
@@ -410,6 +401,9 @@
             },
             "reversing_valve": {
                 "name": "Omkeerventiel koelcircuit"
+            },
+            "fault": {
+                "name": "Storing"
             }
         }
     }

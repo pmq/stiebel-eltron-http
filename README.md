@@ -84,17 +84,18 @@ or not present), the entity reports *unknown*. Expert values from
 
 Further values: the energy balance (heat, power consumption and efficiency
 of the last 24 h, 12 months and the 12 months before; ISG web), the status
-items (heating, pumps, inverter power supply, passive cooling valve) and an
+items (heating, DHW, defrost, pumps, valves, inverter power supply, oil sump
+heater, fault) and an
 *Active status* sensor listing every item the status pages show (e.g. summer
-mode or utility lock), the SG Ready state and inputs, the software of heat
-pump, FES and FET, the CAN bus state and the latest entry of the message
-list. Versions, energy balance and message list are read every 10 minutes.
+mode or utility lock), SG Ready and its inputs, the CAN bus state and the
+latest entry of the message list. Versions, energy balance and message list are read every 10 minutes.
 
 After a power cut the ISG fills its pages step by step while the heat pump
 manager boots; values come back one after another within a few minutes. The
-device page shows the ISG software as *Firmware* and the heat pump manager
-software as *Hardware* (e.g. `WPM 449.11`); both are read again every few
-hours.
+device page shows the ISG software as *Firmware* and the software of heat
+pump manager, heat pump, FES and FET as *Hardware* (e.g.
+`WPM 449.11 · WP 445.3 · FES 502.6 · FET 501.3`); an update shows there
+within 10 minutes.
 
 ### ISG languages
 

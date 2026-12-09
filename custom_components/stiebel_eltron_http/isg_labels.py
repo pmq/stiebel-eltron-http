@@ -754,6 +754,9 @@ ROW_LABELS: dict[str, LabelMap] = {
         FR: ("VANNE INVERS. CIRC. FRIGO",),
         NL: ("OMKEERVENTIEL KOELCIRCUIT",),
     },
+    "fault": {
+        FR: ("DEFAUT",),
+    },
 }
 
 # Rows of the ISG table on Diagnosis > System (ISG connect: always English)

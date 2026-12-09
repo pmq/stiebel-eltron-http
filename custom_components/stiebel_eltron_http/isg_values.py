@@ -586,13 +586,6 @@ def component_versions(tables: PageTables) -> dict[str, str]:
     return result
 
 
-def _version_of(component: str) -> ValueFn:
-    def _value(data: dict[str, PageTables], _language: str | None) -> str | None:
-        return component_versions(data.get(PAGE_DIAGNOSIS_SYSTEM, {})).get(component)
-
-    return _value
-
-
 def _can_status(data: dict[str, PageTables], _language: str | None) -> bool | None:
     """
     CAN bus to the heat pump manager.
@@ -768,9 +761,6 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
     # --- STATUS, ENERGY MANAGEMENT ------------------------------------------
     _s("active_status", _STATUS_PAGES, value_fn=_active_status),
     # --- DIAGNOSIS > SYSTEM, MESSAGE LIST (read every few minutes) ----------
-    _s("firmware_heat_pump", _VER, value_fn=_version_of("heat_pump"), **_DIAG),
-    _s("firmware_fes", _VER, value_fn=_version_of("fes"), **_DIAG),
-    _s("firmware_fet", _VER, value_fn=_version_of("fet"), **_DIAG),
     _s("last_message", _MSG, value_fn=_message("CODE"), **_DIAG),
     _s("last_message_time", _MSG, value_fn=_message("TIME"), **_DIAG),
     _s(
@@ -806,6 +796,8 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     ),
     _b("source_pump", _STATUS_PAGES),
     _b("oil_sump_heater", _HP_STATUS, **_DIAG),
+    # a fault of the heat pump; not reported by the Modbus registers
+    _b("fault", _STATUS_PAGES, device_class=BinarySensorDeviceClass.PROBLEM),
     _b("reversing_valve", _HP_STATUS, device_class=None, **_DIAG),
     _b(
         "inverter_power_supply",
@@ -861,9 +853,24 @@ def extract_values(
     return result
 
 
-def extract_controller_version(tables: PageTables) -> str | None:
-    """Return the software of the heat pump manager, e.g. ``449.11``."""
-    return component_versions(tables).get("controller")
+_HW_LABELS = (
+    ("controller", "WPM"),
+    ("heat_pump", "WP"),
+    ("fes", "FES"),
+    ("fet", "FET"),
+)
+
+
+def extract_hardware_version(tables: PageTables) -> str | None:
+    """
+    Return the software of the components for the device page.
+
+    E.g. ``WPM 449.11 · WP 445.3 · FES 502.6 · FET 501.3``; a component
+    the system does not have is left out.
+    """
+    versions = component_versions(tables)
+    parts = [f"{label} {versions[key]}" for key, label in _HW_LABELS if key in versions]
+    return " · ".join(parts) or None
 
 
 def extract_version(tables: PageTables, language: str | None) -> str | None:
