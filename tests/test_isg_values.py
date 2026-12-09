@@ -965,3 +965,24 @@ class LastMessageTests(TestCase):
         device["_language"] = "ENGLISH"
         result = asyncio.run(FakeClient(device).async_fetch_all())
         self.assertEqual(result["last_message"], "16.04.2024 16:46 - 50003")
+
+
+class CreateKeysTests(TestCase):
+    """Status items created before they were on."""
+
+    def _keys(self, name: str) -> list[str]:
+        result = asyncio.run(FakeClient(DEVICES[name]).async_fetch_all())
+        return result["_create"]
+
+    def test_brine_heat_pump(self) -> None:
+        keys = self._keys("wpm4_wpe_i_isgweb_running")
+        for key in ("compressor_status", "heating_mode", "heating_circuit_1_pump"):
+            self.assertIn(key, keys)
+        self.assertIn("dhw_mode", keys)  # shows a DHW temperature
+        self.assertNotIn("defrost_status", keys)  # brine: no defrost counters
+        self.assertNotIn("fault", keys)  # German label not known yet
+
+    def test_french_air_heat_pump(self) -> None:
+        keys = self._keys("wpm4_wpla05_isgconnect_fr")
+        self.assertIn("defrost_status", keys)
+        self.assertIn("fault", keys)

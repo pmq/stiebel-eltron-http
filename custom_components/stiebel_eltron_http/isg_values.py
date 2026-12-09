@@ -50,6 +50,7 @@ from .const import (
     BOOSTER_HEATER_2_STATUS_KEY,
     COMPRESSOR_STARTS_KEY,
     COMPRESSOR_STATUS_KEY,
+    CREATE_KEYS_KEY,
     DEFROST_STATUS_KEY,
     DHW_TEMPERATURE_KEY,
     DIAGNOSIS_ANALYSIS_PATH,
@@ -348,6 +349,9 @@ class IsgBinarySensorDescription(BinarySensorEntityDescription, IsgValueMixin):
 
     # create the entity once the item is known, not only once it was on
     always_create: bool = False
+    # create it from the start if this holds for the values that were read
+    # and the label is known in the language of the ISG; otherwise once on
+    create_when: Callable[[dict[str, Any]], bool] | None = None
     value_fn: ValueFn | None = None
 
     def extract(self, data: dict[str, PageTables], language: str | None) -> bool | None:
@@ -789,20 +793,40 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
     ),
 )
 
+
+def _always(_values: dict[str, Any]) -> bool:
+    return True
+
+
+def _has(*keys: str) -> Callable[[dict[str, Any]], bool]:
+    """Create the entity if the system shows one of these values."""
+    return lambda values: any(key in values for key in keys)
+
+
 BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     # WPM 3i lists it on the system status page only
-    _b(COMPRESSOR_STATUS_KEY, _STATUS_PAGES),
+    _b(COMPRESSOR_STATUS_KEY, _STATUS_PAGES, create_when=_always),
     _b(AUXILIARY_HEATER_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     _b(BOOSTER_HEATER_1_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     _b(BOOSTER_HEATER_2_STATUS_KEY, _HP_STATUS, table="heat_pump_status"),
     # operating status ("ABTAUEN") and heat pump status ("DEGIVRAGE",
     # "ONTDOOIEN" on French and Dutch ISG connect pages)
-    _b(DEFROST_STATUS_KEY, _STATUS_PAGES),
+    _b(
+        DEFROST_STATUS_KEY,
+        _STATUS_PAGES,
+        # air source heat pumps count their defrosts
+        create_when=_has("runtime_defrost", "defrost_starts"),
+    ),
     # status page items, created once seen on (like the ones above)
-    _b("heating_mode", (PAGE_DIAGNOSIS_SYSTEM_STATUS,), table="operating_status"),
-    _b("heating_circuit_1_pump", _STATUS_PAGES),
+    _b(
+        "heating_mode",
+        (PAGE_DIAGNOSIS_SYSTEM_STATUS,),
+        table="operating_status",
+        create_when=_always,
+    ),
+    _b("heating_circuit_1_pump", _STATUS_PAGES, create_when=_always),
     _b("buffer_charging_pump_1", _STATUS_PAGES),
-    _b("dhw_mode", _STATUS_PAGES),
+    _b("dhw_mode", _STATUS_PAGES, create_when=_has(DHW_TEMPERATURE_KEY)),
     _b("dhw_charging_pump", _STATUS_PAGES),
     _b(
         "dhw_valve",
@@ -813,7 +837,12 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[IsgBinarySensorDescription, ...] = (
     _b("source_pump", _STATUS_PAGES),
     _b("oil_sump_heater", _HP_STATUS, **_DIAG),
     # a fault of the heat pump; not reported by the Modbus registers
-    _b("fault", _STATUS_PAGES, device_class=BinarySensorDeviceClass.PROBLEM),
+    _b(
+        "fault",
+        _STATUS_PAGES,
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        create_when=_always,
+    ),
     _b("reversing_valve", _HP_STATUS, device_class=None, **_DIAG),
     _b(
         "inverter_power_supply",
@@ -854,18 +883,27 @@ ALL_DESCRIPTIONS = (*SENSOR_DESCRIPTIONS, *BINARY_SENSOR_DESCRIPTIONS)
 
 def extract_values(
     data: dict[str, PageTables], language: str | None = None
-) -> dict[str, float | bool]:
+) -> dict[str, Any]:
     """
     Resolve the catalog against the parsed pages.
 
     Only values the ISG currently shows are returned; absent rows are not part
-    of the result (the entity then reports "unknown").
+    of the result (the entity then reports "unknown"). ``CREATE_KEYS_KEY``
+    names the status items whose entities are created before they were on.
     """
-    result: dict[str, float | bool] = {}
+    result: dict[str, Any] = {}
     for description in ALL_DESCRIPTIONS:
         value = description.extract(data, language)
         if value is not None:
             result[description.key] = value
+    result[CREATE_KEYS_KEY] = sorted(
+        description.key
+        for description in BINARY_SENSOR_DESCRIPTIONS
+        if description.key in result
+        and description.create_when is not None
+        and language in ROW_LABELS.get(description.key, {})
+        and description.create_when(result)
+    )
     return result
 
 

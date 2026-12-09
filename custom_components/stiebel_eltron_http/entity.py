@@ -85,7 +85,7 @@ def async_add_seen_entities(  # noqa: PLR0913
     ],
     *,
     is_seen: Callable[[float | str | bool], bool] = lambda value: value is not None,
-    always_seen: Callable[[EntityDescription], bool] = lambda _description: False,
+    always_seen: Callable[[EntityDescription, dict], bool] = lambda *_: False,
 ) -> None:
     """
     Add an entity once its value has been seen.
@@ -95,7 +95,8 @@ def async_add_seen_entities(  # noqa: PLR0913
     was seen now, in an earlier run (it is in the entity registry) or later
     on; while the ISG does not show the row, the entity reports "unknown".
     ``is_seen`` decides what counts as seen (binary sensors: having been on),
-    ``always_seen`` marks descriptions that count as seen once shown at all.
+    ``always_seen`` marks descriptions (given the values that were read) that
+    count as seen once shown at all.
     """
     coordinator = entry.runtime_data.coordinator
     registry = er.async_get(hass)
@@ -114,7 +115,7 @@ def async_add_seen_entities(  # noqa: PLR0913
             value = data.get(key)
             if (
                 is_seen(value)
-                or (value is not None and always_seen(description))
+                or (value is not None and always_seen(description, data))
                 or unique_id in known_unique_ids
             ):
                 del pending[key]

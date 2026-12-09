@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 
+from .const import CREATE_KEYS_KEY
 from .entity import StiebelEltronHttpEntity, async_add_seen_entities
 from .isg_values import BINARY_SENSOR_DESCRIPTIONS
 
@@ -34,7 +35,11 @@ async def async_setup_entry(
         # status pages list "on" items only: an item that was never on (e.g.
         # defrost on a brine heat pump) may not exist on this model at all
         is_seen=lambda value: value is True,
-        always_seen=lambda description: description.always_create,
+        # e.g. compressor or heating circuit pump, which every system has
+        always_seen=lambda description, data: (
+            description.always_create
+            or description.key in data.get(CREATE_KEYS_KEY, ())
+        ),
     )
 
 
