@@ -45,4 +45,6 @@ DEFROST_STATUS_KEY = "defrost_status"
 # Other keys
 MAC_ADDRESS_KEY = "mac_address"
 SW_VERSION_KEY = "sw_version"  # ISG software
+# status items to create before they were on (see isg_values.extract_values)
+CREATE_KEYS_KEY = "_create"
 HW_VERSION_KEY = "hw_version"  # WPM, heat pump, FES and FET software
