@@ -980,9 +980,27 @@ class CreateKeysTests(TestCase):
             self.assertIn(key, keys)
         self.assertIn("dhw_mode", keys)  # shows a DHW temperature
         self.assertNotIn("defrost_status", keys)  # brine: no defrost counters
-        self.assertNotIn("fault", keys)  # German label not known yet
+        self.assertIn("fault", keys)
 
     def test_french_air_heat_pump(self) -> None:
         keys = self._keys("wpm4_wpla05_isgconnect_fr")
         self.assertIn("defrost_status", keys)
         self.assertIn("fault", keys)
+
+
+class FaultTests(TestCase):
+    """Fault on the heat pump status page (WPE-I, power section switched off)."""
+
+    def test_fault(self) -> None:
+        import copy  # noqa: PLC0415
+
+        for language, fault in (
+            ("DEUTSCH", "STÖRUNG"),
+            ("ENGLISH", "FAULT"),
+            ("NEDERLANDS", "STORING"),
+        ):
+            device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+            device["_language"] = language
+            device["pages"]["?s=2,2"] = [["STATUS", [[fault, "IMG:on"]]]]
+            result = asyncio.run(FakeClient(device).async_fetch_all())
+            self.assertIs(result["fault"], True, language)
