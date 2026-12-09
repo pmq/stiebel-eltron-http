@@ -334,9 +334,6 @@
             "last_message": {
                 "name": "Letzte Meldung"
             },
-            "last_message_time": {
-                "name": "Zeitpunkt letzte Meldung"
-            },
             "message_count": {
                 "name": "Meldungen in der Liste"
             }

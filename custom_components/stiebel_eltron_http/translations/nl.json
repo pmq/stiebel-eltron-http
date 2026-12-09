@@ -334,9 +334,6 @@
             "last_message": {
                 "name": "Laatste melding"
             },
-            "last_message_time": {
-                "name": "Tijdstip laatste melding"
-            },
             "message_count": {
                 "name": "Meldingen in de lijst"
             }

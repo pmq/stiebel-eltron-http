@@ -334,9 +334,6 @@
             "last_message": {
                 "name": "Dernier message"
             },
-            "last_message_time": {
-                "name": "Heure du dernier message"
-            },
             "message_count": {
                 "name": "Messages dans la liste"
             }

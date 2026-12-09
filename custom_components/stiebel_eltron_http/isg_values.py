@@ -72,7 +72,8 @@ from .const import (
     TOTAL_POWER_CONSUMPTION_DHW_KEY,
     TOTAL_POWER_CONSUMPTION_KEY,
 )
-from .isg_labels import ROW_LABELS, TABLE_LABELS, VERSION_LABELS, candidates
+from .isg_labels import DE, ROW_LABELS, TABLE_LABELS, VERSION_LABELS, candidates
+from .isg_messages import MESSAGE_TEXTS_DE
 
 # Logical page names, resolved to "?s=x,y" paths per device
 PAGE_INFO_SYSTEM = "info_system"
@@ -613,6 +614,22 @@ def _message(field: str, *, number: bool = False) -> ValueFn:
     return _value
 
 
+def _last_message(data: dict[str, PageTables], language: str | None) -> str | None:
+    """
+    Latest entry of the message list, e.g. ``08.12.2026 13:22 - 30094: Wichtige ...``.
+
+    The ISG gives only the number; its text is known in German only, so
+    other languages show the number.
+    """
+    entry = data.get(PAGE_MESSAGES, {}).get(MESSAGES_TABLE, {})
+    code = entry.get("CODE")
+    if not code:
+        return None
+    text = MESSAGE_TEXTS_DE.get(code) if language == DE else None
+    message = f"{code}: {text}" if text else code
+    return f"{entry['TIME']} - {message}" if entry.get("TIME") else message
+
+
 SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
     # --- INFO > SYSTEM ------------------------------------------------------
     _s(ROOM_TEMPERATURE_KEY, _SYS, **_TEMP),
@@ -761,8 +778,7 @@ SENSOR_DESCRIPTIONS: tuple[IsgSensorDescription, ...] = (
     # --- STATUS, ENERGY MANAGEMENT ------------------------------------------
     _s("active_status", _STATUS_PAGES, value_fn=_active_status),
     # --- DIAGNOSIS > SYSTEM, MESSAGE LIST (read every few minutes) ----------
-    _s("last_message", _MSG, value_fn=_message("CODE"), **_DIAG),
-    _s("last_message_time", _MSG, value_fn=_message("TIME"), **_DIAG),
+    _s("last_message", _MSG, value_fn=_last_message, **_DIAG),
     _s(
         "message_count",
         _MSG,
