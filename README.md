@@ -88,7 +88,8 @@ items (heating, DHW, defrost, pumps, valves, inverter power supply, oil sump
 heater, fault) and an
 *Active status* sensor listing every item the status pages show (e.g. summer
 mode or utility lock), SG Ready and its inputs, the CAN bus state and the
-latest entry of the message list. Versions, energy balance and message list are read every 10 minutes.
+latest entry of the message list with its date and, on German ISG pages,
+the text of the message number (`isg_messages.py`). Versions, energy balance and message list are read every 10 minutes.
 
 After a power cut the ISG fills its pages step by step while the heat pump
 manager boots; values come back one after another within a few minutes. The

@@ -623,8 +623,11 @@ class RunningAndSlowPageTests(TestCase):
         self.assertEqual(result["heat_heating_12m"], 4669.0)
         self.assertEqual(result["consumption_dhw_12m"], 524.0)
         self.assertEqual(result["efficiency_heating_12m"], 10.0)
-        self.assertEqual(result["last_message"], "50003")
-        self.assertEqual(result["last_message_time"], "16.04.2024 16:46")
+        self.assertEqual(
+            result["last_message"],
+            "16.04.2024 16:46 - 50003: Meldung X-0003 mehrfach aufgetreten, "
+            "Wärmepumpe verriegelt (Ursache beheben, Reset am WPM)",
+        )
         self.assertEqual(result["message_count"], 2.0)
         self.assertEqual(
             client.versions(),
@@ -950,3 +953,15 @@ class Wpm4EnglishDhwTests(TestCase):
         result = asyncio.run(FakeClient(device).async_fetch_all())
         self.assertIs(result["dhw_mode"], True)
         self.assertIs(result["dhw_charging_pump"], True)
+
+
+class LastMessageTests(TestCase):
+    """The message text is known in German only."""
+
+    def test_other_language_shows_the_number(self) -> None:
+        import copy  # noqa: PLC0415
+
+        device = copy.deepcopy(DEVICES["wpm4_wpe_i_isgweb_running"])
+        device["_language"] = "ENGLISH"
+        result = asyncio.run(FakeClient(device).async_fetch_all())
+        self.assertEqual(result["last_message"], "16.04.2024 16:46 - 50003")
