@@ -1,0 +1,58 @@
+---
+name: "New heat pump model or ISG language"
+description: "Values of your model or language are missing (e.g. LWZ)"
+labels: ["new model"]
+body:
+- type: markdown
+  attributes:
+    value: |
+      Thank you for helping to support more heat pumps! The integration finds
+      values by the labels the ISG shows, so we need the labels and values of
+      your ISG. **Never paste your MAC address or serial number** (pages
+      *Profile > Network* and *Diagnosis > System*): the manufacturer can
+      identify your installation by them. The diagnostics download removes
+      them automatically.
+- type: input
+  attributes:
+    label: "Heat pump model"
+    placeholder: "e.g. LWZ 5 S Plus, WPL 25 A, WPF 16"
+  validations:
+    required: true
+- type: dropdown
+  attributes:
+    label: "ISG"
+    options:
+      - "ISG web"
+      - "ISG connect"
+      - "ISG plus"
+      - "Don't know"
+  validations:
+    required: true
+- type: input
+  attributes:
+    label: "Controller and ISG language"
+    description: "Controller as shown on the ISG (e.g. WPM4, WPM 3i, LWZ), language of the ISG menu."
+    placeholder: "e.g. LWZ, DEUTSCH"
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: "Diagnostics"
+    description: |
+      Settings > Devices & services > Stiebel Eltron > your ISG > ⋮ > Download
+      diagnostics, then attach the file here. It lists every label the
+      integration did not recognise under "unknown_labels".
+  validations:
+    required: true
+- type: textarea
+  attributes:
+    label: "Missing pages (optional)"
+    description: |
+      If a whole page with values is missing (e.g. ventilation), open it on
+      the ISG, select the value tables, copy and paste them here, together
+      with the address of the page (e.g. http://<isg>/?s=1,2). Only pages
+      with values, please.
+- type: textarea
+  attributes:
+    label: "Which values would you like?"
+    description: "Optional: the values most important to you."

@@ -2,58 +2,50 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import socket
+import time
 from typing import Any
 
 import aiohttp
-import async_timeout
 import bs4
-from homeassistant.const import ATTR_SW_VERSION
 
 from .const import (
-    AUXILIARY_HEATER_STATUS_KEY,
-    BOOSTER_HEATER_1_STATUS_KEY,
-    BOOSTER_HEATER_2_STATUS_KEY,
-    COMPRESSOR_STARTS_KEY,
-    COMPRESSOR_STATUS_KEY,
-    DEFROST_STATUS_KEY,
-    DHW_TEMPERATURE_KEY,
-    DIAGNOSIS_HEAT_PUMP_STATUS_PATH,
-    DIAGNOSIS_SYSTEM_PATH,
-    DIAGNOSIS_SYSTEM_STATUS_PATH,
     EXPECTED_HTML_TITLE,
     EXPECTED_TECALOR_HTML_TITLE,
-    FIELDS_I18N,
-    FLOW_TEMPERATURE_KEY,
-    HEATING_KEY,
     HTTP_CONNECTION_TIMEOUT,
-    ICON_ON_SRC,
-    INFO_HEATPUMP_PATH,
+    HW_VERSION_KEY,
     INFO_SYSTEM_PATH,
-    LANGUAGE_DIV_CLASS,
     LOGGER,
     MAC_ADDRESS_KEY,
-    OUTSIDE_TEMPERATURE_KEY,
-    POWER_CONSUMPTION_DHW_KEY,
-    POWER_CONSUMPTION_KEY,
     PROFILE_NETWORK_PATH,
-    ROOM_HUMIDITY_KEY,
-    ROOM_TEMPERATURE_KEY,
-    TARGET_DHW_TEMPERATURE_KEY,
-    TARGET_FLOW_TEMPERATURE_KEY,
-    TOTAL_HEATING_KEY,
-    TOTAL_POWER_CONSUMPTION_DHW_KEY,
-    TOTAL_POWER_CONSUMPTION_KEY,
+    SW_VERSION_KEY,
 )
+from .isg_values import (
+    DEFAULT_PAGES,
+    PAGE_DIAGNOSIS_SYSTEM,
+    PAGE_INFO_HEATPUMP,
+    PAGE_INFO_SYSTEM,
+    PAGE_MESSAGES,
+    SLOW_PAGES,
+    PageTables,
+    detect_language,
+    discover_pages,
+    extract_hardware_version,
+    extract_values,
+    extract_version,
+    parse_message_list,
+    parse_tables,
+)
+
+# pages that change slowly (versions, energy balance, message list) are read
+# this often instead of on every update
+SLOW_PAGE_INTERVAL = 600  # seconds
 
 
 class StiebelEltronScrapingClientError(Exception):
     """Exception to indicate a general scraping error."""
-
-    def __init__(self, message: str) -> None:
-        """Initialize with an explanation message."""
-        super().__init__(message)
 
 
 class StiebelEltronScrapingClientCommunicationError(
@@ -78,65 +70,17 @@ def _verify_response_or_raise(response: aiohttp.ClientResponse) -> None:
     response.raise_for_status()
 
 
-def _get_field_i18n(field_key: str, language: str) -> str:
-    """Get the internationalized field name for a given key and language."""
-    lang_dict = FIELDS_I18N.get(language)
-    if isinstance(lang_dict, dict):
-        result = lang_dict.get(field_key)
-        if result:
-            return result
-
-    error_msg = f"Unsupported language for i18n: {language}"
-    raise ValueError(error_msg)
+MAC_ADDRESS_PATTERN = re.compile(r"\b[0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5}\b")
+MAC_ADDRESS_PLAIN_PATTERN = re.compile(r"(?i)MAC.{0,40}?\b([0-9a-f]{12})\b")
+# The ISG answers every page with this login form while not logged in
+LOGIN_FORM_PATTERN = re.compile(
+    r'id="loginscreen"|<input[^>]+name="pass"', re.IGNORECASE
+)
 
 
-def _convert_temperature(value: str) -> float | None:
-    """Convert a Stiebel Eltron ISG temperature format (23,3°C) to a float."""
-    if isinstance(value, str):
-        value = value.replace(",", ".").replace("°C", "").strip()
-    try:
-        return float(value)
-    except ValueError:
-        return None
-
-
-def _convert_percentage(value: str) -> float | None:
-    """Convert a Stiebel Eltron ISG temperature format (53,3%) to a float."""
-    if isinstance(value, str):
-        value = value.replace(",", ".").replace("%", "").strip()
-    try:
-        return float(value)
-    except ValueError:
-        return None
-
-
-def _convert_number(value: str) -> float | None:
-    """Convert a Stiebel Eltron ISG number to a float."""
-    if isinstance(value, str):
-        value = value.replace(",", ".").strip()
-    try:
-        return float(value)
-    except ValueError:
-        return None
-
-
-def _convert_energy(value: str) -> float | None:
-    """Convert a Stiebel Eltron ISG energy format (24,249MWh) to a float in KWh."""
-    is_kwh = "KWh" in value
-    is_mwh = "MWh" in value
-    if not (is_kwh or is_mwh):
-        return None  # not a valid energy value
-
-    clean_value = value.replace(",", ".").replace("MWh", "").replace("KWh", "").strip()
-    try:
-        result = float(clean_value)
-        if is_mwh:
-            result *= 1000  # Convert MWh to kWh
-
-    except ValueError:
-        return None
-    else:
-        return result
+def is_login_page(page_content: str) -> bool:
+    """Return True if the ISG asks for a login instead of showing the page."""
+    return bool(LOGIN_FORM_PATTERN.search(page_content))
 
 
 class StiebelEltronScrapingClient:
@@ -146,187 +90,176 @@ class StiebelEltronScrapingClient:
         self,
         host: str,
         session: aiohttp.ClientSession,
+        username: str | None = None,
+        password: str | None = None,
     ) -> None:
-        """Stiebel Eltron scraping client."""
+        """
+        Stiebel Eltron scraping client.
+
+        If the ISG is protected by a login, the session must keep cookies of
+        IP hosts (``aiohttp.CookieJar(unsafe=True)``): the login is a PHP
+        session cookie.
+        """
         self._host = host
         self._session = session
+        self._username = username
+        self._password = password
+        self._pages: dict[str, str] | None = None
+        # None: menu not read yet, False: read while incomplete (booting ISG)
+        self._pages_complete: bool | None = None
+        self._slow_tables: dict[str, PageTables] = {}
+        self._slow_read_at: float | None = None
+        # kept for diagnostics
+        self.language: str | None = None
+        self.last_tables: dict[str, PageTables] = {}
 
-    async def async_test_connect(self) -> Any:
-        """Test that we can connect."""
-        url = f"http://{self._host}/"
+    @property
+    def pages(self) -> dict[str, str] | None:
+        """Return the page ids in use (after the first fetch)."""
+        return self._pages
 
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            self._check_title(response)
-            language = self._extract_language_from_page_content(response)
-            LOGGER.debug(
-                "Connection test to %s successful, found language '%s'",
-                self._host,
-                language,
-            )
-
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return response
-
-    async def async_get_device_info(self) -> Any:
-        """Retrieve device info from the ISG device."""
-        result = {}
-
-        result.update(await self.async_get_mac_address())
-        result.update(await self.async_get_versions())
-
-        return result
-
-    async def async_get_mac_address(self) -> Any:
-        """Retrieve the MAC address from the ISG device."""
-        return await self.async_scrape_profile_network()
-
-    async def async_get_versions(self) -> Any:
-        """Retrieve the hardware and software versions from the ISG device."""
-        return await self.async_scrape_diagnosis_system()
-
-    async def async_fetch_all(self) -> Any:
-        """Scrape all available data from the ISG web portal."""
-        result = {}
-
-        info_system_result = await self.async_scrape_info_system()
-        result.update(info_system_result)
-
-        info_system_heatpump = await self.async_scrape_info_heatpump()
-        result.update(info_system_heatpump)
-
-        diagnosis_heat_pump_status = (
-            await self.async_scrape_diagnosis_heat_pump_status()
+    async def async_test_connect(self) -> str:
+        """Test that the host is an ISG; return the start page."""
+        response = await self._get("/")
+        self._check_title(response)
+        LOGGER.debug(
+            "Connection test to %s successful, found language '%s'",
+            self._host,
+            self._language_of(response),
         )
-        result.update(diagnosis_heat_pump_status)
+        return response
 
-        diagnosis_system_status = await self.async_scrape_diagnosis_system_status()
-        result.update(diagnosis_system_status)
+    async def async_get_mac_address(self) -> dict[str, Any]:
+        """Retrieve the MAC address from the Profile > Network page."""
+        return self._extract_profile_network(await self._get(PROFILE_NETWORK_PATH))
 
+    async def async_discover_pages(self) -> dict[str, str]:
+        """
+        Read the navigation menu to find the page ids of this controller.
+
+        Menu ids differ between controller generations (WPM4 vs. WPM 3i), see
+        :func:`discover_pages`. Falls back to the WPM4 defaults on errors.
+        While the ISG or the heat pump manager is still booting the menu can be
+        incomplete; the menu is then read again on the next update.
+        """
+        try:
+            pages = discover_pages(await self._get(INFO_SYSTEM_PATH))
+        except StiebelEltronScrapingClientAuthenticationError:
+            raise
+        except StiebelEltronScrapingClientError as exception:
+            LOGGER.debug(
+                "Could not read ISG menu, using default page ids: %s", exception
+            )
+            pages = {}
+
+        self._pages_complete = PAGE_INFO_HEATPUMP in pages
+        if self._pages_complete:
+            self._pages = pages
+        else:
+            LOGGER.debug("ISG menu incomplete, reading it again on next update")
+            self._pages = self._pages or {**DEFAULT_PAGES, **pages}
+        LOGGER.debug("Using ISG pages: %s", self._pages)
+        return self._pages
+
+    async def async_fetch_all(self) -> dict[str, float | str | bool]:
+        """
+        Scrape all values from the ISG web portal.
+
+        Every page is fetched once; slow pages only every few minutes, their
+        last tables are used in between. A page that fails to load or parse
+        only drops its own values; the update fails only if no page could be
+        read.
+        """
+        if not self._pages_complete:
+            await self.async_discover_pages()
+        pages = self._pages or DEFAULT_PAGES
+        read_slow = (
+            self._slow_read_at is None
+            or time.monotonic() - self._slow_read_at >= SLOW_PAGE_INTERVAL
+        )
+
+        responses: dict[str, str] = {}
+        errors: list[str] = []
+        for page, path in pages.items():
+            if page in SLOW_PAGES and not read_slow:
+                continue
+            try:
+                responses[page] = await self._get(path)
+            except StiebelEltronScrapingClientAuthenticationError:
+                raise
+            except StiebelEltronScrapingClientError as exception:
+                errors.append(f"{page} ({path}): {exception}")
+
+        if not any(page not in SLOW_PAGES for page in responses):
+            msg = "No ISG page could be read: " + "; ".join(errors)
+            raise StiebelEltronScrapingClientCommunicationError(msg)
+        if errors:
+            LOGGER.debug("Some ISG pages could not be read: %s", errors)
+        if read_slow:
+            self._slow_read_at = time.monotonic()
+
+        tables: dict[str, PageTables] = {}
+        for page, response in responses.items():
+            try:
+                tables[page] = (
+                    parse_message_list(response)
+                    if page == PAGE_MESSAGES
+                    else parse_tables(response)
+                )
+            except Exception:  # noqa: BLE001 - one odd page must not break all
+                LOGGER.warning("Could not parse ISG page %s", page, exc_info=True)
+        if read_slow:
+            self._slow_tables = {
+                page: table for page, table in tables.items() if page in SLOW_PAGES
+            }
+        tables = {**self._slow_tables, **tables}
+
+        first_page = responses.get(PAGE_INFO_SYSTEM) or next(iter(responses.values()))
+        self.language = self._language_of(first_page)
+        self.last_tables = tables
+
+        result = extract_values(tables, self.language)
         LOGGER.debug("Scraped data: %s", result)
         return result
 
-    async def async_scrape_info_system(self) -> Any:
-        """Scrape data from the Info / System page."""
-        url = f"http://{self._host}{INFO_SYSTEM_PATH}"
+    def defer_slow_pages(self, seconds: float) -> None:
+        """
+        Read the slow pages only after ``seconds``.
 
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            result = self._extract_info_system(response)
+        Used for the first update after setup: an ISG answers slowly, and
+        Home Assistant waits for that update before it finishes starting.
+        """
+        self._slow_read_at = time.monotonic() - SLOW_PAGE_INTERVAL + seconds
 
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return result
+    def versions(self) -> dict[str, str]:
+        """Return ISG and heat pump manager software of the last update."""
+        return self._versions_of(self.last_tables.get(PAGE_DIAGNOSIS_SYSTEM, {}))
 
-    async def async_scrape_info_heatpump(self) -> Any:
-        """Scrape data from the Info / Heat Pump page."""
-        url = f"http://{self._host}{INFO_HEATPUMP_PATH}"
+    async def _get(self, path: str) -> str:
+        """Fetch one page of the ISG, logging in first if it asks for it."""
+        url = f"http://{self._host}{path}"
+        response = await self._api_wrapper(method="GET", url=url)
+        if not is_login_page(response):
+            return response
 
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            result = self._extract_info_heatpump(response)
+        await self._login(url)
+        response = await self._api_wrapper(method="GET", url=url)
+        if is_login_page(response):
+            msg = "Login to the ISG failed, check user name and password"
+            raise StiebelEltronScrapingClientAuthenticationError(msg)
+        return response
 
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return result
-
-    async def async_scrape_diagnosis_system_status(self) -> Any:
-        """Scrape data from the Diagnosis / System Status page."""
-        url = f"http://{self._host}{DIAGNOSIS_SYSTEM_STATUS_PATH}"
-
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            result = self._extract_diagnosis_system_status(response)
-
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return result
-
-    async def async_scrape_diagnosis_heat_pump_status(self) -> Any:
-        """Scrape data from the Diagnosis / Heat Pump Status page."""
-        url = f"http://{self._host}{DIAGNOSIS_HEAT_PUMP_STATUS_PATH}"
-
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            result = self._extract_diagnosis_heat_pump_status(response)
-
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return result
-
-    async def async_scrape_diagnosis_system(self) -> Any:
-        """Scrape data from the Diagnosis / System page."""
-        url = f"http://{self._host}{DIAGNOSIS_SYSTEM_PATH}"
-
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            result = self._extract_diagnosis_system(response)
-
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return result
-
-    async def async_scrape_profile_network(self) -> Any:
-        """Scrape data from the Profile / Network page."""
-        url = f"http://{self._host}{PROFILE_NETWORK_PATH}"
-
-        try:
-            response = await self._api_wrapper(
-                method="GET",
-                url=url,
-            )
-            result = self._extract_profile_network(response)
-
-        except aiohttp.ClientResponseError as exception:
-            msg = f"Failed to connect to {self._host} - {exception}"
-            raise StiebelEltronScrapingClientError(
-                msg,
-            ) from exception
-        else:
-            return result
+    async def _login(self, url: str) -> None:
+        """Log in with the ISG login form (it posts to the page itself)."""
+        if not self._username or not self._password:
+            msg = "The ISG requires a login, but no user name and password are set"
+            raise StiebelEltronScrapingClientAuthenticationError(msg)
+        LOGGER.debug("Logging in to the ISG at %s", self._host)
+        await self._api_wrapper(
+            method="POST",
+            url=url,
+            form={"make": "send", "user": self._username, "pass": self._password},
+        )
 
     def _check_title(self, response: str) -> None:
         """Check if the title matches the expected."""
@@ -341,379 +274,41 @@ class StiebelEltronScrapingClient:
         if not (EXPECTED_HTML_TITLE in title or EXPECTED_TECALOR_HTML_TITLE in title):
             raise StiebelEltronScrapingClientError(title)
 
-    def _extract_language_from_page_content(self, page_content: str) -> str:
-        """Extract the language from the HTML response."""
-        soup = bs4.BeautifulSoup(page_content, "html.parser")
-        return self._extract_language(soup)
-
-    def _extract_language(self, soup: bs4.BeautifulSoup) -> str:
-        """Extract the language from the HTML response."""
-        lang_divs = soup.find_all("div", class_=LANGUAGE_DIV_CLASS)
-
-        if not lang_divs or not lang_divs[0].get_text(strip=True):
-            LOGGER.warning(
-                "No language div found, defaulting to English",
-            )
-            # try English as default
+    @staticmethod
+    def _language_of(page_content: str) -> str:
+        """Return the ISG UI language of a page, defaulting to English."""
+        language = detect_language(page_content)
+        if language is None:
+            LOGGER.warning("Could not detect the ISG language, defaulting to English")
             return "ENGLISH"
+        return language
 
-        if len(lang_divs) > 1:
-            LOGGER.warning(
-                "Multiple language divs found, using the first one: %s",
-                lang_divs,
-            )
-
-        return lang_divs[0].get_text(strip=True)
-
-    def _extract_energy(
-        self, table: bs4.element.Tag, expected_header: str
-    ) -> float | None:
-        table_rows = table.find_all("tr")
-        for curr_table_row in table_rows:
-            curr_table_elems = curr_table_row.find_all(["td", "th"])  # type: ignore  # noqa: PGH003
-
-            if not curr_table_elems:
-                continue
-            curr_table_elems = [elem.get_text(strip=True) for elem in curr_table_elems]
-
-            if len(curr_table_elems) < 2:  # noqa: PLR2004
-                continue
-
-            if curr_table_elems[0] == expected_header:
-                return _convert_energy(curr_table_elems[1])
-
-        return None  # not found
-
-    def _extract_number(
-        self, table: bs4.element.Tag, expected_header: str
-    ) -> float | None:
-        table_rows = table.find_all("tr")
-        for curr_table_row in table_rows:
-            curr_table_elems = curr_table_row.find_all(["td", "th"])  # type: ignore  # noqa: PGH003
-
-            if not curr_table_elems:
-                continue
-            curr_table_elems = [elem.get_text(strip=True) for elem in curr_table_elems]
-
-            if len(curr_table_elems) < 2:  # noqa: PLR2004
-                continue
-
-            if curr_table_elems[0] == expected_header:
-                return _convert_number(curr_table_elems[1])
-
-        return None  # not found
-
-    def _extract_temperature(
-        self, table: bs4.element.Tag, expected_header: str
-    ) -> float | None:
-        """Extract a temperature from a row in the given table."""
-        table_rows = table.find_all("tr")
-        for curr_table_row in table_rows:
-            if curr_table_row.find_parent("table") is not table:
-                continue
-
-            curr_table_elems = curr_table_row.find_all(["td", "th"], recursive=False)  # type: ignore  # noqa: PGH003
-
-            if len(curr_table_elems) < 2:  # noqa: PLR2004
-                continue
-
-            if curr_table_elems[0].get_text(strip=True) == expected_header:
-                return _convert_temperature(curr_table_elems[1].get_text(strip=True))
-
-        return None
-
-    def _find_table(
-        self, soup: bs4.BeautifulSoup, expected_header: str
-    ) -> bs4.element.Tag | None:
-        """Find a table by its first heading without assuming a fixed layout."""
-        for header in soup.find_all("th"):
-            if header.get_text(strip=True) != expected_header:
-                continue
-
-            table = header.find_parent("table")
-            if isinstance(table, bs4.element.Tag) and table.find("th") is header:
-                return table
-
-        return None
-
-    def _extract_boolean(self, table: bs4.element.Tag, expected_header: str) -> bool:
-        """
-        Extract a boolean flag from the given table.
-
-        Returns True if the 'on' icon is detected for the given header.
-        Returns False if another icon is detected or the header is missing
-        altogether.
-        """
-        table_rows = table.find_all("tr")
-        for curr_table_row in table_rows:
-            curr_table_elems = curr_table_row.find_all(["td", "th"])  # type: ignore  # noqa: PGH003
-
-            if not curr_table_elems or len(curr_table_elems) < 2:  # noqa: PLR2004
-                continue
-
-            if curr_table_elems[0].get_text(strip=True) != expected_header:
-                continue
-
-            icon = curr_table_elems[1].find("img")  # pyright: ignore[reportAttributeAccessIssue]
-            if not icon:
-                continue
-
-            icon_src = icon.get("src")  # pyright: ignore[reportAttributeAccessIssue]
-            if not icon_src:
-                continue
-
-            return ICON_ON_SRC in icon_src
-        return False
-
-    def _extract_version(self, table: bs4.element.Tag, language: str) -> float | str:
-        major_version, minor_version, revision = None, None, None
-
-        table_rows = table.find_all("tr")
-        for curr_table_row in table_rows:
-            curr_table_elems = curr_table_row.find_all(["td", "th"])  # type: ignore  # noqa: PGH003
-
-            if not curr_table_elems:
-                continue
-            curr_table_elems = [elem.get_text(strip=True) for elem in curr_table_elems]
-
-            if len(curr_table_elems) < 2:  # noqa: PLR2004
-                continue
-
-            if curr_table_elems[0] == _get_field_i18n("MAJOR_VERSION", language):
-                major_version = curr_table_elems[1]
-            elif curr_table_elems[0] == _get_field_i18n("MINOR_VERSION", language):
-                minor_version = curr_table_elems[1]
-            elif curr_table_elems[0] == _get_field_i18n("REVISION", language):
-                revision = curr_table_elems[1]
-
-        return f"{major_version}.{minor_version}.{revision}"
-
-    def _extract_info_system(self, response: str) -> dict:
-        """Extract the interesting values from the Info > System page."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
+    def _versions_of(self, tables: PageTables) -> dict[str, str]:
         result = {}
-
-        # determine language
-        language = self._extract_language(soup)
-        LOGGER.debug("Detected language on Info > System page: %s", language)
-
-        dhw_table = self._find_table(soup, _get_field_i18n("DHW", language))
-        if dhw_table:
-            result[DHW_TEMPERATURE_KEY] = self._extract_temperature(
-                dhw_table,
-                _get_field_i18n("DHW ACTUAL TEMPERATURE", language),
-            )
-            result[TARGET_DHW_TEMPERATURE_KEY] = self._extract_temperature(
-                dhw_table,
-                _get_field_i18n("DHW SET TEMPERATURE", language),
-            )
-
-        for curr_row in soup.find_all("tr"):
-            curr_row_elems = curr_row.find_all(["td", "th"])  # type: ignore  # noqa: PGH003
-
-            if not curr_row_elems:
-                continue
-
-            curr_row_elems = [elem.get_text(strip=True) for elem in curr_row_elems]
-
-            # find the requested data
-            if curr_row_elems[0] == _get_field_i18n("ACTUAL TEMPERATURE 1", language):
-                result[ROOM_TEMPERATURE_KEY] = _convert_temperature(curr_row_elems[1])
-            elif curr_row_elems[0] == _get_field_i18n("OUTSIDE TEMPERATURE", language):
-                result[OUTSIDE_TEMPERATURE_KEY] = _convert_temperature(
-                    curr_row_elems[1]
-                )
-            elif curr_row_elems[0] == _get_field_i18n("RELATIVE HUMIDITY 1", language):
-                result[ROOM_HUMIDITY_KEY] = _convert_percentage(curr_row_elems[1])
-            elif curr_row_elems[0] == _get_field_i18n(
-                "ACTUAL TEMPERATURE HK 1", language
-            ):
-                result[FLOW_TEMPERATURE_KEY] = _convert_temperature(curr_row_elems[1])
-            elif curr_row_elems[0] == _get_field_i18n("SET TEMPERATURE HK 1", language):
-                result[TARGET_FLOW_TEMPERATURE_KEY] = _convert_temperature(
-                    curr_row_elems[1]
-                )
-
-        # return the scraped data
-        LOGGER.debug("Extracted data from Info > System page: %s", result)
+        if version := extract_version(tables, self.language):
+            result[SW_VERSION_KEY] = version
+        if hardware := extract_hardware_version(tables):
+            result[HW_VERSION_KEY] = hardware
         return result
 
-    def _extract_info_heatpump(self, response: str) -> dict:
-        """Extract the interesting values from the Info > Heat Pump page."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
-        result = {}
-
-        # determine language
-        language = self._extract_language(soup)
-        LOGGER.debug("Detected language on Info > Heat Pump page: %s", language)
-
-        # find all tables
-        all_tables = soup.find_all("table")
-
-        for curr_table in all_tables:
-            all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
-            all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
-
-            curr_headers = [header.get_text(strip=True) for header in all_headers]
-
-            if curr_headers[0] == _get_field_i18n("AMOUNT OF HEAT", language):
-                result[HEATING_KEY] = self._extract_energy(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("VD HEATING DAY", language),
-                )
-                result[TOTAL_HEATING_KEY] = self._extract_energy(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("VD HEATING TOTAL", language),
-                )
-            elif curr_headers[0] == _get_field_i18n("POWER CONSUMPTION", language):
-                result[POWER_CONSUMPTION_KEY] = self._extract_energy(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("VD HEATING DAY", language),
-                )
-                result[POWER_CONSUMPTION_DHW_KEY] = self._extract_energy(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("VD DHW DAY", language),
-                )
-                result[TOTAL_POWER_CONSUMPTION_KEY] = self._extract_energy(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("VD HEATING TOTAL", language),
-                )
-                result[TOTAL_POWER_CONSUMPTION_DHW_KEY] = self._extract_energy(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("VD DHW TOTAL", language),
-                )
-            elif curr_headers[0] == _get_field_i18n("STARTS", language):
-                result[COMPRESSOR_STARTS_KEY] = self._extract_number(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("COMPRESSOR", language),
-                )
-
-        # return the scraped data
-        LOGGER.debug("Extracted data from Info > Heat Pump page: %s", result)
-        return result
-
-    def _extract_diagnosis_system_status(self, response: str) -> dict:
-        """Extract the interesting values from the Diagnosis > System Status page."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
-
-        # initialize value as 'off'
-        result = {
-            DEFROST_STATUS_KEY: False,
-        }
-
-        # determine language
-        language = self._extract_language(soup)
-        LOGGER.debug(
-            "Detected language on Diagnosis > System Status page: %s", language
-        )
-
-        # find all tables
-        all_tables = soup.find_all("table")
-
-        for curr_table in all_tables:
-            all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
-            all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
-
-            curr_headers = [header.get_text(strip=True) for header in all_headers]
-
-            if curr_headers[0] == _get_field_i18n("OPERATING MODE", language):
-                result[DEFROST_STATUS_KEY] = self._extract_boolean(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("DEFROST", language),
-                )
-
-        # return the scraped data
-        LOGGER.debug("Extracted data from Diagnosis > System Status page: %s", result)
-        return result
-
-    def _extract_diagnosis_heat_pump_status(self, response: str) -> dict:
-        """Extract the interesting values from the Diagnosis > Heat Pump Status page."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
-
-        # initialize all values as 'off'
-        result = {
-            AUXILIARY_HEATER_STATUS_KEY: False,
-            BOOSTER_HEATER_1_STATUS_KEY: False,
-            BOOSTER_HEATER_2_STATUS_KEY: False,
-            COMPRESSOR_STATUS_KEY: False,
-        }
-
-        # determine language
-        language = self._extract_language(soup)
-        LOGGER.debug(
-            "Detected language on Diagnosis > Heat Pump Status page: %s", language
-        )
-
-        # find all tables
-        all_tables = soup.find_all("table")
-
-        for curr_table in all_tables:
-            all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
-            all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
-
-            curr_headers = [header.get_text(strip=True) for header in all_headers]
-
-            if curr_headers[0] == _get_field_i18n("HEAT PUMP STATUS", language):
-                result[COMPRESSOR_STATUS_KEY] = self._extract_boolean(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("COMPRESSOR", language),
-                )
-                result[AUXILIARY_HEATER_STATUS_KEY] = self._extract_boolean(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("AUXILIARY HEATER", language),
-                )
-                result[BOOSTER_HEATER_1_STATUS_KEY] = self._extract_boolean(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("BOOSTER HEATER STAGE 1", language),
-                )
-                result[BOOSTER_HEATER_2_STATUS_KEY] = self._extract_boolean(
-                    curr_table,  # type: ignore  # noqa: PGH003
-                    _get_field_i18n("BOOSTER HEATER STAGE 2", language),
-                )
-
-        # return the scraped data
-        LOGGER.debug(
-            "Extracted data from Diagnosis > Heat Pump Status page: %s", result
-        )
-        return result
-
-    def _extract_diagnosis_system(self, response: str) -> dict:
-        """Extract the interesting values from the Diagnosis > System page."""
-        soup = bs4.BeautifulSoup(response, "html.parser")
-        result = {}
-
-        # determine language
-        language = self._extract_language(soup)
-        LOGGER.debug("Detected language on Diagnosis > System page: %s", language)
-
-        # find all tables
-        all_tables = soup.find_all("table")
-
-        for curr_table in all_tables:
-            all_rows = curr_table.find_all("tr")  # type: ignore  # noqa: PGH003
-            all_headers = all_rows[0].find_all(["th"])  # type: ignore  # noqa: PGH003
-
-            curr_headers = [header.get_text(strip=True) for header in all_headers]
-            match curr_headers[0]:
-                case "ISG":
-                    result[ATTR_SW_VERSION] = self._extract_version(
-                        curr_table,  # type: ignore  # noqa: PGH003
-                        language,
-                    )
-
-        # return the scraped data
-        LOGGER.debug("Extracted data from Diagnosis > System page: %s", result)
-        return result
-
-    def _extract_profile_network(self, response: str) -> dict:
+    def _extract_profile_network(self, response: str) -> dict[str, str]:
         """Extract the interesting values from the Profile > Network page."""
         soup = bs4.BeautifulSoup(response, "html.parser")
         result = {}
 
-        full_text = soup.get_text()
+        # ISG connect pages carry a hidden, per-request session token of hex
+        # digits; it must not be mistaken for the MAC address (unstable
+        # unique_id). Drop hidden elements and only accept separated MACs.
+        for hidden in soup.select('[style*="display:none"], [style*="display: none"]'):
+            hidden.decompose()
+        for token in soup.select("#sessionToken, .sessionToken"):
+            token.decompose()
+        full_text = soup.get_text(" ")
 
-        mac_addr_pattern = re.compile(r"(?:[0-9a-fA-F]:?){12}")
-        found_mac_addresses = re.findall(mac_addr_pattern, full_text)
+        found_mac_addresses = MAC_ADDRESS_PATTERN.findall(full_text)
+        if not found_mac_addresses:
+            # older firmware may print the MAC without separators
+            found_mac_addresses = MAC_ADDRESS_PLAIN_PATTERN.findall(full_text)
         if found_mac_addresses:
             result[MAC_ADDRESS_KEY] = found_mac_addresses[0]
         else:
@@ -727,19 +322,22 @@ class StiebelEltronScrapingClient:
         self,
         method: str,
         url: str,
-        data: dict | None = None,
-    ) -> Any:
-        """Get information from the API."""
+        form: dict[str, str] | None = None,
+    ) -> str:
+        """Request a page of the ISG and return its HTML."""
         try:
             headers = {"User-Agent": "StiebelEltronScrapingClient/1.0"}
 
-            async with async_timeout.timeout(HTTP_CONNECTION_TIMEOUT):
-                response = await self._session.request(
+            async with (
+                asyncio.timeout(HTTP_CONNECTION_TIMEOUT),
+                # context manager: the connection is released on errors too
+                self._session.request(
                     method=method,
                     url=url,
                     headers=headers,
-                    json=data,
-                )
+                    data=form,
+                ) as response,
+            ):
                 _verify_response_or_raise(response)
                 return await response.text(encoding="utf-8", errors="replace")
 

@@ -14,12 +14,12 @@ It has also been reported to work with some Tecalor-branded ISG devices, like WP
 
 
 ## Installation
-<details><summary><b>Using HACS</b></summary>
+<details><summary><b>Using the Marketplace (formerly HACS)</b></summary>
 
-1. Go to the [HACS](https://hacs.xyz/) section
-2. Search and install **Stiebel Eltron** from the HACS store
+1. Open the **Marketplace** in Home Assistant (before Home Assistant 2026.11: the [HACS](https://hacs.xyz/) section)
+2. Search and install **Stiebel Eltron**
 3. After a few moments, your Stiebel Eltron ISG should be auto-detected, and you can set it up in **Settings / Devices & Services**
-4. Otherwise, set it up manually from the same menu, using your ISG IP address
+4. Otherwise, set it up manually from the same menu, using your ISG IP address. With several ISGs, give each a name (e.g. its site): it is used for the device and the entity IDs
 
 </details>
 <details><summary><b>Manually</b></summary>
@@ -49,15 +49,81 @@ It has also been reported to work with some Tecalor-branded ISG devices, like WP
 - Total energy consumption (ever)
 - Total energy consumption for Domestic Hot Water (ever)
 - Compressor starts
-- Compressor status (on/off)
-- Auxiliary heater status (on/off)
-- Booster heater status (on/off)
-- Defrost status (on/off)
+
+Binary sensors (on/off):
+- Compressor
+- Auxiliary heater
+- Booster heater stages 1 and 2
+- Defrost
+
+> **Upgrading from 1.7.0 or older:** these on/off states used to be sensor
+> entities. They are binary sensors now (`binary_sensor.*`); the old
+> `sensor.*` entities are removed on upgrade, so update automations and
+> dashboards that use them.
+
+Like all values, a sensor is only created once the ISG has shown it, so a
+heat pump without room sensor or hot water gets no such entities. Status
+items are listed only while they are on; compressor, heating mode, heating
+circuit pump and fault are created from the start, DHW mode if the system
+shows a DHW temperature and defrost if it counts defrosts, each where its
+label is known in the language of the ISG. Other status items appear the
+first time they are on.
 
 With the **Energy consumption** sensor, you can add this precious data to your Energy dashboard, to monitor the individual consumption by your heat pump. See below for example screenshots.
 
 If you also use your system for DHW (Domestic Hot Water), you can also use the **Energy consumption DHW** sensor to monitor also the energy spent specifically for this purpose.
 
+
+### Process data sensors (model dependent)
+
+In addition, the integration reads the process data the ISG shows on its
+INFO and DIAGNOSIS pages, e.g. compressor speed (target/actual), heat source
+flow/return temperature and pump power, refrigerant pressures and
+temperatures, inverter values, runtimes and defrost counters.
+
+Which values exist depends on the heat pump model, the controller (WPM4,
+WPM 3i, ...) and the current operating state. An entity is created once its
+value has been shown by the ISG; while the ISG hides the row (component off
+or not present), the entity reports *unknown*. Expert values from
+*Heat pump analysis* are diagnostic entities and disabled by default.
+
+Further values: the energy balance (heat, power consumption and efficiency
+of the last 24 h, 12 months and the 12 months before; ISG web), the status
+items (heating, DHW, defrost, pumps, valves, inverter power supply, oil sump
+heater, fault) and an
+*Active status* sensor listing every item the status pages show (e.g. summer
+mode or utility lock), SG Ready and its inputs, the CAN bus state and the
+latest entry of the message list with its date and, on German ISG pages,
+the text of the message number (`isg_messages.py`). Versions, energy balance and message list are read every 10 minutes.
+
+After a power cut the ISG fills its pages step by step while the heat pump
+manager boots; values come back one after another within a few minutes. The
+device page shows the ISG software as *Firmware* and the software of heat
+pump manager, heat pump, FES and FET as *Hardware* (e.g.
+`WPM 449.11 · WP 445.3 · FES 502.6 · FET 501.3`); an update shows there
+within 10 minutes.
+
+### ISG languages
+
+Entity names are translated (EN, DE, NL, FR). The labels of the ISG web UI
+are mapped per language in `isg_labels.py`. If your ISG runs in a language
+whose labels are still missing, download the diagnostics of the device: the
+section `unknown_labels` lists the labels to add. Contributions welcome.
+
+All four languages are verified on air source and brine heat pumps (ISG web
+and ISG connect).
+
+### Adding a heat pump model or language
+
+Tested on WPE-I, WPF, WPL-A and WPL 25 A heat pumps with WPM4 and WPM 3i.
+Other models (e.g. the LWZ ventilation units) show other or additional rows.
+To get them supported, open an issue with the template *New heat pump model
+or ISG language* and attach the diagnostics download of your ISG. It
+contains the tables the integration read and the labels it did not
+recognise, with MAC address and serial number removed. If a whole page is
+missing (e.g. ventilation), copy its value tables from the ISG into the
+issue; please never share the pages *Profile > Network* or *Diagnosis >
+System* unredacted.
 
 ## Screenshots
 ![All sensors](./screenshots/device.png)
