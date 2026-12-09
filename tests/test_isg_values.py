@@ -490,14 +490,14 @@ class VersionTests(TestCase):
         asyncio.run(client.async_fetch_all())
         versions = client.versions()
         self.assertEqual(
-            versions, {"sw_version": "12.2.3", "controller_version": "449.11"}
+            versions, {"sw_version": "12.2.3", "hw_version": "WPM 449.11 · WP 445.3"}
         )
 
     def test_dutch_controller_version(self) -> None:
         client = FakeClient(DEVICES["wpm4_wpl25_isgconnect_nl"])
         asyncio.run(client.async_fetch_all())
         versions = client.versions()
-        self.assertEqual(versions["controller_version"], "449.11")
+        self.assertEqual(versions["hw_version"], "WPM 449.11")
         self.assertEqual(versions["sw_version"], "1.6.6")
 
 
@@ -623,15 +623,15 @@ class RunningAndSlowPageTests(TestCase):
         self.assertEqual(result["heat_heating_12m"], 4669.0)
         self.assertEqual(result["consumption_dhw_12m"], 524.0)
         self.assertEqual(result["efficiency_heating_12m"], 10.0)
-        self.assertEqual(result["firmware_heat_pump"], "445.3")
-        self.assertEqual(result["firmware_fes"], "502.6")
-        self.assertEqual(result["firmware_fet"], "501.3")
         self.assertEqual(result["last_message"], "50003")
         self.assertEqual(result["last_message_time"], "16.04.2024 16:46")
         self.assertEqual(result["message_count"], 2.0)
         self.assertEqual(
             client.versions(),
-            {"sw_version": "12.2.3", "controller_version": "449.11"},
+            {
+                "sw_version": "12.2.3",
+                "hw_version": "WPM 449.11 · WP 445.3 · FES 502.6 · FET 501.3",
+            },
         )
 
     def test_slow_pages_read_every_few_minutes(self) -> None:
@@ -641,7 +641,7 @@ class RunningAndSlowPageTests(TestCase):
         result = asyncio.run(client.async_fetch_all())
         self.assertNotIn("/?s=2,7", client.requested)
         self.assertNotIn("/?s=1,8", client.requested)
-        self.assertEqual(result["firmware_fes"], "502.6")  # kept from last read
+        self.assertIn("can_status", result)  # kept from last read
         client._slow_read_at = -1e9  # noqa: SLF001 - interval passed
         client.requested.clear()
         asyncio.run(client.async_fetch_all())

@@ -8,7 +8,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONTROLLER_VERSION_KEY, DOMAIN, LOGGER, SW_VERSION_KEY
+from .const import DOMAIN, HW_VERSION_KEY, LOGGER, SW_VERSION_KEY
 from .scrapper import (
     StiebelEltronScrapingClientAuthenticationError,
     StiebelEltronScrapingClientError,
@@ -16,12 +16,6 @@ from .scrapper import (
 
 if TYPE_CHECKING:
     from .data import StiebelEltronHttpConfigEntry
-
-
-def controller_label(device_data: dict[str, Any]) -> str | None:
-    """Return the heat pump manager software as shown on the device page."""
-    version = device_data.get(CONTROLLER_VERSION_KEY)
-    return f"WPM {version}" if version else None
 
 
 class StiebelEltronHttpDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -76,11 +70,13 @@ class StiebelEltronHttpDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any
         self.device_data = {**self.device_data, **changed}
 
         registry = dr.async_get(self.hass)
-        if device := registry.async_get_device(
-            identifiers={(DOMAIN, self.config_entry.entry_id)}
+        identifier = (DOMAIN, self.config_entry.entry_id)
+        for device in dr.async_entries_for_config_entry(
+            registry, self.config_entry.entry_id
         ):
-            registry.async_update_device(
-                device.id,
-                sw_version=self.device_data.get(SW_VERSION_KEY),
-                hw_version=controller_label(self.device_data),
-            )
+            if identifier in device.identifiers:
+                registry.async_update_device(
+                    device.id,
+                    sw_version=self.device_data.get(SW_VERSION_KEY),
+                    hw_version=self.device_data.get(HW_VERSION_KEY),
+                )

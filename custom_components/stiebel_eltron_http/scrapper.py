@@ -12,10 +12,10 @@ import aiohttp
 import bs4
 
 from .const import (
-    CONTROLLER_VERSION_KEY,
     EXPECTED_HTML_TITLE,
     EXPECTED_TECALOR_HTML_TITLE,
     HTTP_CONNECTION_TIMEOUT,
+    HW_VERSION_KEY,
     INFO_SYSTEM_PATH,
     LOGGER,
     MAC_ADDRESS_KEY,
@@ -32,7 +32,7 @@ from .isg_values import (
     PageTables,
     detect_language,
     discover_pages,
-    extract_controller_version,
+    extract_hardware_version,
     extract_values,
     extract_version,
     parse_message_list,
@@ -287,8 +287,8 @@ class StiebelEltronScrapingClient:
         result = {}
         if version := extract_version(tables, self.language):
             result[SW_VERSION_KEY] = version
-        if controller := extract_controller_version(tables):
-            result[CONTROLLER_VERSION_KEY] = controller
+        if hardware := extract_hardware_version(tables):
+            result[HW_VERSION_KEY] = hardware
         return result
 
     def _extract_profile_network(self, response: str) -> dict[str, str]:

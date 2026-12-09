@@ -331,15 +331,6 @@
             "active_status": {
                 "name": "Active status"
             },
-            "firmware_heat_pump": {
-                "name": "Heat pump software"
-            },
-            "firmware_fes": {
-                "name": "FES software"
-            },
-            "firmware_fet": {
-                "name": "FET software"
-            },
             "last_message": {
                 "name": "Last message"
             },
@@ -410,6 +401,9 @@
             },
             "reversing_valve": {
                 "name": "Refrigerant reversing valve"
+            },
+            "fault": {
+                "name": "Fault"
             }
         }
     }

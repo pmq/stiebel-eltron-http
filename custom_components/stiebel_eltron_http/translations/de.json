@@ -331,15 +331,6 @@
             "active_status": {
                 "name": "Aktiver Status"
             },
-            "firmware_heat_pump": {
-                "name": "Software Wärmepumpe"
-            },
-            "firmware_fes": {
-                "name": "Software FES"
-            },
-            "firmware_fet": {
-                "name": "Software FET"
-            },
             "last_message": {
                 "name": "Letzte Meldung"
             },
@@ -410,6 +401,9 @@
             },
             "reversing_valve": {
                 "name": "Kältekreisumkehrventil"
+            },
+            "fault": {
+                "name": "Störung"
             }
         }
     }
