@@ -32,7 +32,8 @@
                     "password": "Wachtwoord"
                 },
                 "data_description": {
-                    "username": "Alleen nodig als de ISG-webinterface met een login is beveiligd."
+                    "username": "Alleen nodig als de ISG-webinterface met een login is beveiligd.",
+                    "password": "Leeg laten om het opgeslagen wachtwoord te behouden."
                 }
             }
         },

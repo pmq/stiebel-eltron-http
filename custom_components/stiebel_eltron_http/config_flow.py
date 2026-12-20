@@ -117,7 +117,7 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         entry = self._get_reconfigure_entry()
         if user_input is not None:
-            credentials = _credentials(user_input)
+            credentials = _credentials(_with_stored_password(user_input, entry.data))
             errors, mac_address = await self._async_validate(
                 user_input[CONF_HOST], credentials
             )
@@ -150,9 +150,10 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
         self, host: str, credentials: dict[str, str]
     ) -> tuple[dict[str, str], str]:
         """Connect, log in if needed and read the MAC address."""
-        # a session of its own for this check, with the login cookie
+        # a session of its own for this check, with the login cookie; closed
+        # below, not left open until Home Assistant stops
         session = async_create_clientsession(
-            self.hass, cookie_jar=aiohttp.CookieJar(unsafe=True)
+            self.hass, auto_cleanup=False, cookie_jar=aiohttp.CookieJar(unsafe=True)
         )
         client = StiebelEltronScrapingClient(
             host=host,
@@ -173,6 +174,8 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
         except StiebelEltronScrapingClientError as exception:
             LOGGER.exception(exception)
             return {"base": "unknown"}, ""
+        finally:
+            await client.async_close()
         if not mac_address:
             LOGGER.error("Could not retrieve the MAC address of the ISG")
             return {"base": "unknown"}, ""
@@ -208,6 +211,26 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(slugify(mac_address))
         if abort:
             self._abort_if_unique_id_configured(updates=self.config)
+
+
+def _with_stored_password(
+    user_input: Mapping[str, Any], stored: Mapping[str, Any]
+) -> Mapping[str, Any]:
+    """
+    Return the form input with the stored password for an unchanged login.
+
+    The reconfigure form never shows the password, so an empty password with
+    the same user name keeps the password stored in the entry.
+    """
+    username = (user_input.get(CONF_USERNAME) or "").strip()
+    if (
+        username
+        and not user_input.get(CONF_PASSWORD)
+        and username == stored.get(CONF_USERNAME)
+        and stored.get(CONF_PASSWORD)
+    ):
+        return {**user_input, CONF_PASSWORD: stored[CONF_PASSWORD]}
+    return user_input
 
 
 def _credentials(user_input: Mapping[str, Any]) -> dict[str, str]:

@@ -32,7 +32,8 @@
                     "password": "Password"
                 },
                 "data_description": {
-                    "username": "Only if the ISG web interface is protected by a login."
+                    "username": "Only if the ISG web interface is protected by a login.",
+                    "password": "Leave empty to keep the stored password."
                 }
             }
         },
