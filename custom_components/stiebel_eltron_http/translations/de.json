@@ -32,7 +32,8 @@
                     "password": "Passwort"
                 },
                 "data_description": {
-                    "username": "Nur nötig, wenn die ISG-Weboberfläche durch einen Login geschützt ist."
+                    "username": "Nur nötig, wenn die ISG-Weboberfläche durch einen Login geschützt ist.",
+                    "password": "Leer lassen, um das gespeicherte Passwort zu behalten."
                 }
             }
         },

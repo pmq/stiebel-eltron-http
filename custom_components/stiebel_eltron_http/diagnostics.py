@@ -17,8 +17,9 @@ if TYPE_CHECKING:
 
     from .data import StiebelEltronHttpConfigEntry
 
-# The manufacturer can identify an installation by its MAC address or serial
-# number, so those never leave Home Assistant, wherever they appear.
+# The manufacturer can identify an installation by its MAC address, serial
+# number or heat pump id (Diagnosis > System), so those never leave Home
+# Assistant, wherever they appear.
 TO_REDACT = {
     CONF_HOST,
     CONF_PASSWORD,
@@ -27,10 +28,15 @@ TO_REDACT = {
     "serial",
     "serial_number",
     "unique_id",
+    "HP-ID",
 }
 _MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
+# Word stems of "serial number" in the twelve ISG languages: SERIE in German,
+# Dutch, Swedish, Danish, Italian and Spanish, SERIAL in English, SÉRIE in
+# French, SERYJ in Polish, SÉRIOV in Czech, SOROZAT in Hungarian and SARJA in
+# Finnish. A row whose label contains one is dropped, whatever the page.
 _SERIAL_LABEL_RE = re.compile(
-    r"SERIEN|SERIAL|NUMÉRO DE SÉRIE|SERIENUMMER", re.IGNORECASE
+    r"SERIE|SERIAL|SÉRIE|SERYJ|SÉRIOV|SOROZAT|SARJA", re.IGNORECASE
 )
 REDACTED = "**REDACTED**"
 
@@ -40,7 +46,8 @@ def _scrub(value: Any) -> Any:
     if isinstance(value, dict):
         return {
             key: REDACTED
-            if isinstance(key, str) and _SERIAL_LABEL_RE.search(key)
+            if isinstance(key, str)
+            and (_SERIAL_LABEL_RE.search(key) or key in TO_REDACT)
             else _scrub(item)
             for key, item in value.items()
         }

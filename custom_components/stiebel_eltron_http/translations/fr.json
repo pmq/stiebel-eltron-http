@@ -32,7 +32,8 @@
                     "password": "Mot de passe"
                 },
                 "data_description": {
-                    "username": "Uniquement si l'interface web de l'ISG est protégée par un identifiant."
+                    "username": "Uniquement si l'interface web de l'ISG est protégée par un identifiant.",
+                    "password": "Laisser vide pour conserver le mot de passe enregistré."
                 }
             }
         },
