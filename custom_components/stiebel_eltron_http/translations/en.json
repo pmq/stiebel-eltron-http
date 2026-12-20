@@ -69,28 +69,28 @@
                 "name": "Target DHW temperature"
             },
             "heating_energy": {
-                "name": "Heating"
+                "name": "Heat heating today"
             },
             "total_heating_energy": {
-                "name": "Total heating"
+                "name": "Heat heating total"
             },
             "power_consumption": {
-                "name": "Energy consumption"
+                "name": "Power consumption heating today"
             },
             "power_consumption_dhw": {
-                "name": "Energy consumption DHW"
+                "name": "Power consumption DHW today"
             },
             "total_power_consumption": {
-                "name": "Total energy consumption"
+                "name": "Power consumption heating total"
             },
             "total_power_consumption_dhw": {
-                "name": "Total energy consumption DHW"
+                "name": "Power consumption DHW total"
             },
             "flow_temperature": {
-                "name": "Flow temperature"
+                "name": "Actual temperature HK 1"
             },
             "target_flow_temperature": {
-                "name": "Target flow temperature"
+                "name": "Set temperature HK 1"
             },
             "compressor_starts": {
                 "name": "Compressor starts"
@@ -168,16 +168,16 @@
                 "name": "Fan power"
             },
             "dhw_heating_energy": {
-                "name": "DHW heat produced today"
+                "name": "Heat DHW today"
             },
             "total_dhw_heating_energy": {
-                "name": "DHW heat produced total"
+                "name": "Heat DHW total"
             },
             "total_booster_heating_energy": {
-                "name": "Booster heater heat total"
+                "name": "Heat booster heater heating total"
             },
             "total_booster_dhw_energy": {
-                "name": "Booster heater DHW heat total"
+                "name": "Heat booster heater DHW total"
             },
             "runtime_heating": {
                 "name": "Compressor runtime heating"
@@ -341,19 +341,19 @@
         },
         "binary_sensor": {
             "compressor_status": {
-                "name": "Compressor status"
+                "name": "Compressor"
             },
             "auxiliary_heater_status": {
-                "name": "Auxiliary heater status"
+                "name": "Auxiliary heater"
             },
             "booster_heater_1_status": {
-                "name": "Booster heater stage 1 status"
+                "name": "Booster heater stage 1"
             },
             "booster_heater_2_status": {
-                "name": "Booster heater stage 2 status"
+                "name": "Booster heater stage 2"
             },
             "defrost_status": {
-                "name": "Defrost status"
+                "name": "Defrost"
             },
             "heating_mode": {
                 "name": "Heating"

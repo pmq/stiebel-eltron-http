@@ -87,10 +87,10 @@
                 "name": "Stromaufnahme Warmwasser gesamt"
             },
             "flow_temperature": {
-                "name": "Isttemperatur Heizkreis 1"
+                "name": "Isttemperatur HK 1"
             },
             "target_flow_temperature": {
-                "name": "Solltemperatur Heizkreis 1"
+                "name": "Solltemperatur HK 1"
             },
             "compressor_starts": {
                 "name": "Verdichterstarts"

@@ -105,13 +105,20 @@ within 10 minutes.
 
 ### ISG languages
 
-Entity names are translated (EN, DE, NL, FR). The labels of the ISG web UI
-are mapped per language in `isg_labels.py`. If your ISG runs in a language
-whose labels are still missing, download the diagnostics of the device: the
-section `unknown_labels` lists the labels to add. Contributions welcome.
+The ISG web interface is read in all twelve languages the ISG offers:
+German, English, Dutch, French, Italian, Swedish, Polish, Czech, Hungarian,
+Spanish, Finnish and Danish. The labels in `isg_labels.py` were read from
+real ISGs by switching them through every language: a WPE-I brine heat pump,
+a WPL-A air source heat pump and a WPL 25 A with intermediate injection (all
+WPM4) and a WPF brine heat pump on a WPM 3i, the login page included. A test
+reads every value of the recorded pages at its German row in each language.
 
-All four languages are verified on air source and brine heat pumps (ISG web
-and ISG connect).
+Entity names follow the wording of the ISG web interface and are translated
+into English, German, Dutch, French, Italian and Czech; in other Home
+Assistant languages they are shown in English. If your ISG shows a label the
+integration does not know (e.g. after a firmware update), download the
+diagnostics of the device: the section `unknown_labels` lists the labels to
+add. Contributions welcome.
 
 ### Adding a heat pump model or language
 
@@ -120,7 +127,7 @@ Other models (e.g. the LWZ ventilation units) show other or additional rows.
 To get them supported, open an issue with the template *New heat pump model
 or ISG language* and attach the diagnostics download of your ISG. It
 contains the tables the integration read and the labels it did not
-recognise, with MAC address and serial number removed. If a whole page is
+recognise, with MAC address, serial number and heat pump id removed. If a whole page is
 missing (e.g. ventilation), copy its value tables from the ISG into the
 issue; please never share the pages *Profile > Network* or *Diagnosis >
 System* unredacted.
