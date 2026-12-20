@@ -87,10 +87,10 @@
                 "name": "Consommation ECS totale"
             },
             "flow_temperature": {
-                "name": "Température réelle circuit 1"
+                "name": "Température réelle CC 1"
             },
             "target_flow_temperature": {
-                "name": "Consigne circuit 1"
+                "name": "Consigne température CC 1"
             },
             "compressor_starts": {
                 "name": "Démarrages compresseur"
@@ -168,10 +168,10 @@
                 "name": "Puissance ventilateur"
             },
             "dhw_heating_energy": {
-                "name": "Chaleur ECS produite aujourd'hui"
+                "name": "Chaleur ECS aujourd'hui"
             },
             "total_dhw_heating_energy": {
-                "name": "Chaleur ECS produite totale"
+                "name": "Chaleur ECS totale"
             },
             "total_booster_heating_energy": {
                 "name": "Chaleur appoint chauffage totale"

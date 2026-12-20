@@ -87,10 +87,10 @@
                 "name": "Stroomverbruik tapwater totaal"
             },
             "flow_temperature": {
-                "name": "Werkelijke temperatuur verwarmingscircuit 1"
+                "name": "Actuele temperatuur HK 1"
             },
             "target_flow_temperature": {
-                "name": "Gewenste temperatuur verwarmingscircuit 1"
+                "name": "Gevraagde temperatuur HK 1"
             },
             "compressor_starts": {
                 "name": "Compressorstarts"
