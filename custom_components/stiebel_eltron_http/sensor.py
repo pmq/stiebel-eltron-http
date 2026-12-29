@@ -18,8 +18,9 @@ if TYPE_CHECKING:
 # All entities are updated by one coordinator, the platform itself does no I/O
 PARALLEL_UPDATES = 0
 
-# a drop of a total_increasing value by less than this is noise, not a reset
-COUNTER_JITTER = 0.9
+# daily counters can be rounded down, triggering non-monotonic HA checks
+# energy counters are in kWh; ignore drops smaller than 5 Wh
+COUNTER_JITTER = 0.005
 
 
 async def async_setup_entry(
@@ -37,17 +38,17 @@ class StiebelEltronHttpSensor(StiebelEltronHttpEntity, SensorEntity):
     """A numeric value of the ISG."""
 
     def _update_from_coordinator(self) -> None:
-        """Take over the value, keeping daily counters monotonic."""
+        """Take over the value, keeping small energy-counter dips monotonic."""
         new_value = self.native_value_from_coordinator
         old_value = getattr(self, "_attr_native_value", None)
         if (
-            self.entity_description.state_class == SensorStateClass.TOTAL_INCREASING
+            self.entity_description.energy
+            and self.entity_description.state_class == SensorStateClass.TOTAL_INCREASING
             and isinstance(new_value, float)
             and isinstance(old_value, float)
-            and old_value * COUNTER_JITTER < new_value < old_value
+            and 0 < old_value - new_value < COUNTER_JITTER
         ):
-            # The ISG recomputes daily counters and they can dip by a few Wh
-            # (e.g. 22.901 -> 22.899 kWh); keep them monotonic. A real reset
-            # at midnight drops far below this band.
+            # The ISG recomputes energy counters and they can dip by a few Wh
+            # (e.g. 22.901 -> 22.899 kWh); keep only these small dips monotonic.
             new_value = old_value
         self._attr_native_value = new_value
