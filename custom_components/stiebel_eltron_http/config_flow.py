@@ -73,11 +73,16 @@ class StiebelEltronIsgHttpFlowHandler(ConfigFlow, domain=DOMAIN):
                     data=data,
                 )
 
+        suggested_values = {
+            key: value
+            for key, value in {**self.config, **(user_input or {})}.items()
+            if key in (CONF_HOST, CONF_NAME, CONF_USERNAME)
+        }
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(
                 _host_schema(with_name=True),
-                {**self.config, **(user_input or {})},
+                suggested_values,
             ),
             errors=errors,
         )
