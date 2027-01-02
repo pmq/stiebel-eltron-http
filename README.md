@@ -64,7 +64,7 @@ Binary sensors (on/off):
 Like all values, a sensor is only created once the ISG has shown it, so a
 heat pump without room sensor or hot water gets no such entities. Status
 items are listed only while they are on; compressor, heating mode, heating
-circuit pump and fault are created from the start, DHW mode if the system
+circuit pump and fault are created from the start, DHW (Domestic Hot Water) mode if the system
 shows a DHW temperature and defrost if it counts defrosts, each where its
 label is known in the language of the ISG. Other status items appear the
 first time they are on.
